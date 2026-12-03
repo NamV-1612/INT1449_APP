@@ -1,0 +1,1702 @@
+[
+  {
+    "id": "kz_zsn_pro_x",
+    "name": "KZ ZSN Pro X",
+    "type": "In-ear",
+    "measurementSource": "oratory1990",
+    "preampDb": -3.5,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 0.6
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 0.1
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -2.4
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -2.4
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 2.2
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 3.6
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -2.2
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.7
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -0.1
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -9.0
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/KZ%20ZSN%20Pro%20X"
+  },
+  {
+    "id": "kz_zsn_pro",
+    "name": "KZ ZSN Pro",
+    "type": "In-ear",
+    "measurementSource": "crinacle",
+    "preampDb": -3.6,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 0.8
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 0.2
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -2.5
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -2.5
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.8
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 3.8
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -2.6
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 0.5
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 1.5
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -7.3
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/crinacle/711%20in-ear/KZ%20ZSN%20Pro"
+  },
+  {
+    "id": "kz_edx_pro",
+    "name": "KZ EDX Pro",
+    "type": "In-ear",
+    "measurementSource": "crinacle",
+    "preampDb": -3.3,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -2.8
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -1.5
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -3.6
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -3.0
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.6
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 3.1
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -3.0
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 2.4
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 3.4
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -6.2
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/crinacle/711%20in-ear/KZ%20EDX%20Pro"
+  },
+  {
+    "id": "kz_edxs",
+    "name": "KZ EDXS",
+    "type": "In-ear",
+    "measurementSource": "Fahryst",
+    "preampDb": -2.0,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -3.0
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 0.5
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -0.6
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -0.5
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.9
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 1.3
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -0.9
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": -1.7
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 2.0
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 1.9
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/Fahryst/in-ear/KZ%20EDXS"
+  },
+  {
+    "id": "kz_zs10_pro",
+    "name": "KZ ZS10 Pro",
+    "type": "In-ear",
+    "measurementSource": "crinacle",
+    "preampDb": -2.8,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 0.9
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 0.3
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -2.9
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -2.6
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.2
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 3.1
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -3.3
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.9
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 2.5
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 1.6
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/crinacle/711%20in-ear/KZ%20ZS10%20Pro"
+  },
+  {
+    "id": "kz_zst",
+    "name": "KZ ZST",
+    "type": "In-ear",
+    "measurementSource": "oratory1990",
+    "preampDb": -2.8,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -0.4
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -0.5
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -2.3
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.9
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.7
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 1.8
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -3.9
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 3.8
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -2.5
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -0.4
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/KZ%20ZST"
+  },
+  {
+    "id": "kz_dq6",
+    "name": "KZ DQ6",
+    "type": "In-ear",
+    "measurementSource": "crinacle",
+    "preampDb": -6.7,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 2.5
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 1.2
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -1.7
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -2.1
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.7
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 2.0
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -3.3
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 5.2
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -2.5
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 6.9
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/crinacle/711%20in-ear/KZ%20DQ6"
+  },
+  {
+    "id": "moondrop_chu",
+    "name": "Moondrop Chu",
+    "type": "In-ear",
+    "measurementSource": "oratory1990",
+    "preampDb": -2.3,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 0.8
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 2.3
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -0.4
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.0
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.0
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.5
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -1.1
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 0.2
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 1.8
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -5.3
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/Moondrop%20Chu"
+  },
+  {
+    "id": "moondrop_aria",
+    "name": "Moondrop Aria",
+    "type": "In-ear",
+    "measurementSource": "oratory1990",
+    "preampDb": -2.4,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -0.6
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 0.4
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -2.4
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.7
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.0
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.5
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -0.3
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.0
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 2.9
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -10.9
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/Moondrop%20Aria"
+  },
+  {
+    "id": "7hz_salnotes_zero",
+    "name": "7Hz Salnotes Zero",
+    "type": "In-ear",
+    "measurementSource": "oratory1990",
+    "preampDb": -2.7,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -0.4
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 1.7
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -0.6
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.0
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 0.4
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.3
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -1.2
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 0.2
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 2.8
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -2.4
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/7Hz%20Salnotes%20Zero"
+  },
+  {
+    "id": "tangzu_wan_er_s_g",
+    "name": "TANGZU Wan'er S.G",
+    "type": "In-ear",
+    "measurementSource": "crinacle",
+    "preampDb": -6.2,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 1.9
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 0.6
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -1.6
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -2.0
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 0.6
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.8
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -3.4
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.6
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 6.2
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -2.3
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/crinacle/711%20in-ear/TANGZU%20Wan'er%20S.G"
+  },
+  {
+    "id": "truthear_x_crinacle_zero",
+    "name": "Truthear x Crinacle Zero",
+    "type": "In-ear",
+    "measurementSource": "oratory1990",
+    "preampDb": -3.2,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 3.4
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -0.6
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -1.6
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": 1.4
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.8
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.8
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -0.8
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": -1.8
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -0.0
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -4.2
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/Truthear%20x%20Crinacle%20Zero"
+  },
+  {
+    "id": "apple_earpods",
+    "name": "Apple EarPods",
+    "type": "In-ear",
+    "measurementSource": "Rtings",
+    "preampDb": -7.2,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 6.1
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 5.6
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": 0.4
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -0.7
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 0.4
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 1.8
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -2.3
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 3.1
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -4.3
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -1.1
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/Rtings/HMS%20II.3%20earbud/Apple%20EarPods"
+  },
+  {
+    "id": "apple_airpods_pro_2",
+    "name": "Apple Airpods Pro 2",
+    "type": "TWS",
+    "measurementSource": "HypetheSonics",
+    "preampDb": -2.0,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -1.5
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 2.1
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": 0.3
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.3
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": -1.4
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": -0.4
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": 1.8
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.3
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 0.5
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -1.2
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/HypetheSonics/GRAS%20RA0045%20in-ear/Apple%20Airpods%20Pro%202"
+  },
+  {
+    "id": "apple_airpods_pro",
+    "name": "Apple AirPods Pro",
+    "type": "TWS",
+    "measurementSource": "crinacle",
+    "preampDb": -5.5,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 2.9
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 1.7
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": 1.8
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": 0.3
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": -4.7
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": -0.8
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -1.5
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 2.3
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 5.3
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 0.4
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/crinacle/711%20in-ear/Apple%20AirPods%20Pro"
+  },
+  {
+    "id": "apple_airpods_3",
+    "name": "Apple AirPods 3",
+    "type": "TWS",
+    "measurementSource": "Super Review",
+    "preampDb": -7.7,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 7.6
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 1.2
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -2.0
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -0.5
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 2.5
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.3
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -3.1
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.2
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 1.2
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 2.5
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/Super%20Review/earbud/Apple%20AirPods%203"
+  },
+  {
+    "id": "samsung_galaxy_buds2_pro",
+    "name": "Samsung Galaxy Buds2 Pro",
+    "type": "TWS",
+    "measurementSource": "oratory1990",
+    "preampDb": -1.9,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -2.4
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 0.5
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -0.3
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -0.7
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 0.0
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.2
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": 0.6
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": -1.9
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 2.6
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -7.9
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/Samsung%20Galaxy%20Buds2%20Pro"
+  },
+  {
+    "id": "samsung_galaxy_buds2",
+    "name": "Samsung Galaxy Buds2",
+    "type": "TWS",
+    "measurementSource": "oratory1990",
+    "preampDb": -6.3,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 0.7
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -0.4
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -1.1
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -0.9
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": -0.5
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.6
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -0.9
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 4.5
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -0.8
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 6.3
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/Samsung%20Galaxy%20Buds2"
+  },
+  {
+    "id": "samsung_galaxy_buds_fe",
+    "name": "Samsung Galaxy Buds FE",
+    "type": "TWS",
+    "measurementSource": "Rtings",
+    "preampDb": -8.1,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -7.9
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -2.9
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -1.1
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.5
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 2.9
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.5
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -0.3
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 0.4
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -2.0
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 8.2
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/Rtings/Bruel%20&%20Kjaer%205128%20in-ear/Samsung%20Galaxy%20Buds%20FE"
+  },
+  {
+    "id": "sony_wf_1000xm4",
+    "name": "Sony WF-1000XM4",
+    "type": "TWS",
+    "measurementSource": "oratory1990",
+    "preampDb": -11.1,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -0.8
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -1.2
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -3.4
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -3.3
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": -1.8
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": -0.5
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": 1.0
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.6
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 6.4
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 10.8
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/Sony%20WF-1000XM4"
+  },
+  {
+    "id": "sony_wf_1000xm5",
+    "name": "Sony WF-1000XM5",
+    "type": "TWS",
+    "measurementSource": "oratory1990",
+    "preampDb": -4.8,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 2.0
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 0.1
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -2.2
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.9
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.0
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 1.2
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -1.5
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.5
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 0.9
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 4.8
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/Sony%20WF-1000XM5"
+  },
+  {
+    "id": "sony_wf_c500",
+    "name": "Sony WF-C500",
+    "type": "TWS",
+    "measurementSource": "oratory1990",
+    "preampDb": -1.1,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -4.7
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -0.2
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": 1.3
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -0.1
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 0.7
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 1.6
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -4.7
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.5
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 0.3
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -3.2
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/in-ear/Sony%20WF-C500"
+  },
+  {
+    "id": "jbl_tune_230nc_tws",
+    "name": "JBL Tune 230NC TWS",
+    "type": "TWS",
+    "measurementSource": "Rtings",
+    "preampDb": -1.8,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -6.8
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -2.1
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -2.4
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": 0.0
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.6
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.9
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -1.2
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 2.2
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -0.6
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -12.0
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/Rtings/HMS%20II.3%20in-ear/JBL%20Tune%20230NC%20TWS"
+  },
+  {
+    "id": "anker_soundcore_liberty_4_nc",
+    "name": "Anker Soundcore Liberty 4 NC",
+    "type": "TWS",
+    "measurementSource": "Rtings",
+    "preampDb": -4.2,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -6.9
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -5.6
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -3.4
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": 0.4
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 2.2
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 1.5
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": 0.9
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.2
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -4.3
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 4.4
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/Rtings/Bruel%20&%20Kjaer%205128%20in-ear/Anker%20Soundcore%20Liberty%204%20NC"
+  },
+  {
+    "id": "sony_wh_1000xm4",
+    "name": "Sony WH-1000XM4",
+    "type": "Chụp tai",
+    "measurementSource": "oratory1990",
+    "preampDb": -5.8,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -4.3
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -1.8
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -5.8
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.4
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 0.5
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": -0.6
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": 6.0
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": -0.8
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 1.0
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -2.2
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/over-ear/Sony%20WH-1000XM4"
+  },
+  {
+    "id": "sony_wh_1000xm5",
+    "name": "Sony WH-1000XM5",
+    "type": "Chụp tai",
+    "measurementSource": "oratory1990",
+    "preampDb": -9.0,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -3.7
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -1.6
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -5.2
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -3.3
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.3
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 1.8
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": 5.3
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": -2.4
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 1.3
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 9.0
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/over-ear/Sony%20WH-1000XM5"
+  },
+  {
+    "id": "sony_wh_ch520",
+    "name": "Sony WH-CH520",
+    "type": "Chụp tai",
+    "measurementSource": "Rtings",
+    "preampDb": -4.0,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 4.5
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -2.4
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -1.0
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": 0.0
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": -0.2
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": -0.4
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -1.1
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 2.9
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 1.1
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -7.5
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/Rtings/HMS%20II.3%20over-ear/Sony%20WH-CH520"
+  },
+  {
+    "id": "sony_wh_ch720n",
+    "name": "Sony WH-CH720N",
+    "type": "Chụp tai",
+    "measurementSource": "Rtings",
+    "preampDb": -7.6,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -2.0
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 0.2
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -5.9
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -2.6
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.5
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 3.9
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": 0.4
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 3.9
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -4.8
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": 7.8
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/Rtings/Bruel%20&%20Kjaer%205128%20over-ear/Sony%20WH-CH720N"
+  },
+  {
+    "id": "jbl_tune_510bt",
+    "name": "JBL Tune 510BT",
+    "type": "Chụp tai",
+    "measurementSource": "Rtings",
+    "preampDb": -4.4,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 2.0
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -6.1
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": 0.1
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.4
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 2.5
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 0.4
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": 4.7
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": -2.5
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -2.6
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -6.4
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/Rtings/HMS%20II.3%20over-ear/JBL%20Tune%20510BT"
+  },
+  {
+    "id": "audio_technica_ath_m50x",
+    "name": "Audio-Technica ATH-M50x",
+    "type": "Chụp tai",
+    "measurementSource": "oratory1990",
+    "preampDb": -2.3,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": -0.0
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 0.4
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -5.3
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": 0.7
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.9
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": -1.0
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": 0.6
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 0.4
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 2.8
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -9.3
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/over-ear/Audio-Technica%20ATH-M50x"
+  },
+  {
+    "id": "audio_technica_ath_m20x",
+    "name": "Audio-Technica ATH-M20x",
+    "type": "Chụp tai",
+    "measurementSource": "oratory1990",
+    "preampDb": -6.7,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 7.0
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -1.3
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -3.1
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": 1.9
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": -0.5
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": -1.3
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -5.2
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 7.0
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 0.6
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -0.8
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/over-ear/Audio-Technica%20ATH-M20x"
+  },
+  {
+    "id": "sennheiser_hd_560s",
+    "name": "Sennheiser HD 560S",
+    "type": "Chụp tai",
+    "measurementSource": "oratory1990",
+    "preampDb": -6.2,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 5.9
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": 1.6
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -0.0
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.0
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 0.8
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": -1.6
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": 0.8
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": -1.3
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 3.5
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -8.1
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/over-ear/Sennheiser%20HD%20560S"
+  },
+  {
+    "id": "hyperx_cloud_ii",
+    "name": "HyperX Cloud II",
+    "type": "Chụp tai",
+    "measurementSource": "oratory1990",
+    "preampDb": -4.3,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 1.7
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -1.0
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -4.6
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -1.0
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 1.7
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 1.4
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -2.2
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 5.4
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": -4.3
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -12.0
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/oratory1990/over-ear/HyperX%20Cloud%20II"
+  },
+  {
+    "id": "logitech_g435_lightspeed",
+    "name": "Logitech G435 LIGHTSPEED",
+    "type": "Chụp tai",
+    "measurementSource": "Rtings",
+    "preampDb": -6.3,
+    "bands10": [
+      {
+        "freqHz": 31.0,
+        "gainDb": 6.6
+      },
+      {
+        "freqHz": 62.0,
+        "gainDb": -1.4
+      },
+      {
+        "freqHz": 125.0,
+        "gainDb": -0.7
+      },
+      {
+        "freqHz": 250.0,
+        "gainDb": -2.0
+      },
+      {
+        "freqHz": 500.0,
+        "gainDb": 2.0
+      },
+      {
+        "freqHz": 1000.0,
+        "gainDb": 1.9
+      },
+      {
+        "freqHz": 2000.0,
+        "gainDb": -3.0
+      },
+      {
+        "freqHz": 4000.0,
+        "gainDb": 1.4
+      },
+      {
+        "freqHz": 8000.0,
+        "gainDb": 1.3
+      },
+      {
+        "freqHz": 16000.0,
+        "gainDb": -2.0
+      }
+    ],
+    "sourceUrl": "https://github.com/jaakkopasanen/AutoEq/tree/master/results/Rtings/HMS%20II.3%20over-ear/Logitech%20G435%20LIGHTSPEED"
+  }
+]
