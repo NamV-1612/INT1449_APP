@@ -1,4 +1,4 @@
-# Smart Auto-EQ (Android)
+# SOUNDIFF — Smart Auto-EQ (Android)
 
 Ứng dụng Android tối ưu âm thanh cá nhân hóa cho tai nghe phổ thông/giá rẻ dựa trên dữ liệu chuẩn từ [AutoEq](https://autoeq.app/), hỗ trợ đo gu nghe cá nhân, chế độ ngữ cảnh, trợ lý AI chỉnh EQ và đồng bộ cấu hình qua Firebase Cloud Firestore.
 

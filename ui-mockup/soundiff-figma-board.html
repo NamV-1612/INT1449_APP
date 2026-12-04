@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOUNDIFF — Figma UI Board (Unified Top Hero + Finder Sheet on Tab 1 · Modular Cards on Tabs 2–3)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #E2DFD9;
+      color: #1E1F23;
+      padding: 40px;
+    }
+
+    .board-header { margin-bottom: 28px; }
+    .board-header h1 { font-size: 25px; font-weight: 700; letter-spacing: 0.03em; }
+    .board-header p { margin-top: 6px; font-size: 14px; color: #5C5B57; line-height: 1.5; max-width: 1020px; }
+
+    .row-title { font-size: 15px; font-weight: 700; color: #2E3035; margin: 28px 0 16px; letter-spacing: 0.04em; }
+    .frames-row { display: flex; gap: 32px; width: max-content; align-items: flex-start; }
+    .frame-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .frame-label { font-size: 13px; font-weight: 600; color: #4A4B4F; }
+
+    /* ================= PHONE FRAME 360x800 ================= */
+    .phone {
+      width: 360px;
+      height: 800px;
+      border-radius: 36px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      /* Clean Studio Light Mode */
+      --bg-grad: linear-gradient(172deg, #F6F4F0 0%, #ECE9E2 55%, #E3DFD6 100%);
+      --sheet-bg: #FFFFFF;
+      --sheet-border: none;
+      --card: #FFFFFF;
+      --card-solid: #FFFFFF;
+      --card-soft: #F2EFEA;
+      --ctx-bg: rgba(255, 255, 255, 0.72);
+      --hero-glow: radial-gradient(circle, rgba(167,121,98,0.18) 0%, rgba(167,121,98,0) 70%);
+      --sel-bg: #A77962;
+      --sel-fg: #FFFFFF;
+      --sel-muted: rgba(255, 255, 255, 0.85);
+      --island-bg: #1E1F23;
+      --island-fg: #FFFFFF;
+      --island-muted: #8E9096;
+      --island-active-pill: rgba(255, 255, 255, 0.14);
+      --island-active-icon: #E5D2BE;
+      --island-border: none;
+      --track: #DDD9D0;
+      --sand: #C9B59C;
+      --accent: #A77962;
+      --pill-active-bg: #1E1F23;
+      --pill-active-fg: #FFFFFF;
+      --text: #1E1F23;
+      --text-muted: #767572;
+      --hairline: rgba(30, 31, 35, 0.07);
+      --shadow-sheet: 0 -10px 32px rgba(30, 31, 35, 0.07);
+      --shadow-card: 0 10px 26px rgba(30, 31, 35, 0.06);
+      --shadow-pill: 0 4px 12px rgba(30, 31, 35, 0.07);
+      --shadow-island: 0 14px 30px rgba(30, 31, 35, 0.22);
+      --shadow-knob: 0 2px 8px rgba(30, 31, 35, 0.24);
+      --ok: #3B9E62;
+      background: var(--bg-grad);
+      color: var(--text);
+      box-shadow: 0 24px 54px rgba(30, 31, 35, 0.14);
+    }
+
+    .phone.dark {
+      /* Clean Studio Dark Mode */
+      --bg-grad: linear-gradient(172deg, #212328 0%, #141519 54%, #0B0C0E 100%);
+      --sheet-bg: #18191D;
+      --sheet-border: 1px solid rgba(255, 255, 255, 0.08);
+      --card: #1D1E23;
+      --card-solid: #1D1E23;
+      --card-soft: #26282E;
+      --ctx-bg: rgba(255, 255, 255, 0.07);
+      --hero-glow: radial-gradient(circle, rgba(184,134,109,0.22) 0%, rgba(184,134,109,0) 72%);
+      --sel-bg: #A77962;
+      --sel-fg: #FFFFFF;
+      --sel-muted: rgba(255, 255, 255, 0.85);
+      --island-bg: #2A2C32;
+      --island-fg: #FFFFFF;
+      --island-muted: #8E9096;
+      --island-active-pill: rgba(255, 255, 255, 0.12);
+      --island-active-icon: #E5D2BE;
+      --island-border: 1px solid rgba(255, 255, 255, 0.12);
+      --track: #34363E;
+      --sand: #DFC7AE;
+      --accent: #B8866D;
+      --pill-active-bg: #B8866D;
+      --pill-active-fg: #FFFFFF;
+      --text: #F7F7F5;
+      --text-muted: #9A9BA0;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --shadow-sheet: 0 -12px 34px rgba(0, 0, 0, 0.48);
+      --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.36);
+      --shadow-pill: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-island: 0 14px 34px rgba(0, 0, 0, 0.62);
+      --shadow-knob: 0 2px 8px rgba(0, 0, 0, 0.55);
+      --ok: #55B87B;
+    }
+
+    .num-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .num-mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .status-bar { height: 32px; padding: 12px 24px 0; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+
+    /* BOLD SOUNDIFF WORDMARK HEADER (No subtitle, unified with Showcase on Tab 1) */
+    .top-bar {
+      padding: 14px 22px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .brand-wordmark { display: flex; align-items: center; gap: 9px; }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(167, 121, 98, 0.16);
+    }
+    .brand-title {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 25px; font-weight: 700; letter-spacing: 0.11em; line-height: 1;
+    }
+
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: var(--card); border: var(--sheet-border); box-shadow: var(--shadow-pill);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ================= TAB 1: UNIFIED HERO SHOWCASE (OUTSIDE SHEET) ================= */
+    .hero-showcase {
+      flex: 1;
+      padding: 6px 22px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-name { font-size: 27px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; margin-top: 4px; }
+    .db-pill {
+      padding: 6px 12px; border-radius: 12px;
+      background: var(--card); box-shadow: var(--shadow-pill);
+      color: var(--accent); font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700;
+    }
+
+    .hero-stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+    .photo-slot {
+      width: 186px; height: 186px; border-radius: 50%;
+      background: var(--hero-glow);
+      border: 1.5px dashed rgba(167, 121, 98, 0.34);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    }
+    .photo-slot-ring {
+      width: 142px; height: 142px; border-radius: 50%;
+      border: 1px solid rgba(167, 121, 98, 0.20);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      color: var(--accent);
+    }
+    .photo-slot-badge {
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--card); color: var(--text-muted); box-shadow: var(--shadow-pill);
+      font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    .ctx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .ctx-tile {
+      background: var(--ctx-bg);
+      border: var(--sheet-border);
+      border-radius: 14px; padding: 9px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+    }
+    .ctx-tile.active { background: var(--accent); border-color: transparent; color: #FFFFFF; box-shadow: 0 6px 16px rgba(167, 121, 98, 0.28); }
+
+    /* TAB 1 BOTTOM EDGE-TO-EDGE FINDER SHEET (ONLY FOR SEARCH & PICKING HEADPHONES) */
+    .finder-sheet {
+      width: 100%;
+      background: var(--sheet-bg);
+      border-top: var(--sheet-border);
+      border-radius: 28px 28px 0 0;
+      box-shadow: var(--shadow-sheet);
+      padding: 10px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .finder-sheet.expanded {
+      flex: 1;
+      padding: 12px 20px 14px;
+      overflow: hidden;
+    }
+    .grab-bar { width: 38px; height: 4px; border-radius: 999px; background: var(--track); margin: 0 auto; }
+
+    /* ================= TABS 2 & 3: MODULAR CARDS ON STUDIO BACKDROP (NO EDGE SHEET) ================= */
+    .screen-body {
+      flex: 1;
+      padding: 4px 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow: hidden;
+    }
+    .card {
+      background: var(--card);
+      border: var(--sheet-border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-soft { background: var(--card-soft); border-radius: 14px; padding: 11px 13px; }
+    .section-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--text-muted); }
+
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+
+    .segmented { background: var(--card-soft); border-radius: 999px; padding: 4px; display: flex; gap: 4px; }
+    .seg-item {
+      flex: 1; text-align: center; padding: 7px 6px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .seg-item.active-sand { background: var(--accent); color: #FFFFFF; box-shadow: var(--shadow-pill); }
+
+    .search-row { display: flex; gap: 8px; }
+    .search-box { flex: 1; background: var(--card-soft); border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-muted); }
+    .filter-square { width: 38px; height: 38px; border-radius: 12px; background: var(--accent); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .chips-row { display: flex; gap: 6px; align-items: center; }
+    .chip { padding: 5px 11px; border-radius: 10px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .chip.active { background: var(--pill-active-bg); color: var(--pill-active-fg); }
+
+    .list-stack { display: flex; flex-direction: column; gap: 8px; }
+    .device-card {
+      background: var(--card-soft);
+      border-radius: 15px; padding: 11px 13px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .device-card.floating { background: var(--card); border: var(--sheet-border); box-shadow: var(--shadow-card); }
+    .device-card.selected { background: var(--sel-bg); border-color: transparent; color: var(--sel-fg); box-shadow: var(--shadow-pill); }
+    .row-left { display: flex; align-items: center; gap: 10px; }
+    .row-ico { width: 32px; height: 32px; border-radius: 10px; background: var(--card); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .device-card.selected .row-ico { background: rgba(255, 255, 255, 0.20); color: #FFFFFF; }
+    .item-title { font-size: 13.5px; font-weight: 600; }
+    .item-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .device-card.selected .item-sub { color: var(--sel-muted); }
+    .sel-pill { padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); color: #FFFFFF; font-size: 10.5px; font-weight: 600; }
+
+    .big-num { font-family: 'Space Grotesk', 'Inter', sans-serif; font-variant-numeric: tabular-nums; font-size: 32px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+    .big-num span { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 4px; letter-spacing: 0; }
+
+    .tick-meter { display: flex; align-items: flex-end; justify-content: space-between; height: 20px; gap: 4px; padding: 0 2px; }
+    .tick { width: 3px; border-radius: 999px; background: var(--track); }
+    .tick.t-accent { background: var(--accent); }
+    .tick.t-sand { background: var(--sand); }
+    .tick.t-dark { background: var(--text); opacity: 0.60; }
+
+    .slider-row { display: flex; flex-direction: column; gap: 3px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+    .slider-lbl { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+    .slider-lbl svg { color: var(--accent); }
+    .slider-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--accent); }
+    .slider-hz { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-muted); margin-right: 6px; }
+    .h-track { height: 6px; border-radius: 999px; background: var(--track); position: relative; margin: 5px 0; }
+    .h-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+    .h-knob { width: 17px; height: 17px; border-radius: 50%; background: #FFFFFF; box-shadow: var(--shadow-knob); position: absolute; top: 50%; transform: translate(-50%, -50%); }
+
+    .eq-grid { display: flex; justify-content: space-between; align-items: flex-end; height: 122px; padding: 2px 2px 0; }
+    .eq-col { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; }
+    .eq-val { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; color: var(--accent); }
+    .v-track { width: 6px; height: 78px; border-radius: 999px; background: var(--track); position: relative; }
+    .v-fill { width: 100%; border-radius: 999px; background: var(--accent); position: absolute; bottom: 0; }
+    .v-knob { width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; box-shadow: var(--shadow-knob); position: absolute; left: 50%; transform: translate(-50%, 50%); }
+    .eq-freq { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: var(--text-muted); }
+
+    .swipe-hint { display: flex; justify-content: center; align-items: center; gap: 6px; }
+    .s-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--track); }
+    .s-dot.active { width: 18px; background: var(--accent); }
+    .hairline-sep { height: 1px; background: var(--hairline); }
+
+    /* Shared Bottom Dock (Pinned identically on Backdrop on Tabs 2-3 & inside Finder Sheet on Tab 1) */
+    .bottom-dock { padding: 4px 20px 14px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+
+    .mini-player {
+      background: var(--card); border: var(--sheet-border); border-radius: 14px; padding: 7px 11px;
+      box-shadow: var(--shadow-card); display: flex; align-items: center; justify-content: space-between; gap: 9px;
+    }
+    .finder-sheet .mini-player { background: var(--card-soft); border: none; box-shadow: none; }
+    .album-art { width: 28px; height: 28px; border-radius: 8px; background: var(--card-soft); display: flex; align-items: center; justify-content: center; color: var(--accent); flex-shrink: 0; }
+    .finder-sheet .album-art { background: var(--sheet-bg); }
+    .track-meta { flex: 1; min-width: 0; }
+    .track-name { font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-btn { width: 26px; height: 26px; border-radius: 50%; background: var(--card-soft); display: flex; align-items: center; justify-content: center; }
+    .finder-sheet .mini-btn { background: var(--sheet-bg); }
+    .mini-btn.play { background: var(--accent); color: #FFFFFF; }
+
+    .floating-island {
+      height: 54px; border-radius: 999px;
+      background: var(--island-bg); border: var(--island-border); box-shadow: var(--shadow-island);
+      padding: 5px 8px; display: flex; justify-content: space-around; align-items: center;
+    }
+    .island-item {
+      flex: 1; height: 100%; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 11px; font-weight: 600; color: var(--island-muted);
+    }
+    .island-item.active { background: var(--island-active-pill); color: var(--island-active-icon); }
+
+    .btn-row { display: flex; gap: 10px; }
+    .btn { flex: 1; padding: 11px 14px; border-radius: 12px; background: var(--card); border: var(--sheet-border); box-shadow: var(--shadow-pill); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn.primary { background: var(--pill-active-bg); border-color: transparent; color: var(--pill-active-fg); }
+    .btn.accent { background: var(--accent); border-color: transparent; color: #FFFFFF; }
+
+    .switch-row { display: flex; justify-content: space-between; align-items: center; }
+    .switch { width: 40px; height: 22px; border-radius: 999px; background: var(--track); padding: 3px; display: flex; align-items: center; }
+    .switch.on { background: var(--accent); justify-content: flex-end; }
+    .switch-dot { width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+
+    .overlay-dim { position: absolute; inset: 0; background: rgba(15, 16, 18, 0.46); display: flex; align-items: flex-end; padding: 16px; }
+    .modal-sheet { width: 100%; background: var(--card-solid); border: var(--sheet-border); border-radius: 26px; padding: 18px 18px 20px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24); display: flex; flex-direction: column; gap: 13px; }
+    .input-box { background: var(--card-soft); border-radius: 12px; padding: 11px 13px; font-size: 13px; }
+    .share-code-box { background: var(--card-soft); border-radius: 16px; padding: 14px; text-align: center; }
+    .share-code { font-family: 'Space Grotesk', monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.2em; color: var(--accent); margin-top: 4px; }
+
+    .ab-card { background: var(--card); border: var(--sheet-border); border-radius: 18px; padding: 15px; box-shadow: var(--shadow-card); display: flex; justify-content: space-between; align-items: center; }
+    .ab-card.selected { background: var(--sel-bg); border-color: transparent; color: var(--sel-fg); box-shadow: var(--shadow-pill); }
+    .ab-card.selected .item-sub { color: var(--sel-muted); }
+    .progress-dots { display: flex; gap: 6px; }
+    .p-dot { flex: 1; height: 5px; border-radius: 999px; background: var(--track); }
+    .p-dot.done { background: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <div class="board-header">
+    <h1>SOUNDIFF — FIGMA UI BOARD (TAB 1: HERO SHOWCASE + FINDER SHEET · TABS 2–3: MODULAR CARDS)</h1>
+    <p>16 Frames 360 × 800 px · <b>Tab 1:</b> Logo <b>SOUNDIFF</b> + Tên tai nghe + Ảnh PNG nằm chung trên vùng Showcase phía trên; tấm <b>Finder Sheet</b> ở đáy chỉ dành riêng cho Tìm &amp; Chọn tai nghe khác (34 mẫu). <b>Tab 2 &amp; Tab 3:</b> dùng các thẻ nổi gọn mắt trực tiếp trên nền Studio, giữ Đảo đáy đồng nhất vị trí.</p>
+  </div>
+
+  <div class="row-title">ROW 1 · LIGHT MODE (8 SCREENS)</div>
+  <div class="frames-row" id="light-row"></div>
+
+  <div class="row-title">ROW 2 · DARK MODE (8 SCREENS)</div>
+  <div class="frames-row" id="dark-row"></div>
+
+  <script>
+    const ICONS = {
+      sun: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>`,
+      moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      wave: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 14v-4m4 7V7m4 11V6m4 9V9m4 5v-4"/></svg>`,
+      imageSlot: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+      plusImg: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
+      search: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+      filter: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
+      headphones: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+      iem: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 10a5 5 0 0 1 9 2c0 3-2.5 5-5.5 6L10 19v-9z"/><path d="M9 14H6v3h3"/><path d="M12 19v3"/></svg>`,
+      tws: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 9a3.5 3.5 0 0 1 6.5 1.8c0 1.6-1 3-2.5 3.4V20H8.5v-6A3.5 3.5 0 0 1 7 9z"/><circle cx="10.2" cy="10.5" r="1"/></svg>`,
+      sliders: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>`,
+      cloud: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
+      phone: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="11" y1="18" x2="13" y2="18"/></svg>`,
+      play: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+      pause: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
+      folder: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+      spark: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>`,
+      ab: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>`,
+      reset: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
+      back: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>`,
+      copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      music: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      bass: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`,
+      mic: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+      sunCtx: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2"/></svg>`,
+      walk: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      target: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/></svg>`,
+      chevUp: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>`,
+      chevDown: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`
+    };
+
+    const statusBar = `<div class="status-bar"><span class="num-mono">9:41</span><span class="num-mono">5G · 86%</span></div>`;
+    const topBar = (isDark) => `
+      <div class="top-bar">
+        <div class="brand-wordmark">
+          <span class="brand-dot"></span>
+          <span class="brand-title">SOUNDIFF</span>
+        </div>
+        <div class="icon-btn">${isDark ? ICONS.sun : ICONS.moon}</div>
+      </div>
+    `;
+
+    const miniPlayer = `
+      <div class="mini-player">
+        <div class="album-art">${ICONS.music}</div>
+        <div class="track-meta">
+          <div class="track-name">Midnight Acoustic · <span class="num-mono" style="font-size:10px;color:var(--text-muted);">01:14</span></div>
+        </div>
+        <div class="mini-btn">${ICONS.chevUp}</div>
+        <div class="mini-btn play">${ICONS.pause}</div>
+      </div>
+    `;
+
+    const floatingIsland = (activeTab) => `
+      <div class="floating-island">
+        <div class="island-item ${activeTab === 1 ? 'active' : ''}">${ICONS.headphones}${activeTab === 1 ? '<span>Tai nghe</span>' : ''}</div>
+        <div class="island-item ${activeTab === 2 ? 'active' : ''}">${ICONS.sliders}${activeTab === 2 ? '<span>Âm thanh</span>' : ''}</div>
+        <div class="island-item ${activeTab === 3 ? 'active' : ''}">${ICONS.cloud}${activeTab === 3 ? '<span>Preset</span>' : ''}</div>
+      </div>
+    `;
+
+    const tickHeights = [42,60,82,65,98,84,96,72,54,88,92,68,48,78,94,62,45,74,56,38];
+    const tickMeter = tickHeights.map((h, i) => {
+      const cls = i < 7 ? 't-accent' : (i < 14 ? 't-sand' : 't-dark');
+      return `<div class="tick ${cls}" style="height:${h}%"></div>`;
+    }).join('');
+
+    const hSlider = (icon, label, hz, valText, pct) => `
+      <div class="slider-row">
+        <div class="slider-head">
+          <span class="slider-lbl">${icon}${label}</span>
+          <span>${hz ? `<span class="slider-hz">${hz}</span>` : ''}<span class="slider-val">${valText}</span></span>
+        </div>
+        <div class="h-track"><div class="h-fill" style="width:${pct}%"></div><div class="h-knob" style="left:${pct}%"></div></div>
+      </div>
+    `;
+
+    /* Screen 1: Unified Upper Hero Showcase (SOUNDIFF + Headphone + PNG + Context) + Dedicated Bottom Finder Sheet */
+    function screen1(isDark) {
+      return `
+        ${statusBar}${topBar(isDark)}
+        <div class="hero-showcase">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div class="status-pill"><span class="dot"></span>Auto-EQ · Đã kết nối</div>
+              <div class="hero-name">KZ ZSN Pro X</div>
+            </div>
+            <div class="db-pill">+3.5 dB</div>
+          </div>
+
+          <div class="hero-stage">
+            <div class="photo-slot">
+              <div class="photo-slot-ring">
+                ${ICONS.imageSlot}
+                <div class="photo-slot-badge">${ICONS.plusImg}<span>Ghép ảnh PNG</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ctx-grid">
+            <div class="ctx-tile active">${ICONS.music}<span>Thường</span></div>
+            <div class="ctx-tile">${ICONS.moon}<span>Đêm</span></div>
+            <div class="ctx-tile">${ICONS.walk}<span>Đường</span></div>
+            <div class="ctx-tile">${ICONS.target}<span>FPS</span></div>
+          </div>
+        </div>
+
+        <div class="finder-sheet">
+          <div class="grab-bar"></div>
+          <div class="search-row">
+            <div class="search-box">${ICONS.search}<span>Tìm &amp; đổi tai nghe khác (34 mẫu)...</span></div>
+            <div class="filter-square">${ICONS.chevUp}</div>
+          </div>
+          ${miniPlayer}
+          ${floatingIsland(1)}
+        </div>
+      `;
+    }
+
+    /* Screen 2: Expanded Finder Sheet inside Tab 1 */
+    function screen2(isDark) {
+      return `
+        ${statusBar}${topBar(isDark)}
+        <div class="finder-sheet expanded">
+          <div class="grab-bar"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="row-left">
+              <div class="row-ico" style="background:var(--card-soft);">${ICONS.headphones}</div>
+              <div>
+                <div style="font-size:17px;font-weight:700;">Tìm tai nghe khác</div>
+                <div class="item-sub"><span class="num-mono">34</span> mẫu AutoEq</div>
+              </div>
+            </div>
+            <div class="icon-btn" style="box-shadow:none;background:var(--card-soft);border:none;">${ICONS.chevDown}</div>
+          </div>
+
+          <div class="search-row">
+            <div class="search-box">${ICONS.search}<span>Tìm KZ, Moondrop, Sony...</span></div>
+            <div class="filter-square">${ICONS.filter}</div>
+          </div>
+
+          <div class="chips-row">
+            <div class="chip active">Tất cả</div>
+            <div class="chip">In-ear</div>
+            <div class="chip">TWS</div>
+            <div class="chip">Chụp tai</div>
+          </div>
+
+          <div class="list-stack" style="flex:1;overflow:hidden;">
+            <div class="device-card selected">
+              <div class="row-left">
+                <div class="row-ico">${ICONS.iem}</div>
+                <div><div class="item-title">KZ ZSN Pro X</div><div class="item-sub">In-ear · oratory1990</div></div>
+              </div>
+              <div class="sel-pill">Đang dùng</div>
+            </div>
+            <div class="device-card">
+              <div class="row-left">
+                <div class="row-ico">${ICONS.iem}</div>
+                <div><div class="item-title">Moondrop Chu</div><div class="item-sub">In-ear · oratory1990</div></div>
+              </div>
+              <span style="font-size:11px;font-weight:600;color:var(--accent);">Chọn</span>
+            </div>
+            <div class="device-card">
+              <div class="row-left">
+                <div class="row-ico">${ICONS.tws}</div>
+                <div><div class="item-title">Apple AirPods Pro 2</div><div class="item-sub">TWS · HypetheSonics</div></div>
+              </div>
+              <span style="font-size:11px;font-weight:600;color:var(--accent);">Chọn</span>
+            </div>
+            <div class="device-card">
+              <div class="row-left">
+                <div class="row-ico">${ICONS.headphones}</div>
+                <div><div class="item-title">Sony WH-1000XM4</div><div class="item-sub">Chụp tai · oratory1990</div></div>
+              </div>
+              <span style="font-size:11px;font-weight:600;color:var(--accent);">Chọn</span>
+            </div>
+            <div class="device-card">
+              <div class="row-left">
+                <div class="row-ico">${ICONS.iem}</div>
+                <div><div class="item-title">7Hz Salnotes Zero</div><div class="item-sub">In-ear · oratory1990</div></div>
+              </div>
+              <span style="font-size:11px;font-weight:600;color:var(--accent);">Chọn</span>
+            </div>
+          </div>
+
+          ${floatingIsland(1)}
+        </div>
+      `;
+    }
+
+    /* Screen 3: Tab 2 Basic EQ — Clean Modular Cards on Studio Backdrop (No Sheet) */
+    function screen3(isDark) {
+      return `
+        ${statusBar}${topBar(isDark)}
+        <div class="screen-body">
+          <div class="card" style="padding:13px 15px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="row-left">
+                <div class="row-ico" style="background:var(--card-soft);width:36px;height:36px;">${ICONS.iem}</div>
+                <div>
+                  <div class="status-pill"><span class="dot"></span>Thường</div>
+                  <div style="font-size:20px;font-weight:700;letter-spacing:-0.02em;margin-top:1px;">KZ ZSN Pro X</div>
+                </div>
+              </div>
+              <div class="icon-btn" style="box-shadow:none;background:var(--card-soft);border:none;">${ICONS.reset}</div>
+            </div>
+            <div class="segmented">
+              <div class="seg-item">Gốc</div>
+              <div class="seg-item active-sand">${ICONS.wave}Auto-EQ</div>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;flex:1;justify-content:space-between;">
+            <div class="tick-meter">${tickMeter}</div>
+            <div class="hairline-sep"></div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <div>
+                <div class="section-label">CƠ BẢN · VUỐT ĐỂ MỞ PRO</div>
+                <div class="big-num" style="margin-top:3px;">+3.5<span>dB Bass</span></div>
+              </div>
+              <div class="swipe-hint"><div class="s-dot active"></div><div class="s-dot"></div></div>
+            </div>
+            ${hSlider(ICONS.bass, 'Bass', '60–250Hz', '+3.5 dB', 72)}
+            ${hSlider(ICONS.mic, 'Mid', '500Hz–2k', '+1.5 dB', 58)}
+            ${hSlider(ICONS.sunCtx, 'Treble', '4–8kHz', '-1.0 dB', 44)}
+          </div>
+
+          <div class="btn-row">
+            <div class="btn primary">${ICONS.ab}<span>Đo gu A/B</span></div>
+            <div class="btn accent">${ICONS.spark}<span>AI Chỉnh</span></div>
+          </div>
+        </div>
+        <div class="bottom-dock">
+          ${miniPlayer}
+          ${floatingIsland(2)}
+        </div>
+      `;
+    }
+
+    /* Screen 4: Tab 2 Pro 5-Band EQ — Clean Modular Cards */
+    function screen4(isDark) {
+      const bands = [
+        { f: '60', v: '+2.5', h: 68 },
+        { f: '230', v: '-1.5', h: 40 },
+        { f: '910', v: '+3.0', h: 74 },
+        { f: '3.6k', v: '-2.0', h: 36 },
+        { f: '14k', v: '+1.0', h: 56 }
+      ].map(b => `
+        <div class="eq-col">
+          <div class="eq-val">${b.v}</div>
+          <div class="v-track"><div class="v-fill" style="height:${b.h}%"></div><div class="v-knob" style="bottom:${b.h}%"></div></div>
+          <div class="eq-freq">${b.f}</div>
+        </div>
+      `).join('');
+
+      return `
+        ${statusBar}${topBar(isDark)}
+        <div class="screen-body" style="gap:10px;">
+          <div class="card" style="padding:11px 15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="row-left">
+                <div class="row-ico" style="background:var(--card-soft);width:34px;height:34px;">${ICONS.sliders}</div>
+                <div>
+                  <div class="status-pill"><span class="dot"></span>5-Band DSP · <span class="num-mono">-3.5 dB</span></div>
+                  <div style="font-size:18px;font-weight:700;letter-spacing:-0.02em;">KZ ZSN Pro X</div>
+                </div>
+              </div>
+              <div class="icon-btn" style="box-shadow:none;background:var(--card-soft);border:none;">${ICONS.reset}</div>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:8px;padding:13px 15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="section-label">NÂNG CAO · 5 BAND (dB)</div>
+              <div class="swipe-hint"><div class="s-dot"></div><div class="s-dot active"></div></div>
+            </div>
+            <div class="eq-grid">${bands}</div>
+            <div class="hairline-sep"></div>
+            ${hSlider(ICONS.bass, 'Bass Boost', '', '45%', 45)}
+            ${hSlider(ICONS.wave, 'Virtualizer', '', '30%', 30)}
+          </div>
+
+          <div class="card" style="padding:10px 15px;display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;">${ICONS.folder}Chọn MP3 từ máy</span>
+              <span class="num-mono" style="font-size:11px;color:var(--accent);">3 samples</span>
+            </div>
+            <div class="switch-row">
+              <div>
+                <div style="font-size:12px;font-weight:600;">App ngoài (Beta)</div>
+                <div class="item-sub">Tắt Dolby Atmos để tránh đè EQ</div>
+              </div>
+              <div class="switch on"><div class="switch-dot"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-dock">
+          ${floatingIsland(2)}
+        </div>
+      `;
+    }
+
+    function screen5(isDark) {
+      return `
+        ${statusBar}
+        <div class="top-bar" style="padding-bottom:10px;">
+          <div class="icon-btn">${ICONS.back}</div>
+          <div style="font-size:15px;font-weight:700;">Đo gu nghe A/B</div>
+          <div class="num-mono" style="width:34px;font-size:12px;font-weight:600;color:var(--text-muted);text-align:right;">1/3</div>
+        </div>
+        <div class="screen-body" style="justify-content:space-between;padding-bottom:20px;">
+          <div>
+            <div class="progress-dots"><div class="p-dot done"></div><div class="p-dot"></div><div class="p-dot"></div></div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:16px;">
+              <div class="row-ico" style="width:42px;height:42px;border-radius:13px;background:var(--card);box-shadow:var(--shadow-pill);">${ICONS.bass}</div>
+              <div>
+                <div style="font-size:22px;font-weight:700;">Bước 1: Âm Trầm</div>
+                <div class="item-sub">Chạm nghe thử và chọn mẫu hợp tai</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="ab-card">
+              <div class="row-left">
+                <div class="row-ico" style="background:var(--card-soft);">${ICONS.wave}</div>
+                <div>
+                  <div class="section-label" style="margin-bottom:2px;">MẪU A</div>
+                  <div style="font-size:15px;font-weight:700;">Bass Gọn Tự Nhiên</div>
+                  <div class="item-sub num-mono">+0.0 dB</div>
+                </div>
+              </div>
+              <div class="mini-btn">${ICONS.play}</div>
+            </div>
+
+            <div class="ab-card selected">
+              <div class="row-left">
+                <div class="row-ico" style="background:rgba(255,255,255,0.2);color:#FFF;">${ICONS.bass}</div>
+                <div>
+                  <div class="section-label" style="margin-bottom:2px;color:var(--sel-muted);">MẪU B · ĐANG CHỌN</div>
+                  <div style="font-size:15px;font-weight:700;">Bass Dày Có Lực</div>
+                  <div class="item-sub num-mono">+3.0 dB @ 60Hz</div>
+                </div>
+              </div>
+              <div class="mini-btn play" style="background:rgba(255,255,255,0.24);">${ICONS.pause}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;">
+            <div>
+              <div class="section-label">MỨC CỘNG DỒN</div>
+              <div class="big-num" style="margin-top:4px;color:var(--accent);">+3.0<span>dB</span></div>
+            </div>
+            <span style="font-size:12px;font-weight:600;color:var(--text-muted);">KZ ZSN Pro X</span>
+          </div>
+
+          <div class="btn-row" style="flex:none;">
+            <div class="btn">Bỏ qua</div>
+            <div class="btn primary">Tiếp tục (2/3)</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function screen6(isDark) {
+      return `
+        ${screen3(isDark)}
+        <div class="overlay-dim">
+          <div class="modal-sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="row-ico" style="background:var(--card-soft);width:28px;height:28px;">${ICONS.spark}</div>
+                <div style="font-size:16px;font-weight:700;">AI Gợi ý EQ</div>
+              </div>
+              <span style="font-size:12px;font-weight:600;color:var(--text-muted);">Đóng</span>
+            </div>
+            <div class="input-box" style="min-height:58px;line-height:1.45;">
+              Nghe bolero giọng hơi chói, muốn ấm hơn
+            </div>
+            <div class="chips-row">
+              <div class="chip" style="background:var(--card-soft);">EDM Bass</div>
+              <div class="chip active">Giọng ấm</div>
+              <div class="chip" style="background:var(--card-soft);">Êm tai</div>
+            </div>
+            <div class="card-soft" style="line-height:1.45;">
+              <div class="section-label num-mono" style="margin-bottom:4px;color:var(--accent);">AI · +1.5 / +1.0 / -2.5 dB</div>
+              <div style="font-size:12px;">Tăng nhẹ 125Hz giúp giọng ấm và giảm 3.6kHz cho đỡ chói.</div>
+            </div>
+            <div class="btn-row">
+              <div class="btn">Thử lại</div>
+              <div class="btn accent">Áp dụng</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* Screen 7: Tab 3 Preset & Cloud Sync — Clean Modular Cards (No Sheet) */
+    function screen7(isDark) {
+      return `
+        ${statusBar}${topBar(isDark)}
+        <div class="screen-body">
+          <div class="card" style="padding:13px 15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="row-left">
+                <div class="row-ico" style="background:var(--card-soft);width:38px;height:38px;">${ICONS.cloud}</div>
+                <div>
+                  <div class="status-pill"><span class="dot"></span>Cloud Sync Live</div>
+                  <div class="num-display" style="font-size:24px;font-weight:700;letter-spacing:0.06em;margin-top:2px;">NAM-2026</div>
+                </div>
+              </div>
+              <div class="db-pill" style="font-size:11px;box-shadow:none;background:var(--card-soft);">Sync</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;">
+            <div class="search-box" style="flex:1;background:var(--card);box-shadow:var(--shadow-card);"><span>Nhập mã (VD: EQ4821)</span></div>
+            <div class="btn primary" style="flex:none;padding:10px 16px;font-size:12px;">Tải về</div>
+          </div>
+
+          <div class="btn accent" style="flex:none;">+ Lưu cấu hình hiện tại</div>
+
+          <div class="list-stack">
+            <div class="device-card selected">
+              <div class="row-left">
+                <div class="row-ico">${ICONS.cloud}</div>
+                <div><div class="item-title">Bolero Êm Tai</div><div class="item-sub">KZ ZSN Pro X · <span class="num-mono">EQ4821</span></div></div>
+              </div>
+              <div class="sel-pill">Đang áp</div>
+            </div>
+            <div class="device-card floating">
+              <div class="row-left">
+                <div class="row-ico" style="background:var(--card-soft);">${ICONS.cloud}</div>
+                <div><div class="item-title">EDM Quẩy Căng</div><div class="item-sub">KZ ZSN Pro X · <span class="num-mono">EQ9104</span></div></div>
+              </div>
+              <span style="font-size:11px;font-weight:600;color:var(--accent);">Áp dụng</span>
+            </div>
+            <div class="device-card floating">
+              <div class="row-left">
+                <div class="row-ico" style="background:var(--card-soft);">${ICONS.phone}</div>
+                <div><div class="item-title">Gaming FPS</div><div class="item-sub">Moondrop Chu · Trên máy</div></div>
+              </div>
+              <span style="font-size:11px;font-weight:600;color:var(--accent);">Áp dụng</span>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-dock">
+          ${miniPlayer}
+          ${floatingIsland(3)}
+        </div>
+      `;
+    }
+
+    function screen8(isDark) {
+      return `
+        ${screen7(isDark)}
+        <div class="overlay-dim">
+          <div class="modal-sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:16px;font-weight:700;">Lưu &amp; Chia sẻ</div>
+              <span style="font-size:12px;font-weight:600;color:var(--text-muted);">Hủy</span>
+            </div>
+            <div class="input-box">KZ ZSN Pro X — Acoustic Ấm</div>
+            <div class="switch-row">
+              <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;">${ICONS.cloud}Đồng bộ Cloud</span>
+              <div class="switch on"><div class="switch-dot"></div></div>
+            </div>
+            <div class="share-code-box">
+              <div class="section-label">MÃ CHIA SẺ</div>
+              <div class="share-code">EQ4821</div>
+              <div style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:600;color:var(--text-muted);">
+                ${ICONS.copy}<span>Sao chép mã</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <div class="btn">Lưu máy</div>
+              <div class="btn primary">Lưu &amp; Sync</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const specs = [
+      { code: '01 · Tab 1 - Hero Showcase + Finder Sheet đáy', fn: screen1 },
+      { code: '02 · Tab 1 - Finder Sheet bung 34 Tai nghe', fn: screen2 },
+      { code: '03 · Tab 2 - EQ Cơ bản (Thẻ nổi gọn)', fn: screen3 },
+      { code: '04 · Tab 2 - EQ Pro 5-Band & MP3 Drawer', fn: screen4 },
+      { code: '05 · Màn hình Đo gu A/B (1/3)', fn: screen5 },
+      { code: '06 · Popup AI Gợi ý EQ', fn: screen6 },
+      { code: '07 · Tab 3 - Sync & Preset (Thẻ nổi gọn)', fn: screen7 },
+      { code: '08 · Popup Lưu & Chia sẻ Mã', fn: screen8 }
+    ];
+
+    function renderRow(targetId, isDark) {
+      document.getElementById(targetId).innerHTML = specs.map(s => `
+        <div class="frame-wrap">
+          <div class="frame-label">${s.code} (${isDark ? 'Dark' : 'Light'})</div>
+          <div class="phone ${isDark ? 'dark' : ''}">${s.fn(isDark)}</div>
+        </div>
+      `).join('');
+    }
+
+    renderRow('light-row', false);
+    renderRow('dark-row', true);
+  </script>
+</body>
+</html>

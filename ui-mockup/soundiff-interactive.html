@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOUNDIFF — Interactive Prototype (Tab 1 Showcase + Finder Sheet · Modular Tabs 2–3)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #E2DFD9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .hint-bar { font-size: 12.5px; color: #4A4B4F; text-align: center; max-width: 540px; line-height: 1.5; }
+    .hint-bar b { color: #1E1F23; }
+
+    .phone {
+      width: 360px;
+      height: 800px;
+      border-radius: 36px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg-grad: linear-gradient(172deg, #F6F4F0 0%, #ECE9E2 55%, #E3DFD6 100%);
+      --sheet-bg: #FFFFFF;
+      --sheet-border: none;
+      --card: #FFFFFF;
+      --card-solid: #FFFFFF;
+      --card-soft: #F2EFEA;
+      --ctx-bg: rgba(255, 255, 255, 0.72);
+      --hero-glow: radial-gradient(circle, rgba(167,121,98,0.18) 0%, rgba(167,121,98,0) 70%);
+      --sel-bg: #A77962;
+      --sel-fg: #FFFFFF;
+      --sel-muted: rgba(255, 255, 255, 0.85);
+      --island-bg: #1E1F23;
+      --island-fg: #FFFFFF;
+      --island-muted: #8E9096;
+      --island-active-pill: rgba(255, 255, 255, 0.14);
+      --island-active-icon: #E5D2BE;
+      --island-border: none;
+      --track: #DDD9D0;
+      --sand: #C9B59C;
+      --accent: #A77962;
+      --pill-active-bg: #1E1F23;
+      --pill-active-fg: #FFFFFF;
+      --text: #1E1F23;
+      --text-muted: #767572;
+      --hairline: rgba(30, 31, 35, 0.07);
+      --shadow-sheet: 0 -10px 32px rgba(30, 31, 35, 0.07);
+      --shadow-card: 0 10px 26px rgba(30, 31, 35, 0.06);
+      --shadow-pill: 0 4px 12px rgba(30, 31, 35, 0.07);
+      --shadow-island: 0 14px 30px rgba(30, 31, 35, 0.22);
+      --shadow-knob: 0 2px 8px rgba(30, 31, 35, 0.24);
+      --ok: #3B9E62;
+      background: var(--bg-grad);
+      color: var(--text);
+      box-shadow: 0 24px 56px rgba(30, 31, 35, 0.16);
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    .phone.dark {
+      --bg-grad: linear-gradient(172deg, #212328 0%, #141519 54%, #0B0C0E 100%);
+      --sheet-bg: #18191D;
+      --sheet-border: 1px solid rgba(255, 255, 255, 0.08);
+      --card: #1D1E23;
+      --card-solid: #1D1E23;
+      --card-soft: #26282E;
+      --ctx-bg: rgba(255, 255, 255, 0.07);
+      --hero-glow: radial-gradient(circle, rgba(184,134,109,0.22) 0%, rgba(184,134,109,0) 72%);
+      --sel-bg: #A77962;
+      --sel-fg: #FFFFFF;
+      --sel-muted: rgba(255, 255, 255, 0.85);
+      --island-bg: #2A2C32;
+      --island-fg: #FFFFFF;
+      --island-muted: #8E9096;
+      --island-active-pill: rgba(255, 255, 255, 0.12);
+      --island-active-icon: #E5D2BE;
+      --island-border: 1px solid rgba(255, 255, 255, 0.12);
+      --track: #34363E;
+      --sand: #DFC7AE;
+      --accent: #B8866D;
+      --pill-active-bg: #B8866D;
+      --pill-active-fg: #FFFFFF;
+      --text: #F7F7F5;
+      --text-muted: #9A9BA0;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --shadow-sheet: 0 -12px 34px rgba(0, 0, 0, 0.48);
+      --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.36);
+      --shadow-pill: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-island: 0 14px 34px rgba(0, 0, 0, 0.62);
+      --shadow-knob: 0 2px 8px rgba(0, 0, 0, 0.55);
+      --ok: #55B87B;
+    }
+
+    @keyframes hpFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    @keyframes dotPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.65; } }
+    @keyframes sheetIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes eqDance { 0%, 100% { transform: scaleY(0.84); } 50% { transform: scaleY(1.08); } }
+
+    .num-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .num-mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    button { font-family: inherit; border: none; background: none; color: inherit; cursor: pointer; }
+    input, textarea { font-family: inherit; border: none; outline: none; background: none; color: inherit; }
+
+    .status-bar { height: 32px; padding: 12px 24px 0; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+    .top-bar { padding: 14px 22px 10px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .brand-wordmark { display: flex; align-items: center; gap: 9px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(167, 121, 98, 0.16); }
+    .brand-title { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 25px; font-weight: 700; letter-spacing: 0.11em; line-height: 1; }
+
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: var(--card); border: var(--sheet-border); box-shadow: var(--shadow-pill);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.18s var(--spring);
+    }
+    .icon-btn:active { transform: scale(0.90); }
+
+    .pager-viewport { flex: 1; overflow: hidden; position: relative; }
+    .pager-track { display: flex; width: 300%; height: 100%; transition: transform 0.34s var(--expo); }
+    .tab-page { width: 33.3333%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+    .tab-page.modular { padding: 4px 20px 124px; gap: 11px; overflow-y: auto; scrollbar-width: none; }
+    .tab-page.modular::-webkit-scrollbar { display: none; }
+
+    /* TAB 1: UNIFIED HERO SHOWCASE (OUTSIDE SHEET) */
+    .hero-showcase {
+      flex: 1;
+      padding: 6px 22px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-name { font-size: 27px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; margin-top: 4px; }
+    .db-pill { padding: 6px 12px; border-radius: 12px; background: var(--card); border: var(--sheet-border); box-shadow: var(--shadow-pill); color: var(--accent); font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; }
+
+    .hero-stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+    .photo-slot {
+      width: 186px; height: 186px; border-radius: 50%;
+      background: var(--hero-glow);
+      border: 1.5px dashed rgba(167, 121, 98, 0.36);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      position: relative; cursor: pointer;
+      animation: hpFloat 3.8s ease-in-out infinite;
+      transition: transform 0.25s var(--spring), border-color 0.2s ease;
+    }
+    .photo-slot.has-photo { border-color: transparent; }
+    .photo-slot:hover { transform: scale(1.03); border-color: var(--accent); }
+    .photo-slot-ring {
+      width: 142px; height: 142px; border-radius: 50%;
+      border: 1px solid rgba(167, 121, 98, 0.20);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      color: var(--accent);
+    }
+    .hp-photo { width: 164px; height: 164px; object-fit: contain; filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.22)); }
+    .photo-slot-badge { padding: 4px 10px; border-radius: 999px; background: var(--card); color: var(--text-muted); box-shadow: var(--shadow-pill); font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+    .photo-clear { position: absolute; bottom: 4px; right: 4px; padding: 4px 8px; border-radius: 999px; background: var(--card); color: var(--text-muted); box-shadow: var(--shadow-pill); font-size: 10px; font-weight: 600; }
+
+    .ctx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .ctx-tile {
+      background: var(--ctx-bg); border: var(--sheet-border);
+      border-radius: 14px; padding: 9px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      transition: all 0.22s var(--spring);
+    }
+    .ctx-tile:active { transform: scale(0.93); }
+    .ctx-tile.active { background: var(--accent); border-color: transparent; color: #FFFFFF; box-shadow: 0 6px 16px rgba(167, 121, 98, 0.28); transform: translateY(-2px); }
+
+    /* TAB 1 DEDICATED BOTTOM FINDER SHEET (REACHES REAL BOTTOM BEHIND DOCK) */
+    .finder-sheet {
+      width: 100%;
+      background: var(--sheet-bg);
+      border-top: var(--sheet-border);
+      border-radius: 28px 28px 0 0;
+      box-shadow: var(--shadow-sheet);
+      padding: 10px 20px 124px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .finder-sheet.expanded {
+      flex: 1;
+      padding: 12px 20px 76px;
+      overflow: hidden;
+      cursor: default;
+      animation: sheetIn 0.26s var(--expo);
+    }
+    .grab-bar { width: 38px; height: 4px; border-radius: 999px; background: var(--track); margin: 0 auto; flex-shrink: 0; cursor: pointer; }
+
+    /* MODULAR CARDS ON TABS 2 & 3 */
+    .card { background: var(--card); border: var(--sheet-border); border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow-card); }
+    .card-soft { background: var(--card-soft); border-radius: 14px; padding: 11px 13px; }
+    .section-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--text-muted); }
+
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: dotPulse 2.4s ease-in-out infinite; }
+
+    .segmented { background: var(--card-soft); border-radius: 999px; padding: 4px; display: flex; gap: 4px; }
+    .seg-item { flex: 1; text-align: center; padding: 7px 6px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.22s var(--spring); }
+    .seg-item.active-sand { background: var(--accent); color: #FFFFFF; box-shadow: var(--shadow-pill); }
+
+    .search-row { display: flex; gap: 8px; flex-shrink: 0; }
+    .search-box { flex: 1; background: var(--card-soft); border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; gap: 8px; }
+    .search-box input { flex: 1; font-size: 12.5px; }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .filter-square { width: 38px; height: 38px; border-radius: 12px; background: var(--accent); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .chips-row { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+    .chip { padding: 5px 11px; border-radius: 10px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); transition: all 0.18s ease; }
+    .chip.active { background: var(--pill-active-bg); color: var(--pill-active-fg); }
+
+    .list-scroll { flex: 1; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 8px; }
+    .list-scroll::-webkit-scrollbar { display: none; }
+    .device-card { background: var(--card-soft); border-radius: 15px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; transition: all 0.2s var(--spring); }
+    .device-card:active { transform: scale(0.98); }
+    .device-card.floating { background: var(--card); border: var(--sheet-border); box-shadow: var(--shadow-card); }
+    .device-card.selected { background: var(--sel-bg); border-color: transparent; color: var(--sel-fg); box-shadow: var(--shadow-pill); }
+    .row-left { display: flex; align-items: center; gap: 10px; }
+    .row-ico { width: 32px; height: 32px; border-radius: 10px; background: var(--card); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .device-card.selected .row-ico { background: rgba(255, 255, 255, 0.20); color: #FFFFFF; }
+    .item-title { font-size: 13.5px; font-weight: 600; }
+    .item-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .device-card.selected .item-sub { color: var(--sel-muted); }
+    .sel-pill { padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); color: #FFFFFF; font-size: 10.5px; font-weight: 600; }
+
+    .big-num { font-family: 'Space Grotesk', 'Inter', sans-serif; font-variant-numeric: tabular-nums; font-size: 32px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+    .big-num span { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 4px; letter-spacing: 0; }
+
+    .tick-meter { display: flex; align-items: flex-end; justify-content: space-between; height: 20px; gap: 4px; padding: 0 2px; }
+    .tick { width: 3px; border-radius: 999px; background: var(--track); transform-origin: bottom; transition: height 0.25s ease; }
+    .tick.live { animation: eqDance 1.1s ease-in-out infinite; }
+    .tick.t-accent { background: var(--accent); }
+    .tick.t-sand { background: var(--sand); }
+    .tick.t-dark { background: var(--text); opacity: 0.60; }
+
+    .eq-carousel-viewport { overflow: hidden; margin: 0 -4px; padding: 0 4px; }
+    .eq-carousel-track { display: flex; width: 200%; transition: transform 0.3s var(--expo); }
+    .eq-slide { width: 50%; display: flex; flex-direction: column; gap: 9px; padding-right: 2px; }
+
+    .slider-row { display: flex; flex-direction: column; gap: 3px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+    .slider-lbl { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+    .slider-lbl svg { color: var(--accent); }
+    .slider-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--accent); }
+    .slider-hz { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-muted); margin-right: 6px; }
+    input[type=range].tactile { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 999px; background: var(--track); outline: none; margin: 5px 0; }
+    input[type=range].tactile::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%; background: #FFFFFF; box-shadow: var(--shadow-knob); cursor: pointer; }
+
+    .eq-grid { display: flex; justify-content: space-between; align-items: flex-end; height: 116px; padding: 2px 2px 0; }
+    .eq-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+    .eq-val { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; color: var(--accent); }
+    .v-wrap { height: 76px; width: 28px; display: flex; align-items: center; justify-content: center; }
+    input[type=range].v-slider { -webkit-appearance: none; width: 74px; height: 6px; border-radius: 999px; background: var(--track); transform: rotate(-90deg); }
+    input[type=range].v-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; box-shadow: var(--shadow-knob); cursor: pointer; }
+    .eq-freq { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: var(--text-muted); }
+
+    .swipe-hint { display: flex; justify-content: center; align-items: center; gap: 6px; }
+    .s-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--track); transition: all 0.2s var(--spring); cursor: pointer; }
+    .s-dot.active { width: 18px; background: var(--accent); }
+    .hairline-sep { height: 1px; background: var(--hairline); }
+
+    /* PINNED BOTTOM DOCK ACROSS ALL 3 TABS */
+    .bottom-dock {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 4px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 15;
+      pointer-events: none;
+    }
+    .bottom-dock > * { pointer-events: auto; }
+
+    .mini-player {
+      background: var(--card); border: var(--sheet-border); border-radius: 14px; padding: 7px 11px;
+      box-shadow: var(--shadow-card); display: flex; align-items: center; justify-content: space-between; gap: 9px; cursor: grab;
+    }
+    .mini-player.on-sheet { background: var(--card-soft); border: none; box-shadow: none; }
+    .album-art { width: 28px; height: 28px; border-radius: 8px; background: var(--card-soft); display: flex; align-items: center; justify-content: center; color: var(--accent); flex-shrink: 0; }
+    .mini-player.on-sheet .album-art { background: var(--sheet-bg); }
+    .track-meta { flex: 1; min-width: 0; }
+    .track-name { font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-btn { width: 26px; height: 26px; border-radius: 50%; background: var(--card-soft); display: flex; align-items: center; justify-content: center; }
+    .mini-player.on-sheet .mini-btn { background: var(--sheet-bg); }
+    .mini-btn.play { background: var(--accent); color: #FFFFFF; }
+
+    .floating-island {
+      height: 54px; border-radius: 999px;
+      background: var(--island-bg); border: var(--island-border); box-shadow: var(--shadow-island);
+      padding: 5px 8px; display: flex; justify-content: space-around; align-items: center;
+    }
+    .island-item { flex: 1; height: 100%; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--island-muted); transition: all 0.24s var(--spring); }
+    .island-item.active { background: var(--island-active-pill); color: var(--island-active-icon); }
+
+    .btn-row { display: flex; gap: 10px; flex-shrink: 0; }
+    .btn { flex: 1; padding: 11px 14px; border-radius: 12px; background: var(--card); border: var(--sheet-border); box-shadow: var(--shadow-pill); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.16s var(--spring); }
+    .btn:active { transform: scale(0.96); }
+    .btn.primary { background: var(--pill-active-bg); border-color: transparent; color: var(--pill-active-fg); }
+    .btn.accent { background: var(--accent); border-color: transparent; color: #FFFFFF; }
+
+    .switch { width: 40px; height: 22px; border-radius: 999px; background: var(--track); padding: 3px; display: flex; align-items: center; transition: background 0.2s ease; }
+    .switch.on { background: var(--accent); justify-content: flex-end; }
+    .switch-dot { width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+
+    .overlay-dim { position: absolute; inset: 0; background: rgba(15, 16, 18, 0.46); display: flex; align-items: flex-end; padding: 16px; z-index: 25; }
+    .modal-sheet { width: 100%; background: var(--card-solid); border: var(--sheet-border); border-radius: 26px; padding: 18px 18px 20px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24); display: flex; flex-direction: column; gap: 13px; animation: sheetIn 0.26s var(--expo); }
+    .input-box { background: var(--card-soft); border-radius: 12px; padding: 11px 13px; font-size: 13px; width: 100%; }
+
+    .sheet-list { background: var(--card-soft); border-radius: 18px; padding: 4px 14px; }
+    .sheet-row { padding: 11px 4px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--hairline); }
+    .sheet-row:last-child { border-bottom: none; }
+
+    .toast { position: absolute; top: 82px; left: 50%; transform: translateX(-50%); background: var(--island-bg); color: var(--island-fg); border: var(--island-border); padding: 8px 14px; border-radius: 999px; font-size: 11px; font-weight: 600; box-shadow: var(--shadow-island); z-index: 40; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .toast.show { opacity: 1; }
+
+    .ab-card { background: var(--card); border: var(--sheet-border); border-radius: 18px; padding: 15px; box-shadow: var(--shadow-card); display: flex; justify-content: space-between; align-items: center; text-align: left; width: 100%; transition: all 0.2s var(--spring); }
+    .ab-card.selected { background: var(--sel-bg); border-color: transparent; color: var(--sel-fg); box-shadow: var(--shadow-pill); }
+    .ab-card.selected .item-sub { color: var(--sel-muted); }
+  </style>
+</head>
+<body>
+
+  <div class="hint-bar">
+    <b>SOUNDIFF Interactive (Tab 1 Showcase + Finder Sheet · Modular Tabs 2 &amp; 3)</b><br/>
+    <b>Tab 1:</b> Chạm vòng tròn giữa để ghép ảnh PNG; chạm thanh tìm kiếm bên dưới (hoặc vuốt lên) để mở <b>Finder Sheet 34 tai nghe</b>. <b>Tab 2 &amp; 3:</b> dùng thẻ nổi gọn không sheet.
+  </div>
+
+  <input type="file" id="pngUpload" accept="image/*" style="display:none" />
+  <div class="phone" id="phone"></div>
+
+  <script>
+    const HEADPHONES = [
+      { id: 'kz_zsn_pro_x', name: 'KZ ZSN Pro X', type: 'In-ear', src: 'oratory1990', basic: [3.5, 1.5, -1.0], bands5: [0.5, -2.4, 3.0, -0.5, -3.5] },
+      { id: 'kz_edx_pro', name: 'KZ EDX Pro', type: 'In-ear', src: 'crinacle', basic: [-1.5, 1.0, -2.0], bands5: [-1.5, -1.0, 2.0, -2.0, -4.0] },
+      { id: 'moondrop_chu', name: 'Moondrop Chu', type: 'In-ear', src: 'oratory1990', basic: [3.0, 0.5, -1.5], bands5: [3.5, 1.0, 0.5, -1.5, -2.0] },
+      { id: '7hz_salnotes_zero', name: '7Hz Salnotes Zero', type: 'In-ear', src: 'oratory1990', basic: [2.5, 0.5, -0.5], bands5: [2.5, 0.5, 0.5, -0.5, -1.0] },
+      { id: 'apple_airpods_pro_2', name: 'Apple AirPods Pro 2', type: 'TWS', src: 'HypetheSonics', basic: [1.0, 0.5, 1.0], bands5: [1.0, 0.0, 0.5, 1.0, 1.5] },
+      { id: 'samsung_galaxy_buds2_pro', name: 'Samsung Galaxy Buds2 Pro', type: 'TWS', src: 'oratory1990', basic: [-0.5, 1.0, -1.5], bands5: [-0.5, -1.0, 1.0, -1.5, -1.0] },
+      { id: 'sony_wh_1000xm4', name: 'Sony WH-1000XM4', type: 'Chụp tai', src: 'oratory1990', basic: [-3.5, 2.0, 1.5], bands5: [-3.0, -4.0, 2.0, 1.5, 1.0] },
+      { id: 'jbl_tune_510bt', name: 'JBL Tune 510BT', type: 'Chụp tai', src: 'Rtings', basic: [-2.5, 1.5, 2.0], bands5: [-2.0, -2.5, 1.5, 2.0, 1.5] }
+    ];
+
+    const TRACKS = [
+      { name: 'Midnight Acoustic (Sample)', dur: '01:14' },
+      { name: 'Neon Pulse EDM (Sample)', dur: '00:58' },
+      { name: 'Saigon Bolero Vocal (Sample)', dur: '01:32' }
+    ];
+
+    const state = {
+      dark: false,
+      tab: 1,
+      drawerOpen: false,
+      eqPage: 0,
+      eqEnabled: true,
+      playing: true,
+      trackIdx: 0,
+      globalBeta: false,
+      selectedHeadphone: HEADPHONES[0],
+      customPhotos: {},
+      filterType: 'Tất cả',
+      search: '',
+      contextMode: 'Thường',
+      basicVals: [3.5, 1.5, -1.0],
+      proVals: [2.5, -1.5, 3.0, -2.0, 1.0],
+      bassBoost: 45,
+      virtualizer: 30,
+      modal: null,
+      abStep: 1,
+      abChoices: { 1: 'B', 2: 'A', 3: 'B' },
+      aiInput: 'Nghe bolero giọng hơi chói, muốn ấm hơn',
+      aiResult: { adj: '+1.5 / +1.0 / -2.5 dB', text: 'Tăng nhẹ 125Hz giúp giọng ấm và giảm 3.6kHz cho đỡ chói.' },
+      syncCode: 'NAM-2026',
+      shareInput: '',
+      presets: [
+        { name: 'Bolero Êm Tai', hp: 'KZ ZSN Pro X', cloud: true, meta: 'EQ4821', vals: [2.0, 2.5, -2.5] },
+        { name: 'EDM Quẩy Căng', hp: 'KZ ZSN Pro X', cloud: true, meta: 'EQ9104', vals: [5.5, 0.0, 1.5] },
+        { name: 'Gaming FPS', hp: 'Moondrop Chu', cloud: false, meta: 'Trên máy', vals: [-1.5, 2.0, 3.0] }
+      ],
+      toast: ''
+    };
+
+    const ICONS = {
+      sun: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>`,
+      moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      wave: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 14v-4m4 7V7m4 11V6m4 9V9m4 5v-4"/></svg>`,
+      plusImg: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
+      search: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+      filter: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
+      headphones: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+      iem: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 10a5 5 0 0 1 9 2c0 3-2.5 5-5.5 6L10 19v-9z"/><path d="M9 14H6v3h3"/><path d="M12 19v3"/></svg>`,
+      tws: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 9a3.5 3.5 0 0 1 6.5 1.8c0 1.6-1 3-2.5 3.4V20H8.5v-6A3.5 3.5 0 0 1 7 9z"/><circle cx="10.2" cy="10.5" r="1"/></svg>`,
+      slotIem: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 10a5 5 0 0 1 9 2c0 3-2.5 5-5.5 6L10 19v-9z"/><path d="M9 14H6v3h3"/><path d="M12 19v3"/></svg>`,
+      slotTws: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 9a3.5 3.5 0 0 1 6.5 1.8c0 1.6-1 3-2.5 3.4V20H8.5v-6A3.5 3.5 0 0 1 7 9z"/><circle cx="10.2" cy="10.5" r="1"/></svg>`,
+      slotOver: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+      sliders: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>`,
+      cloud: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
+      phone: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="11" y1="18" x2="13" y2="18"/></svg>`,
+      play: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+      pause: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
+      folder: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+      spark: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>`,
+      ab: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>`,
+      reset: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
+      back: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>`,
+      music: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      bass: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`,
+      mic: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+      sunCtx: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2"/></svg>`,
+      walk: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      target: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/></svg>`,
+      chevUp: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>`,
+      chevDown: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`,
+      check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`
+    };
+
+    function iconFor(tp) { return tp === 'TWS' ? ICONS.tws : (tp === 'Chụp tai' ? ICONS.headphones : ICONS.iem); }
+    function slotIconFor(tp) { return tp === 'TWS' ? ICONS.slotTws : (tp === 'Chụp tai' ? ICONS.slotOver : ICONS.slotIem); }
+    function fmtDb(v) { const n = Number(v); return (n > 0 ? '+' : '') + n.toFixed(1) + ' dB'; }
+
+    function showToast(msg) {
+      state.toast = msg;
+      const t = document.getElementById('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); }
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        state.toast = '';
+        const el = document.getElementById('toast');
+        if (el) el.classList.remove('show');
+      }, 1800);
+    }
+
+    document.getElementById('pngUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.customPhotos[state.selectedHeadphone.id] = reader.result;
+        render();
+        showToast('Đã ghép ảnh cho ' + state.selectedHeadphone.name);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    function render() {
+      const phone = document.getElementById('phone');
+      phone.className = 'phone' + (state.dark ? ' dark' : '');
+
+      if (state.modal === 'soundtest') {
+        phone.innerHTML = renderSoundTest() + toastHtml();
+        return;
+      }
+
+      const t = TRACKS[state.trackIdx];
+      let modalHtml = '';
+      if (state.modal === 'ai') modalHtml = renderAiModal();
+      if (state.modal === 'savesync') modalHtml = renderSaveModal();
+      if (state.modal === 'player') modalHtml = renderPlayerDrawer();
+
+      const hideMiniPlayer = (state.tab === 1 && state.drawerOpen);
+
+      phone.innerHTML = `
+        <div class="status-bar"><span class="num-mono">9:41</span><span class="num-mono">5G · 86%</span></div>
+        <div class="top-bar">
+          <div class="brand-wordmark">
+            <span class="brand-dot"></span>
+            <span class="brand-title">SOUNDIFF</span>
+          </div>
+          <button class="icon-btn" onclick="toggleDark()" title="Đổi Light / Dark">${state.dark ? ICONS.sun : ICONS.moon}</button>
+        </div>
+
+        <div class="pager-viewport" id="pagerViewport">
+          <div class="pager-track" style="transform:translateX(-${(state.tab - 1) * 33.3333}%);">
+            <div class="tab-page">${renderTab1()}</div>
+            <div class="tab-page modular">${renderTab2()}</div>
+            <div class="tab-page modular">${renderTab3()}</div>
+          </div>
+        </div>
+
+        <div class="bottom-dock">
+          ${hideMiniPlayer ? '' : `
+            <div class="mini-player ${state.tab === 1 ? 'on-sheet' : ''}" id="miniPlayer">
+              <div class="album-art">${ICONS.music}</div>
+              <div class="track-meta" onclick="openModal('player')">
+                <div class="track-name">${t.name} · <span class="num-mono" style="font-size:10px;color:var(--text-muted);">${t.dur}</span></div>
+              </div>
+              <button class="mini-btn" onclick="openModal('player')" title="Mở ngăn kéo nhạc">${ICONS.chevUp}</button>
+              <button class="mini-btn play" onclick="togglePlay()">${state.playing ? ICONS.pause : ICONS.play}</button>
+            </div>
+          `}
+
+          <div class="floating-island">
+            <button class="island-item ${state.tab === 1 ? 'active' : ''}" onclick="setTab(1)">${ICONS.headphones}${state.tab === 1 ? '<span>Tai nghe</span>' : ''}</button>
+            <button class="island-item ${state.tab === 2 ? 'active' : ''}" onclick="setTab(2)">${ICONS.sliders}${state.tab === 2 ? '<span>Âm thanh</span>' : ''}</button>
+            <button class="island-item ${state.tab === 3 ? 'active' : ''}" onclick="setTab(3)">${ICONS.cloud}${state.tab === 3 ? '<span>Preset</span>' : ''}</button>
+          </div>
+        </div>
+
+        ${modalHtml}
+        ${toastHtml()}
+      `;
+
+      attachGestures();
+    }
+
+    function toastHtml() { return `<div id="toast" class="toast ${state.toast ? 'show' : ''}">${state.toast}</div>`; }
+
+    function renderTab1() {
+      const contexts = [
+        { k: 'Thường', i: ICONS.music },
+        { k: 'Đêm', i: ICONS.moon },
+        { k: 'Đường', i: ICONS.walk },
+        { k: 'FPS', i: ICONS.target }
+      ];
+
+      if (!state.drawerOpen) {
+        const photoUrl = state.customPhotos[state.selectedHeadphone.id];
+        return `
+          <div class="hero-showcase" id="tab1HeroLg">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div>
+                <div class="status-pill"><span class="dot"></span>Auto-EQ · Đã kết nối</div>
+                <div class="hero-name">${state.selectedHeadphone.name}</div>
+              </div>
+              <div class="db-pill">${fmtDb(state.basicVals[0])}</div>
+            </div>
+
+            <div class="hero-stage">
+              <div class="photo-slot ${photoUrl ? 'has-photo' : ''}" onclick="pickPhotoFile()" title="Bấm để thử ghép ảnh PNG từ máy">
+                ${photoUrl ? `
+                  <img class="hp-photo" src="${photoUrl}" alt="${state.selectedHeadphone.name}" />
+                  <span class="photo-clear" onclick="event.stopPropagation();clearPhoto('${state.selectedHeadphone.id}')">Gỡ ảnh</span>
+                ` : `
+                  <div class="photo-slot-ring">
+                    ${slotIconFor(state.selectedHeadphone.type)}
+                    <div class="photo-slot-badge">${ICONS.plusImg}<span>Ghép ảnh PNG</span></div>
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <div class="ctx-grid">
+              ${contexts.map(c => `
+                <button class="ctx-tile ${state.contextMode === c.k ? 'active' : ''}" onclick="setContext('${c.k}')">
+                  ${c.i}<span>${c.k}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="finder-sheet" id="drawerPeek" onclick="toggleDrawer(true)">
+            <div class="grab-bar"></div>
+            <div class="search-row">
+              <div class="search-box">${ICONS.search}<span style="font-size:12.5px;color:var(--text-muted);">Tìm &amp; đổi tai nghe khác (34 mẫu)...</span></div>
+              <div class="filter-square">${ICONS.chevUp}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const filtered = HEADPHONES.filter(h =>
+        (state.filterType === 'Tất cả' || h.type === state.filterType) &&
+        h.name.toLowerCase().includes(state.search.toLowerCase())
+      );
+      const types = ['Tất cả', 'In-ear', 'TWS', 'Chụp tai'];
+
+      return `
+        <div class="finder-sheet expanded" id="drawerFull">
+          <div class="grab-bar" onclick="toggleDrawer(false)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="row-left">
+              <div class="row-ico" style="background:var(--card-soft);">${ICONS.headphones}</div>
+              <div>
+                <div style="font-size:17px;font-weight:700;">Tìm tai nghe khác</div>
+                <div class="item-sub"><span class="num-mono">34</span> mẫu AutoEq</div>
+              </div>
+            </div>
+            <button class="icon-btn" style="box-shadow:none;background:var(--card-soft);border:none;" onclick="toggleDrawer(false)" title="Thu gọn">${ICONS.chevDown}</button>
+          </div>
+
+          <div class="search-row">
+            <div class="search-box">${ICONS.search}<input type="text" placeholder="Tìm KZ, Moondrop, Sony..." value="${state.search}" oninput="setSearch(this.value)" /></div>
+            <button class="filter-square" onclick="cycleFilter()">${ICONS.filter}</button>
+          </div>
+
+          <div class="chips-row">${types.map(tp => `<button class="chip ${state.filterType === tp ? 'active' : ''}" onclick="setFilter('${tp}')">${tp}</button>`).join('')}</div>
+
+          <div class="list-scroll">
+            ${filtered.map(h => {
+              const sel = h.id === state.selectedHeadphone.id;
+              return `
+                <button class="device-card ${sel ? 'selected' : ''}" onclick="pickHeadphone('${h.id}')">
+                  <div class="row-left">
+                    <div class="row-ico">${iconFor(h.type)}</div>
+                    <div><div class="item-title">${h.name}</div><div class="item-sub">${h.type} · ${h.src}</div></div>
+                  </div>
+                  ${sel ? '<div class="sel-pill">Đang dùng</div>' : '<span style="font-size:11px;font-weight:600;color:var(--accent);">Chọn</span>'}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTab2() {
+      const tickHeights = [42,60,82,65,98,84,96,72,54,88,92,68,48,78,94,62,45,74,56,38];
+      const tickMeter = tickHeights.map((h, i) => {
+        const cls = i < 7 ? 't-accent' : (i < 14 ? 't-sand' : 't-dark');
+        const delay = (i * 0.08).toFixed(2);
+        return `<div class="tick ${cls} ${state.playing ? 'live' : ''}" style="height:${state.playing ? h : 28}%;animation-delay:${delay}s;"></div>`;
+      }).join('');
+      const freqs = ['60', '230', '910', '3.6k', '14k'];
+
+      return `
+        <div class="card" style="padding:13px 15px;display:flex;flex-direction:column;gap:10px;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="row-left">
+              <div class="row-ico" style="background:var(--card-soft);width:36px;height:36px;">${iconFor(state.selectedHeadphone.type)}</div>
+              <div>
+                <div class="status-pill"><span class="dot"></span>${state.contextMode}</div>
+                <div style="font-size:20px;font-weight:700;letter-spacing:-0.02em;margin-top:1px;">${state.selectedHeadphone.name}</div>
+              </div>
+            </div>
+            <button class="icon-btn" style="box-shadow:none;background:var(--card-soft);border:none;" onclick="resetEq()" title="Reset">${ICONS.reset}</button>
+          </div>
+
+          <div class="segmented">
+            <button class="seg-item ${!state.eqEnabled ? 'active-sand' : ''}" onclick="setEqEnabled(false)">Gốc</button>
+            <button class="seg-item ${state.eqEnabled ? 'active-sand' : ''}" onclick="setEqEnabled(true)">${ICONS.wave}Auto-EQ</button>
+          </div>
+        </div>
+
+        <div class="card" id="eqCard" style="display:flex;flex-direction:column;gap:9px;flex:1;justify-content:space-between;">
+          <div class="tick-meter">${tickMeter}</div>
+          <div class="hairline-sep"></div>
+
+          <div class="eq-carousel-viewport">
+            <div class="eq-carousel-track" id="eqCarouselTrack" style="transform:translateX(-${state.eqPage * 50}%);">
+              <div class="eq-slide">
+                <div>
+                  <div class="section-label">CƠ BẢN · VUỐT ĐỂ MỞ PRO</div>
+                  <div class="big-num" style="margin-top:3px;" id="bigBassNum">${fmtDb(state.basicVals[0]).replace(' dB','')}<span>dB Bass</span></div>
+                </div>
+                ${[
+                  { i: ICONS.bass, l: 'Bass', hz: '60–250Hz' },
+                  { i: ICONS.mic, l: 'Mid', hz: '500Hz–2k' },
+                  { i: ICONS.sunCtx, l: 'Treble', hz: '4–8kHz' }
+                ].map((m, idx) => `
+                  <div class="slider-row">
+                    <div class="slider-head">
+                      <span class="slider-lbl">${m.i}${m.l}</span>
+                      <span><span class="slider-hz">${m.hz}</span><span class="slider-val" id="bVal${idx}">${fmtDb(state.basicVals[idx])}</span></span>
+                    </div>
+                    <input class="tactile" type="range" min="-12" max="12" step="0.5" value="${state.basicVals[idx]}" oninput="updateBasic(${idx}, this.value)" />
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="eq-slide">
+                <div class="section-label">NÂNG CAO · 5 BAND (dB)</div>
+                <div class="eq-grid">
+                  ${freqs.map((f, idx) => `
+                    <div class="eq-col">
+                      <div class="eq-val" id="pVal${idx}">${fmtDb(state.proVals[idx]).replace(' dB','')}</div>
+                      <div class="v-wrap"><input class="v-slider" type="range" min="-12" max="12" step="0.5" value="${state.proVals[idx]}" oninput="updatePro(${idx}, this.value)" /></div>
+                      <div class="eq-freq">${f}</div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="hairline-sep"></div>
+                <div class="slider-row">
+                  <div class="slider-head"><span class="slider-lbl">${ICONS.bass}Bass Boost</span><span class="slider-val" id="bbVal">${state.bassBoost}%</span></div>
+                  <input class="tactile" type="range" min="0" max="100" value="${state.bassBoost}" oninput="state.bassBoost=this.value;document.getElementById('bbVal').textContent=this.value+'%';" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><span class="slider-lbl">${ICONS.wave}Virtualizer</span><span class="slider-val" id="vtVal">${state.virtualizer}%</span></div>
+                  <input class="tactile" type="range" min="0" max="100" value="${state.virtualizer}" oninput="state.virtualizer=this.value;document.getElementById('vtVal').textContent=this.value+'%';" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="swipe-hint">
+            <button class="s-dot ${state.eqPage === 0 ? 'active' : ''}" onclick="setEqPage(0)" title="Cơ bản"></button>
+            <button class="s-dot ${state.eqPage === 1 ? 'active' : ''}" onclick="setEqPage(1)" title="Nâng cao"></button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn primary" onclick="openModal('soundtest')">${ICONS.ab}<span>Đo gu A/B</span></button>
+          <button class="btn accent" onclick="openModal('ai')">${ICONS.spark}<span>AI Chỉnh</span></button>
+        </div>
+      `;
+    }
+
+    function renderTab3() {
+      return `
+        <div class="card" style="padding:13px 15px;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="row-left">
+              <div class="row-ico" style="background:var(--card-soft);width:38px;height:38px;">${ICONS.cloud}</div>
+              <div>
+                <div class="status-pill"><span class="dot"></span>Cloud Sync Live</div>
+                <div class="num-display" style="font-size:24px;font-weight:700;letter-spacing:0.06em;margin-top:2px;">${state.syncCode}</div>
+              </div>
+            </div>
+            <div class="db-pill" style="font-size:11px;box-shadow:none;background:var(--card-soft);">Sync</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-shrink:0;">
+          <input class="input-box" style="flex:1;padding:10px 12px;background:var(--card);border:var(--sheet-border);box-shadow:var(--shadow-card);" placeholder="Nhập mã (VD: EQ4821)" value="${state.shareInput}" oninput="state.shareInput=this.value" />
+          <button class="btn primary" style="flex:none;padding:10px 16px;font-size:12px;" onclick="loadShareCode()">Tải về</button>
+        </div>
+
+        <button class="btn accent" style="flex:none;" onclick="openModal('savesync')">+ Lưu cấu hình hiện tại</button>
+
+        <div class="list-scroll">
+          ${state.presets.map((p, i) => `
+            <button class="device-card ${i === 0 ? 'selected' : 'floating'}" onclick="applyPreset(${i})">
+              <div class="row-left">
+                <div class="row-ico" style="${i === 0 ? '' : 'background:var(--card-soft);'}">${p.cloud ? ICONS.cloud : ICONS.phone}</div>
+                <div>
+                  <div class="item-title">${p.name}</div>
+                  <div class="item-sub">${p.hp} · <span class="num-mono">${p.meta}</span></div>
+                </div>
+              </div>
+              ${i === 0 ? '<div class="sel-pill">Đang áp</div>' : '<span style="font-size:11px;font-weight:600;color:var(--accent);">Áp dụng</span>'}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderPlayerDrawer() {
+      return `
+        <div class="overlay-dim" onclick="if(event.target===this)closeModal()">
+          <div class="modal-sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:16px;font-weight:700;">Trình phát &amp; Hệ thống</div>
+              <button style="font-size:12px;font-weight:600;color:var(--text-muted);" onclick="closeModal()">Thu gọn</button>
+            </div>
+            <div class="sheet-list">
+              ${TRACKS.map((tr, idx) => `
+                <button class="sheet-row" style="width:100%;text-align:left;" onclick="state.trackIdx=${idx};state.playing=true;render();">
+                  <div class="row-left">
+                    <div class="row-ico" style="${idx === state.trackIdx ? 'background:var(--accent);color:#FFF;' : ''}">${ICONS.music}</div>
+                    <div><div class="item-title">${tr.name}</div><div class="item-sub num-mono">${tr.dur}</div></div>
+                  </div>
+                  ${idx === state.trackIdx ? `<span style="color:var(--accent);">${ICONS.check}</span>` : ''}
+                </button>
+              `).join('')}
+            </div>
+            <button class="btn" style="background:var(--card-soft);box-shadow:none;" onclick="showToast('Mở trình chọn MP3/FLAC từ máy')">${ICONS.folder}<span>Chọn nhạc MP3 từ máy</span></button>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:13px;font-weight:600;">Áp dụng cho app ngoài (Beta)</div>
+                <div class="item-sub">Tắt Dolby Atmos để tránh xung đột</div>
+              </div>
+              <button class="switch ${state.globalBeta ? 'on' : ''}" onclick="toggleGlobal()"><div class="switch-dot"></div></button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSoundTest() {
+      const steps = [
+        { title: 'Bước 1: Âm Trầm', icon: ICONS.bass, a: ['Bass Gọn Tự Nhiên', '+0.0 dB'], b: ['Bass Dày Có Lực', '+3.0 dB @ 60Hz'] },
+        { title: 'Bước 2: Giọng Hát', icon: ICONS.mic, a: ['Trung Tính Cân Bằng', '+0.0 dB'], b: ['Giọng Nổi & Rõ Lời', '+2.5 dB @ 910Hz'] },
+        { title: 'Bước 3: Độ Sáng', icon: ICONS.sunCtx, a: ['Mượt Mà Đỡ Mệt Tai', '+0.0 dB'], b: ['Sáng Rõ Chi Tiết', '+3.0 dB @ 3.6kHz'] }
+      ];
+      const s = steps[state.abStep - 1];
+      const chosen = state.abChoices[state.abStep];
+
+      return `
+        <div class="status-bar"><span class="num-mono">9:41</span><span class="num-mono">5G · 86%</span></div>
+        <div class="top-bar" style="padding-bottom:10px;">
+          <button class="icon-btn" onclick="closeModal()">${ICONS.back}</button>
+          <div style="font-size:15px;font-weight:700;">Đo gu nghe A/B</div>
+          <div class="num-mono" style="width:34px;font-size:12px;font-weight:600;color:var(--text-muted);text-align:right;">${state.abStep}/3</div>
+        </div>
+        <div class="tab-page modular" style="width:100%;justify-content:space-between;padding-bottom:22px;">
+          <div>
+            <div style="display:flex;gap:6px;">
+              ${[1,2,3].map(n => `<div style="flex:1;height:5px;border-radius:999px;background:${n <= state.abStep ? 'var(--accent)' : 'var(--track)'};"></div>`).join('')}
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:16px;">
+              <div class="row-ico" style="width:42px;height:42px;border-radius:13px;background:var(--card);box-shadow:var(--shadow-pill);">${s.icon}</div>
+              <div>
+                <div style="font-size:22px;font-weight:700;">${s.title}</div>
+                <div class="item-sub">Chạm nghe thử và chọn mẫu hợp tai</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <button class="ab-card ${chosen === 'A' ? 'selected' : ''}" onclick="pickAb('A')">
+              <div class="row-left">
+                <div class="row-ico" style="background:var(--card-soft);">${ICONS.wave}</div>
+                <div><div class="section-label" style="margin-bottom:2px;">MẪU A</div><div style="font-size:15px;font-weight:700;">${s.a[0]}</div><div class="item-sub num-mono">${s.a[1]}</div></div>
+              </div>
+              <div class="mini-btn ${chosen === 'A' ? 'play' : ''}">${chosen === 'A' ? ICONS.pause : ICONS.play}</div>
+            </button>
+
+            <button class="ab-card ${chosen === 'B' ? 'selected' : ''}" onclick="pickAb('B')">
+              <div class="row-left">
+                <div class="row-ico" style="${chosen === 'B' ? 'background:rgba(255,255,255,0.2);color:#FFF;' : 'background:var(--card-soft);'}">${s.icon}</div>
+                <div><div class="section-label" style="margin-bottom:2px;color:${chosen === 'B' ? 'var(--sel-muted)' : 'var(--accent)'};">MẪU B</div><div style="font-size:15px;font-weight:700;">${s.b[0]}</div><div class="item-sub num-mono">${s.b[1]}</div></div>
+              </div>
+              <div class="mini-btn ${chosen === 'B' ? 'play' : ''}" style="${chosen === 'B' ? 'background:rgba(255,255,255,0.24);' : ''}">${chosen === 'B' ? ICONS.pause : ICONS.play}</div>
+            </button>
+          </div>
+
+          <div class="btn-row" style="flex:none;">
+            <button class="btn" onclick="prevAb()">${state.abStep === 1 ? 'Đóng' : 'Quay lại'}</button>
+            <button class="btn primary" onclick="nextAb()">${state.abStep < 3 ? 'Tiếp tục' : 'Áp dụng'}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAiModal() {
+      const chips = ['EDM Bass', 'Giọng ấm', 'Êm tai'];
+      return `
+        <div class="overlay-dim" onclick="if(event.target===this)closeModal()">
+          <div class="modal-sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:8px;"><div class="row-ico" style="background:var(--card-soft);width:28px;height:28px;">${ICONS.spark}</div><div style="font-size:16px;font-weight:700;">AI Gợi ý EQ</div></div>
+              <button style="font-size:12px;font-weight:600;color:var(--text-muted);" onclick="closeModal()">Đóng</button>
+            </div>
+            <textarea class="input-box" rows="2" oninput="state.aiInput=this.value">${state.aiInput}</textarea>
+            <div class="chips-row">${chips.map(c => `<button class="chip" style="background:var(--card-soft);" onclick="runAiChip('${c}')">${c}</button>`).join('')}</div>
+            <div class="card-soft">
+              <div class="section-label num-mono" style="margin-bottom:4px;color:var(--accent);">AI · ${state.aiResult.adj}</div>
+              <div style="font-size:12px;line-height:1.45;">${state.aiResult.text}</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" style="background:var(--card-soft);box-shadow:none;" onclick="runAiChip(state.aiInput)">Thử lại</button>
+              <button class="btn accent" onclick="applyAi()">Áp dụng</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSaveModal() {
+      return `
+        <div class="overlay-dim" onclick="if(event.target===this)closeModal()">
+          <div class="modal-sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:16px;font-weight:700;">Lưu &amp; Chia sẻ</div>
+              <button style="font-size:12px;font-weight:600;color:var(--text-muted);" onclick="closeModal()">Hủy</button>
+            </div>
+            <input id="presetNameInput" class="input-box" value="${state.selectedHeadphone.name} — Custom" />
+            <div style="background:var(--card-soft);border-radius:16px;padding:14px;text-align:center;">
+              <div class="section-label">MÃ CHIA SẺ</div>
+              <div class="num-display" style="font-size:28px;font-weight:700;letter-spacing:0.2em;color:var(--accent);margin-top:4px;">EQ7392</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" style="background:var(--card-soft);box-shadow:none;" onclick="savePreset(false)">Lưu máy</button>
+              <button class="btn primary" onclick="savePreset(true)">Lưu &amp; Sync</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindSwipe(el, handlers) {
+      if (!el) return;
+      let startX = 0, startY = 0, active = false;
+      const start = (x, y, target) => {
+        if (target && target.tagName === 'INPUT' && target.type === 'range') return;
+        startX = x; startY = y; active = true;
+      };
+      const end = (x, y) => {
+        if (!active) return;
+        active = false;
+        const dx = x - startX, dy = y - startY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0 && handlers.left) handlers.left();
+          if (dx > 0 && handlers.right) handlers.right();
+        } else if (dy < -40 && Math.abs(dy) > Math.abs(dx) * 1.2 && handlers.up) {
+          handlers.up();
+        } else if (dy > 45 && Math.abs(dy) > Math.abs(dx) * 1.2 && handlers.down) {
+          handlers.down();
+        }
+      };
+      el.addEventListener('touchstart', e => start(e.touches[0].clientX, e.touches[0].clientY, e.target), { passive: true });
+      el.addEventListener('touchend', e => end(e.changedTouches[0].clientX, e.changedTouches[0].clientY));
+      el.addEventListener('mousedown', e => start(e.clientX, e.clientY, e.target));
+      el.addEventListener('mouseup', e => end(e.clientX, e.clientY));
+    }
+
+    function attachGestures() {
+      const peek = document.getElementById('drawerPeek');
+      const heroLg = document.getElementById('tab1HeroLg');
+      if (peek) bindSwipe(peek, { up: () => toggleDrawer(true) });
+      if (heroLg) bindSwipe(heroLg, { up: () => toggleDrawer(true) });
+
+      const drawerFull = document.getElementById('drawerFull');
+      if (drawerFull) bindSwipe(drawerFull, { down: () => toggleDrawer(false) });
+
+      const eqCard = document.getElementById('eqCard');
+      if (eqCard) {
+        bindSwipe(eqCard, {
+          left: () => { if (state.eqPage === 0) setEqPage(1); },
+          right: () => { if (state.eqPage === 1) setEqPage(0); }
+        });
+      }
+      const vp = document.getElementById('pagerViewport');
+      if (vp) {
+        bindSwipe(vp, {
+          left: () => { if (state.tab < 3 && !(state.tab === 2 && state.eqPage === 0)) setTab(state.tab + 1); },
+          right: () => { if (state.tab > 1 && !(state.tab === 2 && state.eqPage === 1)) setTab(state.tab - 1); }
+        });
+      }
+      const mp = document.getElementById('miniPlayer');
+      if (mp) {
+        bindSwipe(mp, {
+          left: () => { state.trackIdx = (state.trackIdx + 1) % TRACKS.length; render(); showToast('Đổi bài: ' + TRACKS[state.trackIdx].name); },
+          right: () => { state.trackIdx = (state.trackIdx - 1 + TRACKS.length) % TRACKS.length; render(); showToast('Đổi bài: ' + TRACKS[state.trackIdx].name); },
+          up: () => openModal('player')
+        });
+      }
+    }
+
+    window.pickPhotoFile = () => { document.getElementById('pngUpload').click(); };
+    window.clearPhoto = (id) => { delete state.customPhotos[id]; render(); showToast('Đã gỡ ảnh mẫu'); };
+    window.toggleDark = () => { state.dark = !state.dark; render(); };
+    window.setTab = (t) => { state.tab = t; render(); };
+    window.toggleDrawer = (open) => { state.drawerOpen = open; render(); };
+    window.setEqPage = (p) => { state.eqPage = p; render(); };
+    window.setEqEnabled = (e) => { state.eqEnabled = e; render(); showToast(e ? 'Đã bật Auto-EQ' : 'Đang nghe âm thanh Gốc'); };
+    window.togglePlay = () => { state.playing = !state.playing; render(); };
+    window.toggleGlobal = () => { state.globalBeta = !state.globalBeta; if(state.globalBeta) state.playing = false; render(); showToast(state.globalBeta ? 'Đã bật Toàn hệ thống' : 'Đã tắt Toàn hệ thống'); };
+    window.setFilter = (f) => { state.filterType = f; render(); };
+    window.cycleFilter = () => {
+      const types = ['Tất cả', 'In-ear', 'TWS', 'Chụp tai'];
+      state.filterType = types[(types.indexOf(state.filterType) + 1) % types.length];
+      render();
+      showToast('Lọc: ' + state.filterType);
+    };
+    window.setSearch = (s) => { state.search = s; render(); };
+    window.setContext = (c) => { state.contextMode = c; render(); showToast('Ngữ cảnh: ' + c); };
+    window.pickHeadphone = (id) => {
+      const h = HEADPHONES.find(x => x.id === id);
+      if (!h) return;
+      state.selectedHeadphone = h;
+      state.basicVals = [...h.basic];
+      state.proVals = [...h.bands5];
+      state.drawerOpen = false;
+      render();
+      showToast('Đã nạp Auto-EQ: ' + h.name);
+    };
+    window.updateBasic = (i, v) => {
+      state.basicVals[i] = Number(v);
+      const lbl = document.getElementById('bVal' + i);
+      if (lbl) lbl.textContent = fmtDb(v);
+      if (i === 0) {
+        const big = document.getElementById('bigBassNum');
+        if (big) big.innerHTML = `${fmtDb(v).replace(' dB','')}<span>dB Bass</span>`;
+      }
+    };
+    window.updatePro = (i, v) => {
+      state.proVals[i] = Number(v);
+      const lbl = document.getElementById('pVal' + i);
+      if (lbl) lbl.textContent = fmtDb(v);
+    };
+    window.resetEq = () => {
+      state.basicVals = [...state.selectedHeadphone.basic];
+      state.proVals = [...state.selectedHeadphone.bands5];
+      render();
+      showToast('Đã reset về chuẩn ' + state.selectedHeadphone.name);
+    };
+    window.openModal = (m) => { state.modal = m; state.abStep = 1; render(); };
+    window.closeModal = () => { state.modal = null; render(); };
+    window.pickAb = (c) => { state.abChoices[state.abStep] = c; render(); };
+    window.prevAb = () => { if (state.abStep > 1) { state.abStep--; render(); } else closeModal(); };
+    window.nextAb = () => {
+      if (state.abStep < 3) { state.abStep++; render(); }
+      else {
+        if (state.abChoices[1] === 'B') state.basicVals[0] = Math.min(12, state.basicVals[0] + 3);
+        if (state.abChoices[2] === 'B') state.basicVals[1] = Math.min(12, state.basicVals[1] + 2.5);
+        if (state.abChoices[3] === 'B') state.basicVals[2] = Math.min(12, state.basicVals[2] + 3);
+        state.modal = null;
+        render();
+        showToast('Đã áp dụng gu nghe A/B!');
+      }
+    };
+    window.runAiChip = (txt) => {
+      state.aiInput = txt;
+      const t = txt.toLowerCase();
+      if (t.includes('edm') || t.includes('bass')) state.aiResult = { adj: '+4.0 / 0.0 / +1.5 dB', text: 'Đẩy Bass (+4.0 dB) và giữ Treble sáng nhẹ để nghe EDM căng lực.' };
+      else if (t.includes('êm') || t.includes('lâu')) state.aiResult = { adj: '-1.0 / +0.5 / -2.5 dB', text: 'Làm dịu dải cao (-2.5 dB) giúp nghe lâu không mệt tai.' };
+      else state.aiResult = { adj: '+1.5 / +1.0 / -2.5 dB', text: 'Tăng nhẹ 125Hz giúp giọng ấm và giảm 3.6kHz cho đỡ chói.' };
+      render();
+    };
+    window.applyAi = () => {
+      const t = state.aiInput.toLowerCase();
+      if (t.includes('edm') || t.includes('bass')) state.basicVals = [4.0, 0.0, 1.5];
+      else if (t.includes('êm')) state.basicVals = [-1.0, 0.5, -2.5];
+      else state.basicVals = [1.5, 1.0, -2.5];
+      state.modal = null;
+      render();
+      showToast('Đã áp dụng cấu hình AI!');
+    };
+    window.loadShareCode = () => {
+      if (!state.shareInput.trim()) { showToast('Hãy nhập mã (VD: EQ4821)'); return; }
+      state.basicVals = [2.0, 2.5, -2.5];
+      state.tab = 2;
+      render();
+      showToast('Đã tải Preset từ mã ' + state.shareInput.toUpperCase());
+    };
+    window.applyPreset = (i) => {
+      const p = state.presets.splice(i, 1)[0];
+      state.presets.unshift(p);
+      state.basicVals = [...p.vals];
+      state.tab = 2;
+      render();
+      showToast('Đã áp dụng: ' + p.name);
+    };
+    window.savePreset = (cloud) => {
+      const el = document.getElementById('presetNameInput');
+      const name = el ? el.value.trim() : 'Custom Preset';
+      state.presets.unshift({ name: name || 'Custom Preset', hp: state.selectedHeadphone.name, cloud, meta: cloud ? 'EQ7392' : 'Trên máy', vals: [...state.basicVals] });
+      state.modal = null;
+      render();
+      showToast(cloud ? 'Đã đồng bộ Cloud (Mã EQ7392)' : 'Đã lưu trên máy');
+    };
+
+    render();
+  </script>
+</body>
+</html>

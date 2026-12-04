@@ -1,8 +1,9 @@
 # BẢN MÔ TẢ CHI TIẾT ỨNG DỤNG & LUỒNG HOẠT ĐỘNG (`APP_SPEC`)
 
-**Tên dự án:** Smart Auto-EQ — Ứng dụng Tối ưu Âm thanh Cá nhân hóa cho Tai nghe Giá rẻ  
+**Tên ứng dụng:** **SOUNDIFF** (*Smart Auto-EQ*) — Ứng dụng Tối ưu Âm thanh Cá nhân hóa cho Tai nghe Giá rẻ  
 **Môn học:** Phát triển Ứng dụng cho các Thiết bị Di động (INT1449)  
 **Nền tảng:** Android Native (Kotlin, XML + ViewBinding, minSdk 26 / khuyến nghị nâng cấp AudioFX API 28+)  
+**Giao diện mẫu (Figma Import):** [soundiff-figma-board.html](../ui-mockup/soundiff-figma-board.html) (16 Frames Light & Dark) · [soundiff-interactive.html](../ui-mockup/soundiff-interactive.html) (Bản bấm thử tương tác)
 
 ---
 
@@ -23,16 +24,24 @@
 
 ---
 
-## 2. Quy chuẩn Giao diện (Design System cho Figma & XML)
+## 2. Quy chuẩn Giao diện (Design System cho Figma & XML — Phong cách Soft Tactile Borderless)
 
 - **Kích thước Frame thiết kế:** `360 x 800 px` (Android Compact), khóa hướng màn hình dọc (`portrait`).
-- **Bảng màu (Dark-mode Audio):**
-  - Nền chính (`bg_primary`): `#121417`
-  - Nền thẻ (`bg_card`): `#1E222A` (bo góc `12dp`–`16dp`)
-  - Màu nhấn chính (`accent_primary`): `#FF6B35` (hoặc `#4ECDC4` cho nút/trạng thái phụ)
-  - Chữ chính (`text_primary`): `#FFFFFF` | Chữ phụ (`text_secondary`): `#9CA3AF`
-  - Trạng thái cảnh báo (`warning`): `#F59E0B` | Trạng thái lỗi/xóa (`danger`): `#EF4444`
-- **Typography:** Font `Roboto` / `Inter` (`Title 20sp Bold`, `Section 16sp SemiBold`, `Body 14sp Regular`, `Caption 12sp`).
+- **Ngôn ngữ thiết kế:** Clean Neutral Studio kết hợp **Hero Showcase + Finder Sheet ở Tab 1** và **Thẻ nổi gọn mắt (Modular Cards) ở Tab 2 & Tab 3**:
+  - Chữ **`SOUNDIFF` cỡ lớn (`25sp`, `Space Grotesk` Bold, bỏ dòng phụ)** đứng chung trên nền Studio với vùng hiển thị tai nghe chính ở Tab 1.
+  - Chỉ **Tab 1 dùng Finder Sheet tràn 2 cạnh chạm đáy (`28px 28px 0 0`)** cho riêng mục tìm kiếm & đổi tai nghe khác (34 mẫu).
+  - **Tab 2 (`Âm thanh`) & Tab 3 (`Kho Preset`)** bỏ Sheet tràn viền, sử dụng các thẻ nổi tách lớp sạch gọn trên nền Studio.
+- **Phân cấp Hero & Khung ghép ảnh PNG (Tab 1):**
+  - **Tầng trên (Hero Showcase — ngoài Sheet):** Nằm chung không gian với logo `SOUNDIFF`, hiển thị trạng thái `Auto-EQ · Đã kết nối`, tên tai nghe cỡ lớn (`27sp`), pill `+3.5 dB`, **khung ghép ảnh tai nghe PNG tách nền (`1:1`, `~186dp`)** và **4 nút Ngữ cảnh ưu tiên icon** (*Thường, Đêm, Đường, FPS*).
+  - **Tầng dưới (Finder Sheet — tràn 2 cạnh đáy):** Mặc định thu gọn với ô **Tìm & đổi tai nghe khác (34 mẫu)** + Mini Player + Đảo đáy; vuốt lên hoặc chạm ô tìm kiếm để bung toàn bộ danh sách 34 tai nghe.
+  - **Thẻ đang chọn đảo màu Đồng Bronze `#A77962` chữ trắng** thay vì đen gắt.
+  - **Nhịp điệu bo góc:** Finder Sheet `28px 28px 0 0`, Modal `26px`, Card nổi Tab 2–3 `20px`, Nút/Tìm kiếm `12px`, Segmented Pill & Đảo đáy `999px`.
+- **Tương tác Vuốt, Đảo điều hướng & Lớp Animation bổ sung (Motion-Ready):**
+  - **Light Mode:** Nền gradient xám-kem dịu `#F6F4F0 -> #E3DFD6`, Finder Sheet & Card nổi màu **Trắng tinh `#FFFFFF`**, và **Đảo đáy màu Đen than `#1E1F23`** nổi bật đồng nhất vị trí qua cả 3 Tab.
+  - **Dark Mode:** Nền gradient `#212328 -> #0B0C0E`, Finder Sheet `#18191D`, Card nổi `#1D1E23` (viền mảnh `1px rgba(255,255,255,0.08)`), và **Đảo đáy màu Smoke Slate `#2A2C32`** (viền mảnh `1px rgba(255,255,255,0.12)`).
+  - **Khả năng bồi thêm Animation trên Android:** Tách Hero Showcase khỏi Finder Sheet cho phép trượt `BottomSheetBehavior` / `MotionLayout` độc lập ở Tab 1, kết hợp ảnh PNG bồng bềnh (`ObjectAnimator`), hiệu ứng lò xo (`SpringAnimation`) khi chuyển Ngữ cảnh / Pill / Đảo đáy và thanh phổ âm nhảy theo nhạc (`Visualizer`).
+  - Vuốt lên/xuống Finder Sheet ở Tab 1; vuốt ngang 3 Tab (`ViewPager2`); vuốt ngang trên Card EQ để chuyển **Cơ bản ↔ Nâng cao**; vuốt ngang Mini Player đổi bài & chạm/kéo lên mở ngăn kéo MP3/App ngoài.
+- **Typography:** Font chữ chính `Inter` / `Roboto`, kết hợp **`Space Grotesk`** cho số dB lớn (`34–38sp Bold`) và **`JetBrains Mono`** cho thông số `Hz`, mã chia sẻ và thời gian.
 - **Quy tắc trạng thái rỗng / lỗi (Empty & Error States):**
   - Mất mạng khi mở Tab 1 -> tự nạp từ `assets/autoeq_headphones.json`, hiện badge nhỏ *"Đang dùng dữ liệu offline"*.
   - Từ chối quyền `RECORD_AUDIO` -> ẩn cột sóng nhạc thật (hoặc hiện thanh tĩnh), nhạc & EQ vẫn chạy bình thường.
@@ -40,15 +49,12 @@
 
 ---
 
-## 3. Đặc tả Chi tiết 7 Màn hình & Luồng Hoạt động
+## 3. Đặc tả Chi tiết 8 Trạng thái Màn hình & Luồng Hoạt động
 
-### Màn hình 1 — Tab 1: Tai nghe & Ngữ cảnh (`m1_fragment_device.xml`)
+### Màn hình 1 & 2 — Tab 1: Hero Tai nghe Chính + Ngăn kéo Vuốt lên Tìm 34 Tai nghe (`m1_fragment_device.xml`)
 - **Thành phần UI:**
-  1. Ô tìm kiếm theo tên tai nghe (`EditText` / `SearchView`).
-  2. Hàng chip lọc: `Tất cả`, `In-ear`, `TWS`, `Chụp tai`.
-  3. Thẻ nổi bật **"Tai nghe đang chọn"**: hiển thị tên tai nghe, loại và nguồn đo AutoEq (`oratory1990` / `crinacle`...).
-  4. Cụm **4 nút Chế độ Ngữ cảnh**: *Bình thường*, *Đêm khuya*, *Ngoài đường*, *Gaming FPS*.
-  5. Danh sách tai nghe (`RecyclerView`).
+  1. **Tầng Hero Showcase (phía trên, ngoài Sheet):** Nằm liền mạch cùng chữ `SOUNDIFF`, hiển thị trạng thái `Auto-EQ · Đã kết nối`, tên tai nghe, pill `+3.5 dB`, **khung ảnh tai nghe PNG tách nền cỡ lớn ở trung tâm** và cụm **4 Chế độ Ngữ cảnh ưu tiên icon** (*Thường, Đêm, Đường, FPS*).
+  2. **Tầng Finder Sheet (ở đáy, tràn 2 cạnh `BottomSheet`):** Mặc định thu gọn chỉ gồm thanh **"Tìm & đổi tai nghe khác (34 mẫu)"**, Mini Player và Đảo đáy; khi vuốt lên hoặc chạm vào sẽ bung ô tìm kiếm, chip phân loại (`Tất cả`, `In-ear`, `TWS`, `Chụp tai`) và danh sách 34 tai nghe (`RecyclerView`).
 - **Luồng thao tác:**
   - Chọn 1 tai nghe -> cập nhật `baseHeadphoneBands` trong `EqStateHolder`, lưu `my_headphone_id` vào `SharedPreferences`, hiển thị Toast *"Đã áp dụng Auto-EQ cho [Tên]"*.
   - Bấm chọn Ngữ cảnh -> cập nhật `contextOffset` trong `EqStateHolder` -> tự động áp dụng vào `AudioEngine` đang phát.
