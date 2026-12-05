@@ -128,23 +128,25 @@
       --sel-muted: rgba(255, 255, 255, 0.86);
       --island-bg: rgba(96, 91, 84, 0.16);
       --island-fg: #34322F;
-      --island-muted: #5F5B54;
+      --island-muted: #58544E;
       --island-active-pill: #A77962;
       --island-active-icon: #FFFFFF;
-      --island-border: 1px solid rgba(255, 255, 255, 0.45);
+      --island-border: 1px solid rgba(58, 54, 49, 0.12);
       --track: #DDD9CF;
       --sand: #C9B59C;
       --accent: #A77962;
       --accent-soft: rgba(167, 121, 98, 0.14);
       --pill-active-bg: #58554F;
       --pill-active-fg: #FFFFFF;
+      --btn-slate: #4A4E57;
+      --btn-slate-fg: #FFFFFF;
       --text: #34322F;
       --text-muted: #76726B;
       --hairline: rgba(58, 54, 49, 0.08);
       --shadow-sheet: 0 -10px 28px rgba(58, 54, 49, 0.06);
       --shadow-card: 0 10px 24px rgba(58, 54, 49, 0.06);
       --shadow-pill: 0 4px 12px rgba(58, 54, 49, 0.06);
-      --shadow-island: 0 10px 24px rgba(58, 54, 49, 0.12);
+      --shadow-island: 0 8px 22px rgba(58, 54, 49, 0.12);
       --shadow-knob: 0 2px 8px rgba(58, 54, 49, 0.22);
       --ok: #3B9E62;
       background: var(--bg-grad);
@@ -153,40 +155,42 @@
     }
 
     .phone.dark {
-      --bg-grad: linear-gradient(172deg, #212328 0%, #141519 54%, #0B0C0E 100%);
-      --topo-stroke: rgba(229, 210, 190, 0.09);
-      --sheet-bg: #18191D;
-      --sheet-stroke: rgba(255, 255, 255, 0.09);
-      --card: #1D1E23;
-      --card-solid: #1D1E23;
-      --card-soft: #26282E;
-      --ctx-bg: rgba(255, 255, 255, 0.075);
-      --ctx-border: rgba(255, 255, 255, 0.10);
-      --hero-glow: radial-gradient(circle, rgba(184, 134, 109, 0.22) 0%, rgba(184, 134, 109, 0) 72%);
-      --sel-bg: linear-gradient(135deg, #BA886F 0%, #996952 100%);
-      --sel-border: rgba(255, 224, 198, 0.35);
-      --sel-shadow: 0 8px 18px rgba(0, 0, 0, 0.42);
+      --bg-grad: linear-gradient(172deg, #24262E 0%, #17191F 55%, #0F1015 100%);
+      --topo-stroke: rgba(214, 186, 160, 0.10);
+      --sheet-bg: #1A1C23;
+      --sheet-stroke: rgba(255, 255, 255, 0.11);
+      --card: #1F222A;
+      --card-solid: #1F222A;
+      --card-soft: #272B35;
+      --ctx-bg: rgba(255, 255, 255, 0.08);
+      --ctx-border: rgba(255, 255, 255, 0.13);
+      --hero-glow: radial-gradient(circle, rgba(184, 134, 108, 0.22) 0%, rgba(184, 134, 108, 0) 72%);
+      --sel-bg: linear-gradient(135deg, #9C6E58 0%, #7C5442 100%);
+      --sel-border: rgba(226, 192, 168, 0.36);
+      --sel-shadow: 0 8px 20px rgba(0, 0, 0, 0.44);
       --sel-fg: #FFFFFF;
-      --sel-muted: rgba(255, 255, 255, 0.86);
-      --island-bg: rgba(42, 44, 50, 0.72);
+      --sel-muted: rgba(255, 255, 255, 0.88);
+      --island-bg: rgba(42, 44, 52, 0.72);
       --island-fg: #FFFFFF;
-      --island-muted: #9A9CA2;
-      --island-active-pill: rgba(255, 255, 255, 0.15);
-      --island-active-icon: #E5D2BE;
+      --island-muted: #A9ADB8;
+      --island-active-pill: rgba(184, 134, 108, 0.30);
+      --island-active-icon: #F2DEC8;
       --island-border: 1px solid rgba(255, 255, 255, 0.14);
-      --track: #34363E;
-      --sand: #DFC7AE;
-      --accent: #B8866D;
-      --accent-soft: rgba(184, 134, 109, 0.18);
-      --pill-active-bg: #B8866D;
+      --track: #373B46;
+      --sand: #D9BEA4;
+      --accent: #B8866C;
+      --accent-soft: rgba(184, 134, 108, 0.18);
+      --pill-active-bg: #B07E64;
       --pill-active-fg: #FFFFFF;
-      --text: #F7F6F2;
-      --text-muted: #9A9B9F;
-      --hairline: rgba(255, 255, 255, 0.08);
+      --btn-slate: #393E4A;
+      --btn-slate-fg: #F4F3EF;
+      --text: #F4F2ED;
+      --text-muted: #A2A5AE;
+      --hairline: rgba(255, 255, 255, 0.10);
       --shadow-sheet: 0 -12px 34px rgba(0, 0, 0, 0.48);
       --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.36);
       --shadow-pill: 0 4px 12px rgba(0, 0, 0, 0.35);
-      --shadow-island: 0 14px 34px rgba(0, 0, 0, 0.62);
+      --shadow-island: 0 14px 34px rgba(0, 0, 0, 0.58);
       --shadow-knob: 0 2px 8px rgba(0, 0, 0, 0.55);
       --ok: #55B87B;
     }
@@ -320,15 +324,47 @@
       margin-top: 4px;
     }
 
+    .hero-readout {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      line-height: 1.25;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
     .db-pill {
-      padding: 6px 11px;
-      border-radius: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
       background: var(--card);
       border: 1px solid var(--sheet-stroke);
       box-shadow: var(--shadow-pill);
       color: var(--accent);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.15;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .db-tag {
+      font-size: 8.5px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
       font-weight: 700;
     }
 
@@ -338,39 +374,56 @@
       align-items: center;
       justify-content: center;
       position: relative;
+      min-height: 184px;
+    }
+
+    .hero-wave-ring {
+      position: absolute;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(167, 121, 98, 0.24);
+    }
+
+    .hero-wave-ring.outer {
+      width: 224px;
+      height: 224px;
+      border-style: dashed;
+      border-color: rgba(167, 121, 98, 0.16);
     }
 
     .photo-slot {
-      width: 182px;
-      height: 182px;
+      width: 184px;
+      height: 184px;
       border-radius: 50%;
       background: var(--hero-glow);
-      border: 1.5px dashed rgba(167, 121, 98, 0.36);
+      border: none;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      position: relative;
     }
 
-    .photo-slot-ring {
-      width: 138px;
-      height: 138px;
+    .hp-photo {
+      width: 174px;
+      height: 174px;
       border-radius: 50%;
-      border: 1px solid rgba(167, 121, 98, 0.22);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: var(--accent);
+      object-fit: cover;
+      -webkit-mask-image: radial-gradient(circle, #000 58%, transparent 73%);
+      mask-image: radial-gradient(circle, #000 58%, transparent 73%);
+      filter: drop-shadow(0 16px 22px rgba(48, 38, 30, 0.22));
     }
 
     .photo-slot-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
       padding: 4px 10px;
       border-radius: 999px;
       background: var(--card);
       color: var(--text-muted);
+      border: 1px solid var(--sheet-stroke);
       box-shadow: var(--shadow-pill);
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
@@ -378,6 +431,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
     }
 
     .ctx-grid {
@@ -409,6 +463,118 @@
       box-shadow: 0 6px 16px rgba(167, 121, 98, 0.28);
     }
 
+    .master-eq-switch {
+      width: 50px;
+      height: 28px;
+      border-radius: 999px;
+      padding: 3px;
+      background: rgba(58, 54, 49, 0.15);
+      border: 1px solid rgba(58, 54, 49, 0.12);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .master-eq-switch.on {
+      background: linear-gradient(135deg, #B5846C, #8E634D);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 5px 14px rgba(167, 121, 98, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.26);
+    }
+
+    .phone.dark .master-eq-switch.on {
+      background: linear-gradient(135deg, #BA8A72, #8B604C);
+      border-color: rgba(255, 224, 200, 0.24);
+      box-shadow: 0 5px 16px rgba(184, 134, 108, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .master-eq-knob {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transform: translateX(0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .master-eq-switch.on .master-eq-knob {
+      transform: translateX(22px);
+    }
+
+    .master-eq-knob::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .ai-preset-list {
+      max-height: 152px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ai-preset-row {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--card-soft);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ai-preset-row.active {
+      background: var(--sel-grad);
+      border-color: var(--sel-rim);
+      color: #FFFFFF;
+      box-shadow: var(--sel-shadow);
+    }
+
+    .ai-preset-title {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .ai-preset-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ai-preset-row.active .ai-preset-desc {
+      color: var(--sel-muted);
+    }
+
+    .ai-preset-db {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--accent);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .ai-preset-row.active .ai-preset-db {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
     .wave-sheet-wrap {
       width: 100%;
       display: flex;
@@ -421,7 +587,22 @@
       filter: drop-shadow(0 -10px 26px rgba(0, 0, 0, 0.42));
     }
 
+    .sheet-backdrop-blur {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 22, 20, 0.14);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 4;
+    }
+
+    .phone.dark .sheet-backdrop-blur {
+      background: rgba(10, 11, 14, 0.42);
+    }
+
     .wave-sheet-wrap.expanded {
+      position: relative;
+      z-index: 5;
       flex: 1;
       overflow: hidden;
     }
@@ -701,6 +882,15 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .row-left > div:not(.row-ico) {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .row-ico {
@@ -723,6 +913,9 @@
     .item-title {
       font-size: 13.5px;
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-sub {
@@ -747,18 +940,53 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .device-card.preset-active {
+      position: relative;
+      padding-left: 17px;
+      box-shadow: var(--sel-shadow), inset 4px 0 0 rgba(255, 248, 240, 0.92);
+    }
+
+    .active-wave-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .pick-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .mini-act-row {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .mini-act {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       background: var(--card-soft);
       color: var(--text-muted);
       display: flex;
@@ -872,7 +1100,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      height: 110px;
+      height: 132px;
       padding: 2px 2px 0;
     }
 
@@ -880,7 +1108,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       flex: 1;
     }
 
@@ -893,10 +1121,20 @@
 
     .v-wrap {
       width: 6px;
-      height: 72px;
+      height: 94px;
       border-radius: 999px;
       background: var(--track);
       position: relative;
+    }
+
+    .v-zero-line {
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      top: 50%;
+      height: 1.5px;
+      background: var(--text-muted);
+      opacity: 0.35;
     }
 
     .v-fill {
@@ -908,10 +1146,11 @@
     }
 
     .v-knob {
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: #FFFFFF;
+      border: 2px solid var(--accent);
       box-shadow: var(--shadow-knob);
       position: absolute;
       left: 50%;
@@ -941,13 +1180,52 @@
     .mini-player {
       background: var(--card);
       border: 1px solid var(--sheet-stroke);
-      border-radius: 14px;
-      padding: 7px 11px;
+      border-radius: 15px;
+      padding: 8px 11px 6px;
       box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 9px;
+      gap: 8px;
+    }
+
+    .mini-seek-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-seek-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--track);
+      position: relative;
+    }
+
+    .mini-seek-fill {
+      width: 34%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      position: relative;
+    }
+
+    .mini-seek-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      right: -4px;
+      top: 50%;
+      transform: translateY(-50%);
     }
 
     .finder-sheet .mini-player {
@@ -957,9 +1235,9 @@
     }
 
     .album-art {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       background: var(--card-soft);
       display: flex;
       align-items: center;
@@ -986,20 +1264,22 @@
     }
 
     .mini-btn {
-      width: 26px;
-      height: 26px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: var(--card-soft);
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .finder-sheet .mini-btn {
       background: var(--sheet-bg);
     }
 
-    .mini-btn.play {
+    .mini-btn.play,
+    .finder-sheet .mini-btn.play {
       background: var(--accent);
       color: #FFFFFF;
     }
@@ -1069,6 +1349,85 @@
       color: #FFFFFF;
     }
 
+    .btn.slate {
+      background: var(--ctx-bg);
+      border: 1px solid var(--ctx-border);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: none;
+    }
+
+    .ai-input-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .ai-send-btn {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .folder-wrap {
+      background: var(--card);
+      border: 1px solid var(--sheet-stroke);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .folder-wrap.has-active {
+      border-color: var(--accent);
+    }
+
+    .folder-head.has-active .row-ico {
+      background: var(--accent-soft) !important;
+      color: var(--accent);
+      border: 1px solid rgba(167, 121, 98, 0.28);
+    }
+
+    .folder-head {
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .folder-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 10px 10px;
+    }
+
+    .ab-fine-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .ab-fine-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.20);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-align: center;
+    }
+
     .switch-row {
       display: flex;
       justify-content: space-between;
@@ -1101,10 +1460,16 @@
     .overlay-dim {
       position: absolute;
       inset: 0;
-      background: rgba(24, 22, 20, 0.44);
+      background: rgba(24, 22, 20, 0.16);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: flex;
       align-items: flex-end;
       z-index: 25;
+    }
+
+    .phone.dark .overlay-dim {
+      background: rgba(10, 11, 14, 0.34);
     }
 
     .modal-wrap {
@@ -1226,9 +1591,12 @@
       vi: {
         langCode: 'VI',
         connected: 'ĐÃ KẾT NỐI · AUTO-EQ',
-        pngSlot: 'CHÈN ẢNH PNG',
+        changePhoto: 'Đổi ảnh',
+        bassTag: 'BÙ TRẦM',
         envLabel: 'MÔI TRƯỜNG NGHE',
-        env: ['Chuẩn', 'Ban đêm', 'Ngoài phố', 'FPS'],
+        env: ['Tùy chỉnh', 'Ban đêm', 'Ngoài phố', 'FPS'],
+        envMeta: ['+3.5/+1.5/-1', '-1.5/+0.5/-2', '+2.5/+0.5/+1', '-2/+2/+3'],
+        profileReadout: '+3.5 · +1.5 · -1.0 dB',
         findPeek: 'Tìm & đổi tai nghe khác (34)...',
         drawerTitle: 'Tìm tai nghe khác',
         drawerSub: '34 MẪU · CHUẨN AUTOEQ',
@@ -1237,11 +1605,11 @@
         using: 'Đang dùng',
         pick: 'Chọn',
         nav: ['Tai nghe', 'Âm thanh', 'Kho lưu'],
-        modeBadge: 'MÔI TRƯỜNG · CHUẨN',
+        modeBadge: 'MÔI TRƯỜNG · TÙY CHỈNH',
         orig: 'Âm gốc',
         autoEq: 'Auto-EQ',
-        mainBass: 'MỨC BÙ ÂM TRẦM',
-        bassUnit: 'dB Trầm',
+        mainBass: 'ĐANG CHỈNH · ÂM TRẦM (60–250HZ)',
+        bassUnit: 'dB',
         basicSliders: [
           { l: 'Âm trầm', hz: '60–250Hz' },
           { l: 'Âm trung', hz: '500Hz–2k' },
@@ -1250,7 +1618,7 @@
         basic: 'Cơ bản',
         pro: 'Nâng cao',
         abBtn: 'Đo gu A/B',
-        aiBtn: 'AI Chỉnh',
+        aiBtn: 'AI & Preset',
         proSub: '5 DẢI TẦN · BÙ ÂM -3.5 dB',
         proLbl: 'TINH CHỈNH 5 DẢI (dB)',
         bassBoost: 'Tăng âm trầm',
@@ -1258,8 +1626,10 @@
         localMp3: 'Nhạc máy',
         globalBeta: 'Ứng dụng ngoài',
         abTrack1: 'Nhạc điện tử Bass · <span class="num-mono" style="color:var(--accent);font-size:11px;">60Hz</span>',
+        abLower: '-1.0 dB Nhẹ hơn',
+        abHigher: '+1.0 dB Mạnh hơn',
         abTitle: 'Đo gu nghe A/B',
-        abStep1: 'Bước 1: Âm Trầm',
+        abStep1: 'Bước 1: Lực Âm Trầm',
         abHint: 'Chạm Mẫu A hoặc B để nghe sự khác biệt',
         abPreview: 'ĐANG NGHE THỬ · MẪU B (+3.0 dB)',
         sampleA: 'MẪU A',
@@ -1268,11 +1638,19 @@
         sampleBTitle: 'Bass Dày Có Lực',
         stepDelta: 'MỨC CỘNG DỒN',
         skip: 'Bỏ qua',
-        nextStep: 'Tiếp tục (2/3)',
-        aiTitle: 'AI Gợi ý EQ',
+        nextStep: 'Tiếp tục (2/5)',
+        aiTitle: 'AI & Preset',
         close: 'Đóng',
         aiInput: 'Nghe bolero giọng hơi chói, muốn ấm hơn',
-        aiChips: ['EDM Bass', 'Giọng ấm', 'Êm tai'],
+        aiChips: ['EDM Bass', 'Bolero ấm', 'Êm tai'],
+        presetQuickLabel: 'PRESET CÓ SẴN',
+        presetRows: [
+          { t: 'Mặc định (0dB)', d: 'Đưa toàn bộ về chuẩn Auto-EQ gốc', db: '0.0/0/0' },
+          { t: 'Bass Mạnh', d: 'Trống sâu có lực, hợp EDM & Hip-hop', db: '+4.5/+0.5/0' },
+          { t: 'Acoustic / Bolero', d: 'Ngọt tiếng đàn, êm dịu không chói gắt', db: '+1.5/+2/-1.5', active: true },
+          { t: 'Rõ Giọng', d: 'Đẩy dải trung ấm, nổi giọng ca sĩ', db: '-1/+3.5/+1' }
+        ],
+        aiMatchedBadge: 'AI CHỌN PRESET · ACOUSTIC / BOLERO · +1.5 / +1.0 / -2.5 dB',
         aiDesc: 'Tăng nhẹ 125Hz giúp giọng ấm và giảm 3.6kHz cho đỡ chói.',
         retry: 'Thử lại',
         apply: 'Áp dụng',
@@ -1284,25 +1662,29 @@
         cancel: 'Hủy',
         saveName: 'KZ ZSN Pro X — Acoustic Ấm',
         cloudLive: 'ĐỒNG BỘ TRỰC TUYẾN',
+        syncNote: 'Mã đồng bộ không cần tài khoản',
         syncBtn: 'ĐỒNG BỘ',
-        cloudSync: 'Đồng bộ đám mây',
-        shareCode: 'MÃ CHIA SẺ',
+        cloudToggle: 'Đồng bộ đám mây & tạo mã chia sẻ',
+        shareCode: 'MÃ CHIA SẺ (6 KÝ TỰ)',
         copyCode: 'Sao chép mã',
-        saveLocal: 'Lưu máy',
-        saveSync: 'Lưu & Đồng bộ',
+        saveBtnFinal: 'Lưu cấu hình',
+        folderSuffix: 'cấu hình',
         typeInEar: 'NHÉT TAI',
         typeOverEar: 'CHỤP TAI',
         localMeta: 'TRÊN MÁY',
-        presetNames: ['Bolero Êm Tai', 'EDM Sôi Động', 'Nghe Bước Chân FPS'],
-        trackSample: 'Acoustic Đêm Tĩnh (Mẫu)',
+        presetNames: ['Bolero Êm Tai Ngọt Giọng', 'EDM Sôi Động Bass Sâu', 'Nghe Bước Chân FPS Siêu Rõ'],
+        trackSample: 'Midnight Acoustic',
         globalNote: 'Tắt Dolby Atmos để tránh đè EQ'
       },
       en: {
         langCode: 'EN',
         connected: 'AUTO-EQ · CONNECTED',
-        pngSlot: 'PNG SLOT',
+        changePhoto: 'Photo',
+        bassTag: 'BASS',
         envLabel: 'LISTENING MODE',
-        env: ['Standard', 'Night', 'Street', 'FPS'],
+        env: ['Custom', 'Night', 'Street', 'FPS'],
+        envMeta: ['+3.5/+1.5/-1', '-1.5/+0.5/-2', '+2.5/+0.5/+1', '-2/+2/+3'],
+        profileReadout: '+3.5 · +1.5 · -1.0 dB',
         findPeek: 'Search & switch gear (34)...',
         drawerTitle: 'Switch Headphones',
         drawerSub: '34 PROFILES · AUTOEQ',
@@ -1311,11 +1693,11 @@
         using: 'Active',
         pick: 'Select',
         nav: ['Devices', 'Sound', 'Presets'],
-        modeBadge: 'MODE · STANDARD',
+        modeBadge: 'MODE · CUSTOM',
         orig: 'Original',
         autoEq: 'Auto-EQ',
-        mainBass: 'PRIMARY BASS BOOST',
-        bassUnit: 'dB Bass',
+        mainBass: 'ADJUSTING · BASS (60–250HZ)',
+        bassUnit: 'dB',
         basicSliders: [
           { l: 'Bass', hz: '60–250Hz' },
           { l: 'Mid', hz: '500Hz–2k' },
@@ -1324,7 +1706,7 @@
         basic: 'Basic',
         pro: 'Pro',
         abBtn: 'A/B Tune',
-        aiBtn: 'AI Tune',
+        aiBtn: 'AI & Presets',
         proSub: '5-BAND DSP · PREAMP -3.5 dB',
         proLbl: '5-BAND TUNING (dB)',
         bassBoost: 'Bass Boost',
@@ -1332,8 +1714,10 @@
         localMp3: 'Local MP3',
         globalBeta: 'External Apps',
         abTrack1: 'Neon Pulse Drop · <span class="num-mono" style="color:var(--accent);font-size:11px;">60Hz</span>',
+        abLower: '-1.0 dB Softer',
+        abHigher: '+1.0 dB Stronger',
         abTitle: 'A/B Sound Test',
-        abStep1: 'Step 1: Sub-Bass',
+        abStep1: 'Step 1: Sub-Bass Punch',
         abHint: 'Tap Sample A or B to compare live',
         abPreview: 'PREVIEWING · SAMPLE B (+3.0 dB)',
         sampleA: 'SAMPLE A',
@@ -1342,11 +1726,19 @@
         sampleBTitle: 'Deep Punchy Bass',
         stepDelta: 'STEP DELTA',
         skip: 'Skip',
-        nextStep: 'Next (2/3)',
-        aiTitle: 'AI EQ Advisor',
+        nextStep: 'Next (2/5)',
+        aiTitle: 'AI & Presets',
         close: 'Close',
         aiInput: 'Vocals sound harsh, make acoustic warmer',
         aiChips: ['EDM Bass', 'Warm Vocal', 'Smooth'],
+        presetQuickLabel: 'BUILT-IN PRESETS',
+        presetRows: [
+          { t: 'Flat (0dB)', d: 'Restore clean 0 dB Auto-EQ target', db: '0.0/0/0' },
+          { t: 'Bass Boost', d: 'Deep punchy sub-bass for EDM & beats', db: '+4.5/+0.5/0' },
+          { t: 'Acoustic', d: 'Warm guitar resonance, fatigue-free highs', db: '+1.5/+2/-1.5', active: true },
+          { t: 'Vocal Boost', d: 'Forward warm mids & clear vocals', db: '-1/+3.5/+1' }
+        ],
+        aiMatchedBadge: 'AI PICKED PRESET · ACOUSTIC · +1.5 / +1.0 / -2.5 dB',
         aiDesc: 'Boost 125Hz for vocal warmth & tame 3.6kHz harshness.',
         retry: 'Retry',
         apply: 'Apply',
@@ -1358,17 +1750,18 @@
         cancel: 'Cancel',
         saveName: 'KZ ZSN Pro X — Warm Acoustic',
         cloudLive: 'CLOUD SYNC · LIVE',
+        syncNote: 'Sync code works without an account',
         syncBtn: 'SYNC',
-        cloudSync: 'Cloud Sync',
-        shareCode: 'SHARE CODE',
+        cloudToggle: 'Cloud Sync & Generate Share Code',
+        shareCode: 'SHARE CODE (6 CHARS)',
         copyCode: 'Copy code',
-        saveLocal: 'Save Local',
-        saveSync: 'Save & Sync',
+        saveBtnFinal: 'Save Preset',
+        folderSuffix: 'presets',
         typeInEar: 'IN-EAR',
         typeOverEar: 'OVER-EAR',
         localMeta: 'LOCAL',
-        presetNames: ['Warm Smooth Bolero', 'Punchy EDM Bass', 'FPS Footsteps'],
-        trackSample: 'Midnight Acoustic (Sample)',
+        presetNames: ['Warm Smooth Bolero Vocal', 'Punchy EDM Deep Bass', 'FPS Precision Footsteps'],
+        trackSample: 'Midnight Acoustic',
         globalNote: 'Disable Dolby Atmos to avoid conflict'
       }
     };
@@ -1412,7 +1805,9 @@
       imageSlot: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
       plusImg: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
       search: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
-      filter: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
+      sortAz: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M14 5h6l-6 7h6"/><path d="M14 19l3-6 3 6"/><path d="M15 17h4"/></svg>`,
+      send: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+      folderOpen: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>`,
       headphones: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
       iem: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 10a5 5 0 0 1 9 2c0 3-2.5 5-5.5 6L10 19v-9z"/><path d="M9 14H6v3h3"/><path d="M12 19v3"/></svg>`,
       tws: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 9a3.5 3.5 0 0 1 6.5 1.8c0 1.6-1 3-2.5 3.4V20H8.5v-6A3.5 3.5 0 0 1 7 9z"/><circle cx="10.2" cy="10.5" r="1"/></svg>`,
@@ -1456,12 +1851,19 @@
 
     const miniPlayer = (lang) => `
       <div class="mini-player">
-        <div class="album-art">${ICONS.music}</div>
-        <div class="track-meta">
-          <div class="track-name">${STR[lang].trackSample} · <span class="num-mono" style="font-size:10px;color:var(--text-muted);">01:14</span></div>
+        <div class="mini-top-row">
+          <div class="album-art">${ICONS.music}</div>
+          <div class="track-meta">
+            <div class="track-name">${STR[lang].trackSample}</div>
+          </div>
+          <div class="mini-btn">${ICONS.chevUp}</div>
+          <div class="mini-btn play">${ICONS.pause}</div>
         </div>
-        <div class="mini-btn">${ICONS.chevUp}</div>
-        <div class="mini-btn play">${ICONS.pause}</div>
+        <div class="mini-seek-row">
+          <span class="num-mono" style="font-size:9px;color:var(--text-muted);">01:14</span>
+          <div class="mini-seek-bar"><div class="mini-seek-fill"><div class="mini-seek-dot"></div></div></div>
+          <span class="num-mono" style="font-size:9px;color:var(--text-muted);">03:42</span>
+        </div>
       </div>
     `;
 
@@ -1490,6 +1892,22 @@
       </div>
     `;
 
+    const eqMonitorPro = `
+      <div class="eq-monitor">
+        <svg class="eq-curve-box" viewBox="0 0 280 46" preserveAspectRatio="none">
+          <line x1="0" y1="23" x2="280" y2="23" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 4"/>
+          <path d="M 4 23 C 10 23, 14 19, 20 19 C 50 19, 50 25, 80 25 C 110 25, 110 18, 140 18 C 170 18, 170 26, 200 26 C 230 26, 230 21, 260 21 C 268 21, 272 23, 276 23 L 276 46 L 4 46 Z" fill="var(--accent-soft)"/>
+          <path d="M 4 23 C 10 23, 14 19, 20 19 C 50 19, 50 25, 80 25 C 110 25, 110 18, 140 18 C 170 18, 170 26, 200 26 C 230 26, 230 21, 260 21 C 268 21, 272 23, 276 23" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="20" cy="19" r="3" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="80" cy="25" r="3" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="140" cy="18" r="3.6" fill="var(--accent)"/>
+          <circle cx="200" cy="26" r="3" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="260" cy="21" r="3" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+        </svg>
+        <div class="eq-scale"><span>60Hz</span><span>230Hz</span><span>910Hz</span><span>3.6kHz</span><span>14kHz</span></div>
+      </div>
+    `;
+
     const hSlider = (icon, label, hz, valText, pct) => `
       <div class="slider-row">
         <div class="slider-head">
@@ -1506,27 +1924,27 @@
         ${TOPO_SVG}
         ${statusBar}${topBar(isDark, lang)}
         <div class="hero-showcase">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-            <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div style="min-width:0;flex:1;">
               <div class="status-pill"><span class="dot"></span>${s.connected}</div>
               <div class="hero-name">KZ ZSN Pro X</div>
             </div>
-            <div class="db-pill">+3.5 dB</div>
+            <div class="master-eq-switch on"><div class="master-eq-knob"></div></div>
           </div>
 
           <div class="hero-stage">
+            <div class="hero-wave-ring outer"></div>
+            <div class="hero-wave-ring"></div>
             <div class="photo-slot">
-              <div class="photo-slot-ring">
-                ${ICONS.imageSlot}
-                <div class="photo-slot-badge">${ICONS.plusImg}<span>${s.pngSlot}</span></div>
-              </div>
+              <img class="hp-photo" src="assets/iem.jpg" alt="KZ ZSN Pro X" />
+              <div class="photo-slot-badge">${ICONS.plusImg}<span>${s.changePhoto}</span></div>
             </div>
           </div>
 
           <div>
             <div class="section-label" style="margin-bottom:7px;padding-left:2px;">${s.envLabel}</div>
             <div class="ctx-grid">
-              <div class="ctx-tile active">${ICONS.music}<span>${s.env[0]}</span></div>
+              <div class="ctx-tile active">${ICONS.sliders}<span>${s.env[0]}</span></div>
               <div class="ctx-tile">${ICONS.moon}<span>${s.env[1]}</span></div>
               <div class="ctx-tile">${ICONS.walk}<span>${s.env[2]}</span></div>
               <div class="ctx-tile">${ICONS.target}<span>${s.env[3]}</span></div>
@@ -1551,73 +1969,67 @@
     function screen2(isDark, lang) {
       const s = STR[lang];
       return `
-        ${TOPO_SVG}
-        ${statusBar}${topBar(isDark, lang)}
-        <div class="wave-sheet-wrap expanded">
-          ${WAVE_CAP_SVG(false)}
-          <div class="finder-sheet">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div class="row-left">
-                <div class="row-ico" style="background:var(--card-soft);">${ICONS.headphones}</div>
-                <div>
-                  <div class="font-geo" style="font-size:18px;font-weight:700;">${s.drawerTitle}</div>
-                  <div class="item-sub">${s.drawerSub}</div>
+        ${screen1(isDark, lang)}
+        <div class="overlay-dim" style="z-index:20;">
+          <div class="modal-wrap" style="height:88%;display:flex;flex-direction:column;">
+            ${WAVE_CAP_SVG(false)}
+            <div class="finder-sheet" style="flex:1;padding:4px 20px 14px;overflow:hidden;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="row-left">
+                  <div class="row-ico" style="background:var(--card-soft);">${ICONS.headphones}</div>
+                  <div>
+                    <div class="font-geo" style="font-size:18px;font-weight:700;">${s.drawerTitle}</div>
+                    <div class="item-sub">${s.drawerSub}</div>
+                  </div>
                 </div>
+                <div class="icon-btn" style="box-shadow:none;background:var(--card-soft);border:none;">${ICONS.chevDown}</div>
               </div>
-              <div class="icon-btn" style="box-shadow:none;background:var(--card-soft);border:none;">${ICONS.chevDown}</div>
-            </div>
 
-            <div class="search-row">
-              <div class="search-box">${ICONS.search}<span>${s.searchPh}</span></div>
-              <div class="filter-square">${ICONS.filter}</div>
-            </div>
+              <div class="search-row">
+                <div class="search-box">${ICONS.search}<span>${s.searchPh}</span></div>
+                <div class="filter-square">${ICONS.sortAz}</div>
+              </div>
 
-            <div class="chips-row">
-              <div class="chip active">${s.chips[0]}</div>
-              <div class="chip">${s.chips[1]}</div>
-              <div class="chip">${s.chips[2]}</div>
-              <div class="chip">${s.chips[3]}</div>
-            </div>
+              <div class="chips-row">
+                <div class="chip active">${s.chips[0]}</div>
+                <div class="chip">${s.chips[1]}</div>
+                <div class="chip">${s.chips[2]}</div>
+                <div class="chip">${s.chips[3]}</div>
+              </div>
 
-            <div class="list-stack" style="flex:1;overflow:hidden;">
-              <div class="device-card selected">
-                <div class="row-left">
-                  <div class="row-ico">${ICONS.iem}</div>
-                  <div><div class="item-title">KZ ZSN Pro X</div><div class="item-sub">${s.typeInEar} · ORATORY1990</div></div>
+              <div class="list-stack" style="flex:1;overflow:hidden;">
+                <div class="device-card selected">
+                  <div class="row-left">
+                    <div class="row-ico">${ICONS.iem}</div>
+                    <div><div class="item-title">KZ ZSN Pro X</div><div class="item-sub">${s.typeInEar} · ORATORY1990</div></div>
+                  </div>
+                  <div class="sel-pill">${ICONS.miniWave}<span>${s.using}</span></div>
                 </div>
-                <div class="sel-pill">${ICONS.miniWave}<span>${s.using}</span></div>
-              </div>
-              <div class="device-card">
-                <div class="row-left">
-                  <div class="row-ico">${ICONS.iem}</div>
-                  <div><div class="item-title">Moondrop Chu</div><div class="item-sub">${s.typeInEar} · ORATORY1990</div></div>
+                <div class="device-card">
+                  <div class="row-left">
+                    <div class="row-ico">${ICONS.iem}</div>
+                    <div><div class="item-title">Moondrop Chu</div><div class="item-sub">${s.typeInEar} · ORATORY1990</div></div>
+                  </div>
+                  <span class="pick-pill">${s.pick}</span>
                 </div>
-                <span class="num-mono" style="font-size:11px;font-weight:600;color:var(--accent);">${s.pick}</span>
-              </div>
-              <div class="device-card">
-                <div class="row-left">
-                  <div class="row-ico">${ICONS.tws}</div>
-                  <div><div class="item-title">Apple AirPods Pro 2</div><div class="item-sub">TWS · HYPETHESONICS</div></div>
+                <div class="device-card">
+                  <div class="row-left">
+                    <div class="row-ico">${ICONS.tws}</div>
+                    <div><div class="item-title">Apple AirPods Pro 2</div><div class="item-sub">TWS · HYPETHESONICS</div></div>
+                  </div>
+                  <span class="pick-pill">${s.pick}</span>
                 </div>
-                <span class="num-mono" style="font-size:11px;font-weight:600;color:var(--accent);">${s.pick}</span>
-              </div>
-              <div class="device-card">
-                <div class="row-left">
-                  <div class="row-ico">${ICONS.headphones}</div>
-                  <div><div class="item-title">Sony WH-1000XM4</div><div class="item-sub">${s.typeOverEar} · ORATORY1990</div></div>
+                <div class="device-card">
+                  <div class="row-left">
+                    <div class="row-ico">${ICONS.headphones}</div>
+                    <div><div class="item-title">Sony WH-1000XM4</div><div class="item-sub">${s.typeOverEar} · ORATORY1990</div></div>
+                  </div>
+                  <span class="pick-pill">${s.pick}</span>
                 </div>
-                <span class="num-mono" style="font-size:11px;font-weight:600;color:var(--accent);">${s.pick}</span>
               </div>
-              <div class="device-card">
-                <div class="row-left">
-                  <div class="row-ico">${ICONS.iem}</div>
-                  <div><div class="item-title">7Hz Salnotes Zero</div><div class="item-sub">${s.typeInEar} · ORATORY1990</div></div>
-                </div>
-                <span class="num-mono" style="font-size:11px;font-weight:600;color:var(--accent);">${s.pick}</span>
-              </div>
-            </div>
 
-            ${floatingIsland(1, lang)}
+              ${floatingIsland(1, lang)}
+            </div>
           </div>
         </div>
       `;
@@ -1630,24 +2042,24 @@
         ${statusBar}${topBar(isDark, lang)}
         <div class="screen-body">
           <div class="backdrop-head">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
               <div>
                 <div class="status-pill"><span class="dot"></span>${s.modeBadge}</div>
                 <div class="device-subhead" style="margin-top:2px;">KZ ZSN Pro X</div>
               </div>
-              <div class="icon-btn">${ICONS.reset}</div>
+              <div class="master-eq-switch on"><div class="master-eq-knob"></div></div>
             </div>
-            <div class="segmented">
-              <div class="seg-item">${s.orig}</div>
-              <div class="seg-item active-sand">${ICONS.wave}${s.autoEq}</div>
+            <div class="card-tools-row" style="padding-top:0;">
+              <div class="tool-pill" style="background:var(--card);border:1px solid var(--sheet-stroke);box-shadow:var(--shadow-pill);">${ICONS.ab}<span>${s.abBtn}</span></div>
+              <div class="tool-pill accent-tint" style="border:1px solid rgba(167,121,98,0.22);box-shadow:var(--shadow-pill);">${ICONS.spark}<span>${s.aiBtn}</span></div>
             </div>
           </div>
 
-          <div class="card" style="display:flex;flex-direction:column;gap:9px;flex:1;justify-content:space-between;">
+          <div class="card" style="display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between;">
             ${eqMonitor}
 
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="min-width:0;flex:1;">
                 <div class="section-label">${s.mainBass}</div>
                 <div style="display:flex;align-items:baseline;margin-top:2px;">
                   <span class="big-num">+3.5</span><span class="big-unit">${s.bassUnit}</span>
@@ -1659,14 +2071,10 @@
               </div>
             </div>
 
-            ${hSlider(ICONS.bass, s.basicSliders[0].l, s.basicSliders[0].hz, '+3.5 dB', 72)}
-            ${hSlider(ICONS.mic, s.basicSliders[1].l, s.basicSliders[1].hz, '+1.5 dB', 58)}
-            ${hSlider(ICONS.sunCtx, s.basicSliders[2].l, s.basicSliders[2].hz, '-1.0 dB', 44)}
-
-            <div class="hairline-sep"></div>
-            <div class="card-tools-row">
-              <div class="tool-pill">${ICONS.ab}<span>${s.abBtn}</span></div>
-              <div class="tool-pill accent-tint">${ICONS.spark}<span>${s.aiBtn}</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;">
+              ${hSlider(ICONS.bass, s.basicSliders[0].l, s.basicSliders[0].hz, '+3.5 dB', 72)}
+              ${hSlider(ICONS.mic, s.basicSliders[1].l, s.basicSliders[1].hz, '+1.5 dB', 58)}
+              ${hSlider(ICONS.sunCtx, s.basicSliders[2].l, s.basicSliders[2].hz, '-1.0 dB', 44)}
             </div>
           </div>
         </div>
@@ -1688,7 +2096,7 @@
       ].map(b => `
         <div class="eq-col">
           <div class="eq-val">${b.v}</div>
-          <div class="v-wrap"><div class="v-fill" style="height:${b.h}%"></div><div class="v-knob" style="bottom:${b.h}%"></div></div>
+          <div class="v-wrap"><div class="v-zero-line"></div><div class="v-fill" style="height:${b.h}%"></div><div class="v-knob" style="bottom:${b.h}%"></div></div>
           <div class="eq-freq">${b.f}</div>
         </div>
       `).join('');
@@ -1698,20 +2106,21 @@
         ${statusBar}${topBar(isDark, lang)}
         <div class="screen-body">
           <div class="backdrop-head">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
               <div>
                 <div class="status-pill"><span class="dot"></span>${s.proSub}</div>
                 <div class="device-subhead" style="margin-top:2px;">KZ ZSN Pro X</div>
               </div>
-              <div class="icon-btn">${ICONS.reset}</div>
+              <div class="master-eq-switch on"><div class="master-eq-knob"></div></div>
             </div>
-            <div class="segmented">
-              <div class="seg-item">${s.orig}</div>
-              <div class="seg-item active-sand">${ICONS.wave}${s.autoEq}</div>
+            <div class="card-tools-row" style="padding-top:0;">
+              <div class="tool-pill" style="background:var(--card);border:1px solid var(--sheet-stroke);box-shadow:var(--shadow-pill);">${ICONS.ab}<span>${s.abBtn}</span></div>
+              <div class="tool-pill accent-tint" style="border:1px solid rgba(167,121,98,0.22);box-shadow:var(--shadow-pill);">${ICONS.spark}<span>${s.aiBtn}</span></div>
             </div>
           </div>
 
-          <div class="card" style="display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between;">
+          <div class="card" style="display:flex;flex-direction:column;gap:7px;flex:1;justify-content:space-between;">
+            ${eqMonitorPro}
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div class="section-label">${s.proLbl}</div>
               <div class="mini-seg">
@@ -1722,14 +2131,6 @@
             <div class="eq-grid">${bands}</div>
             ${hSlider(ICONS.bass, s.bassBoost, '', '45%', 45)}
             ${hSlider(ICONS.wave, s.virtualizer, '', '30%', 30)}
-            <div class="hairline-sep"></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span class="tool-pill" style="padding:6px 10px;font-size:11px;flex:none;">${ICONS.folder}${s.localMp3}</span>
-              <div style="display:flex;align-items:center;gap:7px;">
-                <span style="font-size:11px;font-weight:600;color:var(--text-muted);">${s.globalBeta}</span>
-                <div class="switch on" style="width:36px;height:20px;"><div class="switch-dot" style="width:14px;height:14px;"></div></div>
-              </div>
-            </div>
           </div>
         </div>
         <div class="bottom-dock">
@@ -1747,11 +2148,11 @@
         <div class="top-bar" style="padding-bottom:8px;">
           <div class="icon-btn">${ICONS.back}</div>
           <div class="font-geo" style="font-size:16px;font-weight:700;">${s.abTitle}</div>
-          <div class="num-mono" style="width:34px;font-size:12px;font-weight:600;color:var(--text-muted);text-align:right;">1/3</div>
+          <div class="num-mono" style="width:34px;font-size:12px;font-weight:600;color:var(--text-muted);text-align:right;">1/5</div>
         </div>
         <div class="screen-body" style="justify-content:space-between;padding-bottom:20px;">
           <div>
-            <div class="progress-dots"><div class="p-dot done"></div><div class="p-dot"></div><div class="p-dot"></div></div>
+            <div class="progress-dots"><div class="p-dot done"></div><div class="p-dot"></div><div class="p-dot"></div><div class="p-dot"></div><div class="p-dot"></div></div>
             <div style="display:flex;align-items:center;gap:12px;margin-top:14px;">
               <div class="row-ico" style="width:42px;height:42px;border-radius:13px;background:var(--card);box-shadow:var(--shadow-pill);">${ICONS.bass}</div>
               <div>
@@ -1775,26 +2176,31 @@
           <div style="display:flex;flex-direction:column;gap:11px;">
             <div class="ab-card">
               <div class="row-left">
-                <div class="row-ico" style="background:var(--card-soft);">${ICONS.wave}</div>
+                <div class="row-ico font-geo" style="font-size:16px;font-weight:700;background:var(--card-soft);color:var(--text);">A</div>
                 <div>
                   <div class="section-label" style="margin-bottom:2px;">${s.sampleA}</div>
                   <div style="font-size:15px;font-weight:700;">${s.sampleATitle}</div>
                   <div class="item-sub">+0.0 dB</div>
                 </div>
               </div>
-              <div class="mini-btn">${ICONS.play}</div>
             </div>
 
-            <div class="ab-card selected">
-              <div class="row-left">
-                <div class="row-ico" style="background:rgba(255,255,255,0.22);color:#FFF;">${ICONS.miniWave}</div>
-                <div>
-                  <div class="section-label" style="margin-bottom:2px;color:var(--sel-muted);">${s.sampleB}</div>
-                  <div style="font-size:15px;font-weight:700;">${s.sampleBTitle}</div>
-                  <div class="item-sub">+3.0 dB @ 60Hz</div>
+            <div class="ab-card selected" style="flex-direction:column;align-items:stretch;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="row-left">
+                  <div class="row-ico font-geo" style="font-size:16px;font-weight:700;background:rgba(255,255,255,0.22);color:#FFF;">B</div>
+                  <div>
+                    <div class="section-label" style="margin-bottom:2px;color:var(--sel-muted);">${s.sampleB}</div>
+                    <div style="font-size:15px;font-weight:700;">${s.sampleBTitle}</div>
+                    <div class="item-sub">+3.0 dB @ 60Hz</div>
+                  </div>
                 </div>
+                <div class="sel-pill">${ICONS.miniWave}</div>
               </div>
-              <div class="mini-btn play" style="background:rgba(255,255,255,0.24);">${ICONS.pause}</div>
+              <div class="ab-fine-row">
+                <div class="ab-fine-btn">${s.abLower}</div>
+                <div class="ab-fine-btn">${s.abHigher}</div>
+              </div>
             </div>
           </div>
 
@@ -1831,14 +2237,31 @@
                 </div>
                 <span class="num-mono" style="font-size:11px;font-weight:600;color:var(--text-muted);">${s.close}</span>
               </div>
-              <div class="input-box" style="min-height:56px;line-height:1.45;">${s.aiInput}</div>
+              <div class="ai-input-wrap">
+                <div class="input-box" style="min-height:56px;line-height:1.45;padding-right:42px;">${s.aiInput}</div>
+                <div class="ai-send-btn">${ICONS.send}</div>
+              </div>
               <div class="chips-row">
                 <div class="chip" style="background:var(--card-soft);">${s.aiChips[0]}</div>
                 <div class="chip active">${s.aiChips[1]}</div>
                 <div class="chip" style="background:var(--card-soft);">${s.aiChips[2]}</div>
               </div>
+              <div>
+                <div class="section-label" style="margin-bottom:5px;">${s.presetQuickLabel}</div>
+                <div class="ai-preset-list">
+                  ${s.presetRows.map(r => `
+                    <div class="ai-preset-row ${r.active ? 'active' : ''}">
+                      <div style="min-width:0;flex:1;">
+                        <div class="ai-preset-title">${r.t}</div>
+                        <div class="ai-preset-desc">${r.d}</div>
+                      </div>
+                      <span class="ai-preset-db">${r.db}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
               <div class="card-soft" style="line-height:1.45;">
-                <div class="section-label" style="margin-bottom:4px;color:var(--accent);">AI · +1.5 / +1.0 / -2.5 dB</div>
+                <div class="section-label" style="margin-bottom:4px;color:var(--accent);">${s.aiMatchedBadge}</div>
                 <div style="font-size:12px;">${s.aiDesc}</div>
               </div>
               <div class="btn-row">
@@ -1861,11 +2284,12 @@
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div>
                 <div class="status-pill"><span class="dot"></span>${s.cloudLive}</div>
-                <div class="num-display" style="font-size:25px;font-weight:700;letter-spacing:0.06em;margin-top:2px;">NAM-2026</div>
+                <div class="num-display" style="font-size:24px;font-weight:700;letter-spacing:0.06em;margin-top:2px;">NAM-2026</div>
+                <div style="font-size:10.5px;color:var(--text-muted);margin-top:1px;">${s.syncNote}</div>
               </div>
               <div style="display:flex;gap:6px;align-items:center;">
-                <div class="icon-btn" style="width:32px;height:32px;border-radius:10px;">${ICONS.edit}</div>
-                <div class="db-pill" style="font-size:11px;">${s.syncBtn}</div>
+                <div class="icon-btn" style="width:34px;height:34px;border-radius:11px;">${ICONS.edit}</div>
+                <div class="db-pill" style="font-size:11px;padding:7px 11px;">${s.syncBtn}</div>
               </div>
             </div>
           </div>
@@ -1875,37 +2299,47 @@
             <div class="btn primary" style="flex:none;padding:10px 16px;font-size:12px;">${s.loadBtn}</div>
           </div>
 
-          <div class="btn accent" style="flex:none;">${s.savePresetBtn}</div>
+          <div class="btn slate" style="flex:none;">${s.savePresetBtn}</div>
 
-          <div class="list-stack">
-            <div class="device-card selected">
-              <div class="row-left">
-                <div class="row-ico">${ICONS.cloud}</div>
-                <div><div class="item-title">${s.presetNames[0]}</div><div class="item-sub">KZ ZSN Pro X · EQ4821</div></div>
+          <div class="list-stack" style="gap:9px;flex:1;overflow:hidden;">
+            <div class="folder-wrap has-active">
+              <div class="folder-head has-active">
+                <div class="row-left">
+                  <div class="row-ico" style="background:var(--card-soft);">${ICONS.miniWave}</div>
+                  <div><div class="item-title">KZ ZSN Pro X</div><div class="item-sub">2 ${s.folderSuffix}</div></div>
+                </div>
+                <span style="color:var(--text-muted);">${ICONS.chevUp}</span>
               </div>
-              <div class="mini-act-row">
-                <div class="sel-pill">${ICONS.miniWave}<span>${s.applying}</span></div>
-                <div class="mini-act">${ICONS.share}</div>
+              <div class="folder-body">
+                <div class="device-card selected preset-active">
+                  <div class="row-left">
+                    <div class="row-ico">${ICONS.miniWave}</div>
+                    <div><div class="item-title">${s.presetNames[0]}</div><div class="item-sub">K8M4P2</div></div>
+                  </div>
+                  <div class="mini-act-row">
+                    <div class="mini-act">${ICONS.share}</div>
+                    <div class="mini-act">${ICONS.trash}</div>
+                  </div>
+                </div>
+                <div class="device-card">
+                  <div class="row-left">
+                    <div class="row-ico">${ICONS.cloud}</div>
+                    <div><div class="item-title">${s.presetNames[1]}</div><div class="item-sub">R9T3W7</div></div>
+                  </div>
+                  <div class="mini-act-row">
+                    <div class="mini-act">${ICONS.share}</div>
+                    <div class="mini-act">${ICONS.trash}</div>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="device-card floating">
-              <div class="row-left">
-                <div class="row-ico" style="background:var(--card-soft);">${ICONS.cloud}</div>
-                <div><div class="item-title">${s.presetNames[1]}</div><div class="item-sub">KZ ZSN Pro X · EQ9104</div></div>
-              </div>
-              <div class="mini-act-row">
-                <div class="mini-act">${ICONS.share}</div>
-                <div class="mini-act">${ICONS.trash}</div>
-              </div>
-            </div>
-            <div class="device-card floating">
-              <div class="row-left">
-                <div class="row-ico" style="background:var(--card-soft);">${ICONS.phone}</div>
-                <div><div class="item-title">${s.presetNames[2]}</div><div class="item-sub">Moondrop Chu · ${s.localMeta}</div></div>
-              </div>
-              <div class="mini-act-row">
-                <div class="mini-act">${ICONS.share}</div>
-                <div class="mini-act">${ICONS.trash}</div>
+            <div class="folder-wrap">
+              <div class="folder-head">
+                <div class="row-left">
+                  <div class="row-ico" style="background:var(--card-soft);">${ICONS.folderOpen}</div>
+                  <div><div class="item-title">Moondrop Chu</div><div class="item-sub">1 ${s.folderSuffix} · ${s.localMeta}</div></div>
+                </div>
+                <span style="color:var(--text-muted);">${ICONS.chevDown}</span>
               </div>
             </div>
           </div>
@@ -1931,20 +2365,17 @@
               </div>
               <div class="input-box">${s.saveName}</div>
               <div class="switch-row">
-                <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;">${ICONS.cloud}${s.cloudSync}</span>
+                <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;">${ICONS.cloud}${s.cloudToggle}</span>
                 <div class="switch on"><div class="switch-dot"></div></div>
               </div>
               <div class="share-code-box">
                 <div class="section-label">${s.shareCode}</div>
-                <div class="share-code">EQ4821</div>
+                <div class="share-code">K8M4P2</div>
                 <div class="num-mono" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:600;color:var(--text-muted);">
                   ${ICONS.copy}<span>${s.copyCode}</span>
                 </div>
               </div>
-              <div class="btn-row">
-                <div class="btn">${s.saveLocal}</div>
-                <div class="btn primary">${s.saveSync}</div>
-              </div>
+              <div class="btn primary">${s.saveBtnFinal}</div>
             </div>
           </div>
         </div>

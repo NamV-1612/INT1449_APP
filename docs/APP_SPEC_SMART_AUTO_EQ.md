@@ -13,14 +13,14 @@
 | :--- | :--- |
 | Mở app dùng ngay, **không bắt buộc Đăng nhập / Đăng ký** (chạy ngầm Firebase Anonymous Auth lấy `ownerUid`) | Không làm màn hình Login/Register/OTP, không làm mạng xã hội feed/comment |
 | Kho **34 mẫu tai nghe phổ biến** (AutoEq 10-band) đọc từ Firestore + fallback offline từ `assets/` | Không thu thập/crawl live từ web ngoài trong lúc chạy app |
-| Tìm kiếm, lọc theo loại (`Nhét tai`, `TWS`, `Chụp tai`), lưu tai nghe mặc định (`SharedPreferences`) | Không tự động đo tai nghe bằng micro |
-| **4 Chế độ Ngữ cảnh:** *Bình thường, Đêm khuya, Ngoài đường, Gaming FPS* | Không dùng cảm biến GPS/Camera để tự đoán ngữ cảnh |
-| Trình phát **3–4 bài nhạc mẫu (`res/raw/`)** + nút **Chọn nhạc MP3/FLAC từ máy** (`GetContent("audio/*")`) | Không tích hợp API nghe nhạc trực tuyến của Spotify/Zing MP3 |
+| Tìm kiếm, lọc theo loại (`Nhét tai`, `TWS`, `Chụp tai`) + sắp xếp A–Z, tự hiển thị ảnh tai nghe từ Cloud, lưu tai nghe mặc định (`SharedPreferences`) | Không tự động đo tai nghe bằng micro |
+| **4 Chế độ Profile Nghe:** *Tùy chỉnh (lấy thông số từ Tab 2), Ban đêm, Ngoài phố, FPS* | Không dùng cảm biến GPS/Camera để tự đoán ngữ cảnh |
+| Trình phát **3–4 bài nhạc mẫu (`res/raw/`, giữ nguyên tên bài khi đổi ngôn ngữ)** + thanh tua (Seekbar) + **Chọn nhạc MP3/FLAC từ máy** (`GetContent("audio/*")`) trong Ngăn kéo Trình phát | Không tích hợp API nghe nhạc trực tuyến của Spotify/Zing MP3 |
 | Bảng EQ 2 chế độ hiển thị: **Cơ bản (3 cần)** và **Nâng cao (5 hoặc 10 cần + BassBoost + Virtualizer)** | Không làm EQ >10 dải (15–31 band) |
 | Nút so sánh tức thì **Âm gốc ↔ Auto-EQ** + **Visualizer** (kèm xin quyền `RECORD_AUDIO`) | Không can thiệp mặc định toàn hệ thống ở bản MVP (chỉ thêm công tắc *Ứng dụng ngoài / Thử nghiệm* nếu còn dư thời gian) |
-| **Trắc nghiệm Đo gu A/B 3 bước** (*Bass -> Mid -> Treble*) | — |
+| **Trắc nghiệm Đo gu A/B 5 bước** (*Sub-Bass -> Vocal -> Treble -> Không gian/Air -> Cân bằng V-Shape*) | — |
 | **Trợ lý AI chỉnh EQ** (Gemini API trả JSON + bộ từ khóa offline dự phòng) | Không tự huấn luyện model Deep Learning riêng |
-| Lưu Preset cá nhân trên máy + **Đồng bộ Cloud (`Sync Code`)** + **Chia sẻ (`Share Code` 6 ký tự)** qua Firestore | Không làm thanh toán hay quảng cáo |
+| Lưu Preset gom thành **Folder theo từng tai nghe** + **Đồng bộ Cloud (`Sync Code` khôi phục toàn bộ)** + **Chia sẻ (`Share Code` 6 ký tự chữ/số ngẫu nhiên)** qua Firestore | Không làm thanh toán hay quảng cáo |
 
 ---
 
@@ -28,17 +28,20 @@
 
 - **Kích thước Frame thiết kế:** `360 x 800 px` (Android Compact), khóa hướng màn hình dọc (`portrait`).
 - **Ngôn ngữ thiết kế:** **Soft Stone Studio** kết hợp **Hero Showcase + Asymmetric Wave Finder Sheet ở Tab 1** và **Thẻ nổi tối giản ở Tab 2 & Tab 3**:
-  - Chữ **`SOUNDIFF` cỡ lớn (`24sp`, `Space Grotesk` Bold, nét vuông bo góc nhẹ, bỏ dòng phụ)** đi kèm **icon sóng âm thanh 5 vạch (`soundwave`)** bên trái, đứng trực tiếp trên nền Studio phủ họa tiết **đường đồng mức âm học khắp cả nửa trên và nửa dưới (`Topographic Contours`)**.
+  - Chữ **`SOUNDIFF` cỡ lớn (`24sp`, `Space Grotesk` Bold, nét vuông bo góc nhẹ, bỏ dòng phụ)** đi kèm **icon sóng âm thanh 5 vạch (`soundwave`)** bên trái, đứng trực tiếp trên nền Studio phủ họa tiết **sóng âm học chạy ngang liên tục giữ nguyên chu kỳ xuyên suốt khi chuyển tab (`#topoBgLayer` cố định ngoài container re-render, các dải sóng hòa âm hình sin có `linearGradient` mờ 2 mép trôi ngang `10–18s linear`)**.
   - Chỉ **Tab 1 dùng Finder Sheet uốn lượn sóng bất đối xứng rõ nét (`32px`, Asymmetric Wave Bottom Sheet)** cho riêng mục tìm kiếm & đổi tai nghe khác (34 mẫu).
-  - **Tab 2 (`Âm thanh`) & Tab 3 (`Kho lưu`)** đặt thông tin tên tai nghe / Sync trực tiếp lên nền Studio (không bọc card thừa), gom trọn trình điều chỉnh EQ + đồ thị đường cong + 2 nút `Đo gu A/B` & `AI Chỉnh` vào **1 EQ Card trung tâm duy nhất**.
+  - **Hiệu ứng làm mờ nền nhẹ khi mở Sheet / Modal (`Subtle Backdrop Blur`):** Mọi ngăn kéo & hộp thoại nổi (`Finder Sheet` khi bung ở Tab 1, `Ngăn kéo Trình phát`, `AI Gợi ý EQ`, `Lưu & Chia sẻ`, `Hộp thoại Xác nhận`) phủ lớp làm mờ nhẹ **`backdrop-filter: blur(4px)`** lên nền phía sau để giữ bố cục mờ dịu mà vẫn nhận ra lớp nội dung bên dưới.
+  - **Tab 2 (`Âm thanh`) & Tab 3 (`Kho lưu`)** đặt thông tin tên tai nghe / Sync trực tiếp lên nền Studio (không bọc card thừa). Ở **cả Tab 1 & Tab 2**, góc phải trên đồng bộ đặt **công tắc gạt Bật/Tắt EQ (Master Toggle tối giản không bọc nền)** đối xứng với dòng trạng thái (`AUTO-EQ` ↔ `ORIGINAL`); riêng Tab 2 bỏ thanh gạt lớn `Âm gốc | Auto-EQ` & bỏ nút Reset rời để dành trọn không gian cho Card EQ trung tâm (`Đo gu A/B` & **`AI & Preset`** tách ngay dưới Header; toàn bộ Preset có sẵn kiểu Wavelet nằm gọn thành danh sách cuộn dọc bên trong popup **`AI & Preset`**; `Nhạc máy` và `Ứng dụng ngoài` gom vào **Ngăn kéo Trình phát** mở từ Mini Player).
 - **Phân cấp Hero & Thẻ đang chọn nổi bật:**
-  - **Tầng trên (Hero Showcase — ngoài Sheet):** Nằm chung không gian với logo `SOUNDIFF`, hiển thị trạng thái `ĐÃ KẾT NỐI · AUTO-EQ` (bản EN: `AUTO-EQ · CONNECTED`), tên tai nghe cỡ lớn (`27sp`), pill `+3.5 dB`, **khung ghép ảnh tai nghe PNG tách nền (`1:1`, `~182dp`)** và cụm **Môi trường nghe (`MÔI TRƯỜNG NGHE`):** 4 nút kính mờ xám trong suốt (*Chuẩn, Ban đêm, Ngoài phố, FPS*) để phân biệt rõ với *Kho lưu* ở Tab 3.
-  - **Tầng dưới (Asymmetric Wave Finder Sheet):** Mép trên uốn 1 nhịp sóng tự nhiên bất đối xứng (lên rồi xuống lệch tâm, bỏ thanh gạch ngang `-` vì đã có nút mũi tên lên/xuống); mặc định thu gọn với ô **Tìm & đổi tai nghe khác (34)** + Mini Player + Đảo đáy; vuốt lên hoặc chạm nút mũi tên/ô tìm kiếm để bung toàn bộ danh sách 34 tai nghe.
-  - **Thẻ đang chọn:** Phủ **Gradient Đồng Bronze (`#BA886F -> #9E6E57`)** + **viền sáng mảnh kèm hào quang nhẹ (`selRim`)** + **icon sóng động (`miniWave`)** trong pill `Đang dùng` / `Đang áp` để nhận diện tức thì.
+  - **Tầng trên (Hero Showcase — ngoài Sheet):** Nằm chung không gian với logo `SOUNDIFF`, bên trái hiển thị trạng thái `ĐÃ KẾT NỐI · AUTO-EQ` (bản EN: `CONNECTED · AUTO-EQ`, chuyển thành `ORIGINAL` khi tắt công tắc), tên tai nghe cỡ lớn (`27sp`, thoáng toàn chiều ngang không kẹp pill dB thừa), bên phải cân giữa là **công tắc Bật/Tắt EQ tối giản không nền**; ở giữa là **ảnh minh họa sản phẩm tách nền sẵn (`PNG` trong suốt theo từng mẫu tai nghe, `object-fit: contain` + `drop-shadow`, không đóng khung viền cứng, đặt nổi trực tiếp trên 2 vòng sóng chuyển động nhẹ)** và cụm **Môi trường nghe (`MÔI TRƯỜNG NGHE`):** 4 nút kính mờ tối giản chỉ gồm Icon + Tên (*Tùy chỉnh [dùng EQ từ Tab 2], Ban đêm, Ngoài phố, FPS*). Khi tắt công tắc về `ORIGINAL`, thẻ Profile đang bật đổi sang màu xám mờ nhẹ & khóa tùy chỉnh.
+  - **Tầng dưới (Asymmetric Wave Finder Sheet):** Mép trên uốn 1 nhịp sóng tự nhiên bất đối xứng (lên rồi xuống lệch tâm, bỏ thanh gạch ngang `-` vì đã có nút mũi tên lên/xuống); mặc định thu gọn với ô **Tìm & đổi tai nghe khác (34)** + Mini Player + Đảo đáy; khi bung mở nổi lên trên lớp nền làm mờ nhẹ `blur(4px)` để tìm kiếm, lọc và sắp xếp toàn bộ 34 tai nghe.
+  - **Thẻ đang chọn:**
+    - Ở **Tab 1 (Danh sách tai nghe)**: Phủ **Gradient Đồng Bronze**, viền sáng mảnh kèm hào quang nhẹ (`selRim`) + **pill `Đang dùng` kèm icon sóng động (`miniWave`)**.
+    - Ở **Tab 3 (Kho lưu Preset)**: Nhận diện thị giác cao mà **không cần chữ `"Đang áp"`** và không chiếm chỗ tên bài bên phải — dùng **Gradient Đồng Bronze + thanh chỉ dấu dọc sáng mép trái** kết hợp **đổi icon bên trái (vị trí icon đám mây/máy) thành icon sóng âm động (`miniWave`)**, đồng thời **icon bên trái tên Thư mục tai nghe chứa preset đang bật cũng đổi thành icon sóng âm & tô viền điểm nhấn** để nhận diện ngay cả khi thư mục đang thu gọn.
   - **Nhịp điệu bo góc:** Wave Finder Sheet & Modal lượn sóng `32px`, Card nổi Tab 2–3 `22px`, Monitor EQ `15px`, Nút/Tìm kiếm `12px`, Segmented Pill & Đảo đáy `999px`.
 - **Tương tác Vuốt, Đảo điều hướng & Lớp Animation bổ sung (Motion-Ready):**
-  - **Light Mode (không dùng đen gắt):** Nền gradient xám-kem dịu `#F8F6F2 -> #E8E4DB` phủ đường đồng mức cả trên & dưới, Sheet & Card nổi màu **Trắng tinh `#FFFFFF`**, chữ chính màu xám than dịu `#34322F`, nút Môi trường nghe dùng **xám kính mờ trong suốt (`rgba(58,54,49,0.08)` + `blur`)**, và **Đảo đáy màu Xám kính mờ trong suốt (`rgba(96,91,84,0.16)` + `blur`)** với tab đang chọn nổi màu Đồng Bronze `#A77962`.
-  - **Dark Mode:** Nền gradient `#212328 -> #0B0C0E` phủ đường đồng mức `rgba(229,210,190,0.09)`, Finder Sheet `#18191D`, Card nổi `#1D1E23` (viền mảnh `1px rgba(255,255,255,0.09)`), và **Đảo đáy màu Smoke Slate trong suốt (`rgba(42,44,50,0.72)` + `blur`, viền mảnh `1px rgba(255,255,255,0.14)`)**.
+  - **Light Mode (không dùng đen gắt):** Nền gradient xám-kem dịu `#F8F6F2 -> #E8E4DB` phủ đường đồng mức sóng động cả trên & dưới, Sheet & Card nổi màu **Trắng tinh `#FFFFFF`**, chữ chính màu xám than dịu `#34322F`, nút Môi trường nghe dùng **xám kính mờ trong suốt (`rgba(58,54,49,0.08)` + `blur`)**, và **Đảo đáy màu Xám kính mờ trong suốt (`rgba(96,91,84,0.16)` + `blur(16px)` + viền mảnh `1px rgba(58,54,49,0.12)`)** hòa dịu vào nền kem; tab đang chọn nổi màu Đồng Bronze `#A77962` (icon & chữ trắng).
+  - **Dark Mode (cam nâu trầm dịu, dễ nhìn lâu trên nền tối):** Nền gradient `#24262E -> #0F1015` phủ đường đồng mức `rgba(214,186,160,0.10)`, Finder Sheet `#1A1C23`, Card nổi `#1F222A` (viền mảnh `1px rgba(255,255,255,0.11)`), tông cam nâu trầm dịu mắt **Matte Copper-Bronze (`#B8866C`)**, thẻ đang chọn **Gradient `#9C6E58 -> #7C5442`** (không chói gắt trên nền đen), và **Đảo đáy màu Smoke Slate trong suốt (`rgba(42,44,52,0.72)` + `blur(16px)`, viền mảnh `1px rgba(255,255,255,0.14)`)**.
   - **Đồ thị & Animation:** Đường cong EQ SVG ở Tab 2 uốn lượn theo thời gian thực; logo sóng âm & badge thẻ đang chọn nhịp theo trạng thái phát; ảnh PNG bồng bềnh (`ObjectAnimator`) và `BottomSheetBehavior` cho Wave Finder Sheet.
   - Vuốt lên/xuống Finder Sheet ở Tab 1; vuốt ngang 3 Tab (`ViewPager2`); vuốt ngang trên Card EQ để chuyển **Cơ bản ↔ Nâng cao**; vuốt ngang Mini Player đổi bài & chạm/kéo lên mở ngăn kéo Nhạc máy/Ứng dụng ngoài.
 - **Đa ngôn ngữ (Tiếng Việt / English):** Thanh Top Bar góc phải đặt **icon chuyển ngôn ngữ `VI` / `EN`** ngay cạnh nút chuyển Light/Dark, đồng bộ toàn bộ giao diện (trạng thái, môi trường nghe, tìm kiếm, EQ, Đo gu A/B, AI Gợi ý, Preset & Toast); trên Android triển khai qua `res/values/strings.xml` + `res/values-en/strings.xml` (`AppCompatDelegate.setApplicationLocales`).
@@ -54,48 +57,44 @@
 
 ### Màn hình 1 & 2 — Tab 1: Hero Tai nghe Chính + Ngăn kéo Vuốt lên Tìm 34 Tai nghe (`m1_fragment_device.xml`)
 - **Thành phần UI:**
-  1. **Tầng Hero Showcase (phía trên, ngoài Sheet):** Nằm liền mạch cùng chữ `SOUNDIFF`, hiển thị trạng thái `Auto-EQ · Đã kết nối`, tên tai nghe, pill `+3.5 dB`, **khung ảnh tai nghe PNG tách nền cỡ lớn ở trung tâm** và cụm **4 Chế độ Môi trường nghe** (*Chuẩn, Ban đêm, Ngoài phố, FPS*).
-  2. **Tầng Finder Sheet (ở đáy, tràn 2 cạnh `BottomSheet`):** Mặc định thu gọn chỉ gồm thanh **"Tìm & đổi tai nghe khác (34 mẫu)"**, Mini Player và Đảo đáy; khi vuốt lên hoặc chạm vào sẽ bung ô tìm kiếm, chip phân loại (`Tất cả`, `Nhét tai`, `TWS`, `Chụp tai`) và danh sách 34 tai nghe (`RecyclerView`).
+  1. **Tầng Hero Showcase (phía trên, ngoài Sheet):** Nằm liền mạch cùng chữ `SOUNDIFF`, bên trái hiển thị trạng thái `ĐÃ KẾT NỐI · AUTO-EQ` (`ĐÃ KẾT NỐI · ORIGINAL` khi tắt EQ) + tên tai nghe thoáng hết chiều ngang, bên phải cân giữa là **công tắc gạt Bật/Tắt EQ (không nền, trượt mượt)**; **ảnh từng tai nghe tách nền sẵn (PNG trong suốt không khung viền cứng) nổi trên vòng sóng âm** và cụm **4 Chế độ Profile nghe** (*Tùy chỉnh [lấy từ Tab 2], Ban đêm, Ngoài phố, FPS* — tối giản chỉ Icon + Tên; khi công tắc đang tắt thì nút đang chọn chuyển xám mờ nhẹ & khóa tùy chỉnh).
+  2. **Tầng Finder Sheet (ở đáy, tràn 2 cạnh `BottomSheet`):** Mặc định thu gọn chỉ gồm thanh **"Tìm & đổi tai nghe khác (34 mẫu)"**, Mini Player (kèm **thanh tua seekbar** & giữ nguyên tên bài hát khi đổi VI/EN) và Đảo đáy xám kính mờ trong suốt; khi bung mở sẽ **đổ mờ `blur` toàn bộ phần nền & Hero Showcase phía sau**, hiển thị ô tìm kiếm, nút **sắp xếp A–Z**, chip phân loại (`Tất cả`, `Nhét tai`, `TWS`, `Chụp tai`) và danh sách 34 tai nghe (`RecyclerView`, tên dài rút gọn `...` không đè badge `Đang dùng`, nút **`Chọn`** bọc pill nhạt).
 - **Luồng thao tác:**
   - Chọn 1 tai nghe -> cập nhật `baseHeadphoneBands` trong `EqStateHolder`, lưu `my_headphone_id` vào `SharedPreferences`, hiển thị Toast *"Đã áp dụng Auto-EQ cho [Tên]"*.
   - Bấm chọn Ngữ cảnh -> cập nhật `contextOffset` trong `EqStateHolder` -> tự động áp dụng vào `AudioEngine` đang phát.
 
 ### Màn hình 3 — Tab 2 (Cơ bản): Bộ xử lý EQ Trực quan (`m2_fragment_eq.xml`)
-- **Thành phần UI (giảm số lượng thẻ, không bị loạn ở đáy):**
-  1. Header trực tiếp trên nền Studio (giống Tab 1 nhưng gọn hơn): Ngữ cảnh, tên tai nghe, nút Reset và thanh chọn **Âm gốc ↔ Auto-EQ** để nghe đối chiếu trước/sau.
+- **Thành phần UI (rộng thoáng hơn nhờ gộp Bypass thành công tắc góc phải trên):**
+  1. Header trực tiếp trên nền Studio: Bên trái là trạng thái (`MÔI TRƯỜNG · ...` hoặc `ĐANG NGHE · ORIGINAL`) + tên tai nghe; góc phải là **công tắc Bật/Tắt EQ (cùng tọa độ với Tab 1)**; ngay dưới là cặp nút **"Đo gu A/B"** + **"AI & Preset"**, dành trọn chiều cao còn lại cho **1 EQ Card trung tâm thật thoáng** (khi tắt công tắc, Card EQ mờ xám & khóa kéo).
   2. **1 EQ Card trung tâm duy nhất** chứa:
-     - **Đồ thị đường cong EQ (`EQ Curve Monitor`)** kèm mốc `60Hz..14kHz` và vạch chuẩn `0 dB`.
-     - Chỉ số nổi bật `+3.5 dB Trầm` kèm công tắc gọn `Cơ bản | Nâng cao` (`Basic | Pro` ở bản EN).
-     - 3 thanh kéo có vạch mốc giữa `0 dB`: **Âm trầm (`60–250Hz`)**, **Âm trung (`500Hz–2k`)**, **Âm cao (`4–8kHz`)**.
-     - Hàng công cụ tích hợp ở chân Card EQ: **"Đo gu A/B"** và **"AI Chỉnh"** (tách khỏi cụm Mini Player & Đảo đáy).
+     - **Đồ thị đường cong EQ (`EQ Curve Monitor`)** vẽ **3 điểm** ở Cơ bản (và **5 điểm `60..14kHz`** khi chuyển sang Nâng cao).
+     - **Chỉ số dB lớn cập nhật động theo dải đang chạm/kéo** (`ĐANG CHỈNH · ÂM TRẦM / ÂM TRUNG / ÂM CAO`) kèm công tắc gọn `Cơ bản | Nâng cao` (`Basic | Pro` ở bản EN).
+     - 3 thanh kéo căn giữa cân đối có vạch mốc giữa `0 dB`: **Âm trầm (`60–250Hz`)**, **Âm trung (`500Hz–2k`)**, **Âm cao (`4–8kHz`)**.
 
 ### Màn hình 3b — Tab 2 (Nâng cao): Bảng EQ Chi tiết (`m2_fragment_eq.xml` - chế độ Nâng cao)
-- **Thành phần UI:** Giữ nguyên Header & thanh `Âm gốc ↔ Auto-EQ` + Bottom Dock (Mini Player & Đảo đáy) đồng nhất kích thước với chế độ Cơ bản; bên trong **1 EQ Card duy nhất** bung ra:
-  1. **5 thanh kéo tần số dọc (`60 / 230 / 910 / 3.6k / 14k`)** hiển thị rõ mốc `Hz` và giá trị `dB`.
+- **Thành phần UI:** Giữ nguyên Header, đồ thị đường cong **5 điểm** & Bottom Dock (Mini Player có seekbar & Đảo đáy); bên trong Card EQ hiển thị:
+  1. **5 thanh kéo tần số dọc (`60 / 230 / 910 / 3.6k / 14k`)** hành trình cao (`~98px`), nút kéo `20px` và **vạch mốc `0 dB` ở vị trí 50%**.
   2. Thanh **Tăng âm trầm** (`Bass Boost`, `0..100%`) và **Âm thanh vòm** (`Virtualizer`, `0..100%`).
-  3. Thanh công cụ tích hợp ở đáy card: nút **"Nhạc máy"** và công tắc **"Ứng dụng ngoài"** (tự tạm dừng nhạc mẫu khi bật).
+  3. Mục **"Nhạc máy"** và công tắc **"Ứng dụng ngoài"** được gom gọn trong **Ngăn kéo Trình phát** (mở từ Mini Player, tự tạm dừng nhạc mẫu khi bật).
 - **Luồng đồng bộ:** Kéo ở Cơ bản hay Nâng cao đều cập nhật chung vào `userAdjustOffset` của `EqStateHolder`.
 
-### Màn hình 4 — Trắc nghiệm Đo gu A/B 3 bước (`m2_activity_sound_test.xml`)
-- **Thành phần UI:** Thanh tiến độ (`1/3 -> 3/3`), tiêu đề bước, **Thanh phát nhạc thử tương ứng từng dải tần** (`Bước 1: Nhạc điện tử Bass · 60Hz`, `Bước 2: Bolero Giọng Ca Ấm · 910Hz`, `Bước 3: Acoustic Đêm Tĩnh · 3.6kHz` kèm Play/Pause), 2 thẻ lớn **Mẫu A** và **Mẫu B** có sóng âm động, đồng hồ chênh lệch `dB` và nút **Tiếp tục / Áp dụng**.
+### Màn hình 4 — Trắc nghiệm Đo gu A/B 5 bước (`m2_activity_sound_test.xml`)
+- **Thành phần UI:** Thanh tiến độ **5 bước (`1/5 -> 5/5`)** (*1. Lực Âm Trầm 60Hz → 2. Giọng Hát 910Hz → 3. Độ Sáng 3.6kHz → 4. Không Gian/Độ Thoáng 14kHz → 5. Gu Cân Bằng V-Shape*), tiêu đề bước, **1 nút Play/Pause duy nhất trên thanh nhạc thử**, 2 thẻ lớn dùng **chữ cái `A` và `B` rõ nét ở ô icon bên trái** (thẻ chọn hiện sóng âm động), kèm **2 nút tinh chỉnh nhanh `-1.0 dB` (Nhẹ hơn) / `+1.0 dB` (Mạnh hơn)** cho Mẫu B và bộ tổng hợp Web Audio / AudioTrack thay đổi độ khuếch đại thực theo mức `0.5..6.0 dB`.
 - **Luồng xử lý:**
-  - Bước 1 (Bass): Chọn B -> `+3.0 dB` ở `60Hz`, `+1.5 dB` ở `230Hz`.
-  - Bước 2 (Mid): Chọn B -> `+2.5 dB` ở `910Hz`.
-  - Bước 3 (Treble): Chọn B -> `+3.0 dB` ở `3.6kHz` và `14kHz` (nếu chọn A ở bước nào thì giữ nguyên `+0 dB` ở bước đó).
-  - Bấm *Áp dụng* -> cộng kết quả vào `userAdjustOffset` và quay về Tab 2.
+  - Chọn A hoặc B (tùy chỉnh nhanh mức B `-1/+1 dB` trong khoảng `+0.5..+6.0 dB`), bấm *Áp dụng* ở bước `5/5` -> cộng dồn cả 5 câu trả lời vào 3-band & 5-band `EqStateHolder` và quay về Tab 2.
 
-### Màn hình 5 — Popup Trợ lý AI Chỉnh EQ (`m2_dialog_ai_advisor.xml`)
-- **Thành phần UI:** Ô nhập mô tả tiếng Việt, 3–4 chip gợi ý bấm nhanh (*"Nghe EDM bass căng"*, *"Giọng hát đỡ chói"*, *"Nghe lâu êm tai"*), nút **"Tạo cấu hình"**, khung hiển thị giải thích của AI, nút **"Áp dụng"**.
-- **Luồng xử lý:** Gọi Gemini API lấy JSON (`adjustmentsDb` giới hạn `[-8, +8]` dB + `explanation`); nếu mất mạng hoặc lỗi JSON -> chạy ngay bộ từ khóa offline trong `AiEqAdvisor.kt`.
+### Màn hình 5 — Popup `AI & Preset` (`m2_dialog_ai_advisor.xml`)
+- **Thành phần UI:** Ô nhập mô tả tiếng Việt có **nút Gửi (mũi tên)** ở góc phải bên trong ô nhập, 4 chip gợi ý bấm nhanh, **danh sách dọc cuộn (`max-height ~154px`, hiện Tên Preset + Mô tả ngắn + Badge dB)** chứa trọn bộ Preset có sẵn kiểu Wavelet (*Mặc định 0dB, Bass Mạnh, Rõ Giọng, V-Shape Sôi Động, Acoustic / Bolero, Êm Tai Nghe Lâu, Sáng Chi Tiết, FPS Gaming*), khung hiển thị tên **Preset nền AI vừa khớp + thông số dB + giải thích đa dải**, nút **"Gợi ý khác"**, nút **"Áp dụng"**.
+- **Luồng xử lý:** Gọi Gemini API lấy JSON (`adjustmentsDb` giới hạn `[-8, +8]` dB + `explanation`); nếu mất mạng hoặc lỗi JSON -> chạy **bộ phân tích từ khóa đa chiều offline** trong `AiEqAdvisor.kt` (tự nhận diện ý định -> tự cuộn & làm nổi Preset nền phù hợp trong danh sách dọc + tinh chỉnh dB theo từng Hz). Người dùng cũng có thể bấm chọn trực tiếp bất kỳ Preset nào trong danh sách dọc rồi bấm *Áp dụng*.
 
-### Màn hình 6 — Tab 3: Kho Preset Cá nhân & Đồng bộ Cloud (`m3_fragment_cloud.xml`)
+### Màn hình 6 — Tab 3: Kho lưu & Đồng bộ Cloud (`m3_fragment_cloud.xml`)
 - **Thành phần UI:**
-  1. Khối **Đồng bộ Cloud**: Hiển thị/đổi `Sync Code` cá nhân + ô nhập `Share Code` (6 ký tự) kèm nút **"Tải Preset"**.
-  2. Nút nổi bật **"Lưu cấu hình hiện tại"** (mở Màn hình 7).
-  3. Danh sách Preset (`Local` & `Cloud` đồng bộ real-time): tên preset, tên tai nghe, nút **Áp dụng**, nút **Chia sẻ mã**, nút **Đổi tên / Xóa** (chỉ hiện nút xóa Cloud nếu `ownerUid` trùng máy hiện tại).
+  1. Khối **Đồng bộ Trực tuyến**: Hiển thị `Sync Code` (kèm chú thích **"Mã đồng bộ không cần tài khoản"**), bấm nút Sửa mở **popup nhập mã mới**, ô nhập dùng chung cho cả **Mã chia sẻ 6 ký tự** (tải 1 preset) và **Mã đồng bộ tổng** (khôi phục toàn bộ kho cấu hình của thiết bị đó).
+  2. Nút **"+ Lưu cấu hình hiện tại"** dùng **tông màu Xám mờ kính (`backdrop-filter: blur`)** (không trùng màu Đồng Bronze của thẻ đang chọn).
+  3. Danh sách Preset gom vào **Folder theo từng tai nghe** (bấm vào để xổ/thu gọn): cấu hình đang áp dụng được nhận diện bằng **nền Gradient Đồng Bronze + thanh chỉ dấu dọc sáng mép trái + icon sóng âm động đặt bên trái (thay vị trí icon đám mây/máy để rộng chỗ cho tên, bỏ chữ `"Đang áp"`)**; đồng thời **Folder chứa cấu hình đang bật cũng hiển thị icon sóng âm bên trái tên thư mục** để nhận biết ngay khi thu gọn. Chọn áp dụng **giữ nguyên ở Tab 3** (không nhảy về Tab 2), chia sẻ mã 6 ký tự chữ+số ngẫu nhiên, bấm xóa hiện **popup xác nhận Xóa / Hủy**.
 
 ### Màn hình 7 — Popup Lưu & Chia sẻ Mã (`m3_dialog_save_sync.xml`)
-- **Thành phần UI:** Ô nhập tên preset, checkbox **"Đồng bộ lên Cloud để chia sẻ"**, hiển thị **Mã chia sẻ 6 ký tự** (vd `EQ4821`) + nút **Copy mã**, nút **Lưu**.
+- **Thành phần UI:** Ô nhập tên preset, **1 công tắc "Đồng bộ đám mây & tạo mã chia sẻ"** (khi Bật mới hiển thị **Mã chia sẻ 6 ký tự** ngẫu nhiên + nút Copy mã; khi Tắt thì ẩn mã chia sẻ), và **1 nút duy nhất "Lưu cấu hình"** ở đáy.
 
 ---
 

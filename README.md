@@ -11,12 +11,12 @@
 1. **Kho 34 mẫu tai nghe AutoEq & Chế độ Ngữ cảnh (Tab 1):**
    - Tìm kiếm, lọc theo loại (`In-ear`, `TWS`, `Chụp tai`), lưu tai nghe mặc định trên máy.
    - Dự phòng offline hoàn toàn từ `assets/autoeq_headphones.json` khi mất mạng.
-   - Chuyển nhanh 4 ngữ cảnh 1 chạm: *Bình thường, Đêm khuya, Ngoài đường, Gaming FPS*.
+   - Chuyển nhanh 4 chế độ Profile nghe 1 chạm: *Tùy chỉnh (lấy từ Tab 2), Ban đêm, Ngoài phố, FPS*.
 2. **Bộ xử lý EQ, Nhạc mẫu & Trợ lý AI (Tab 2):**
    - Trình phát nhạc mẫu nội bộ (`res/raw/`) + chọn file MP3/FLAC từ điện thoại, kèm cột sóng nhạc `Visualizer` và cảnh báo khi đang phát bằng loa ngoài.
    - 2 chế độ hiển thị: **Cơ bản (3 cần Bass – Mid – Treble)** và **Nâng cao (5–10 dải tần + BassBoost + Virtualizer)**.
    - Nút so sánh tức thì **Gốc (Original) ↔ Nâng cấp (Enhanced)**.
-   - **Trắc nghiệm Đo gu A/B 3 bước** (*Bass -> Mid -> Treble*).
+   - **Trắc nghiệm Đo gu A/B 5 bước** (*Sub-Bass 60Hz -> Vocal 910Hz -> Treble 3.6kHz -> Không gian 14kHz -> V-Shape*, tùy chỉnh nhanh `-1.0 / +1.0 dB`).
    - **Trợ lý AI chỉnh EQ:** Gợi ý cấu hình từ mô tả tiếng Việt (Gemini API + bộ từ khóa offline dự phòng).
 3. **Kho Preset Cá nhân & Đồng bộ Cloud (Tab 3):**
    - Mở app dùng ngay không cần đăng nhập (dùng ngầm Firebase Anonymous Auth `ownerUid` để bảo vệ quyền xóa).

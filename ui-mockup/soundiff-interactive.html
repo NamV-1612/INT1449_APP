@@ -66,23 +66,25 @@
       --sel-muted: rgba(255, 255, 255, 0.86);
       --island-bg: rgba(96, 91, 84, 0.16);
       --island-fg: #34322F;
-      --island-muted: #5F5B54;
+      --island-muted: #58544E;
       --island-active-pill: #A77962;
       --island-active-icon: #FFFFFF;
-      --island-border: 1px solid rgba(255, 255, 255, 0.45);
+      --island-border: 1px solid rgba(58, 54, 49, 0.12);
       --track: #DDD9CF;
       --sand: #C9B59C;
       --accent: #A77962;
       --accent-soft: rgba(167, 121, 98, 0.14);
       --pill-active-bg: #58554F;
       --pill-active-fg: #FFFFFF;
+      --btn-slate: #4A4E57;
+      --btn-slate-fg: #FFFFFF;
       --text: #34322F;
       --text-muted: #76726B;
       --hairline: rgba(58, 54, 49, 0.08);
       --shadow-sheet: 0 -10px 28px rgba(58, 54, 49, 0.06);
       --shadow-card: 0 10px 24px rgba(58, 54, 49, 0.06);
       --shadow-pill: 0 4px 12px rgba(58, 54, 49, 0.06);
-      --shadow-island: 0 10px 24px rgba(58, 54, 49, 0.12);
+      --shadow-island: 0 8px 22px rgba(58, 54, 49, 0.12);
       --shadow-knob: 0 2px 8px rgba(58, 54, 49, 0.22);
       --ok: #3B9E62;
       --warn: #D9822B;
@@ -93,40 +95,42 @@
     }
 
     .phone.dark {
-      --bg-grad: linear-gradient(172deg, #212328 0%, #141519 54%, #0B0C0E 100%);
-      --topo-stroke: rgba(229, 210, 190, 0.09);
-      --sheet-bg: #18191D;
-      --sheet-stroke: rgba(255, 255, 255, 0.09);
-      --card: #1D1E23;
-      --card-solid: #1D1E23;
-      --card-soft: #26282E;
-      --ctx-bg: rgba(255, 255, 255, 0.075);
-      --ctx-border: rgba(255, 255, 255, 0.10);
-      --hero-glow: radial-gradient(circle, rgba(184, 134, 109, 0.22) 0%, rgba(184, 134, 109, 0) 72%);
-      --sel-bg: linear-gradient(135deg, #BA886F 0%, #996952 100%);
-      --sel-border: rgba(255, 224, 198, 0.35);
-      --sel-shadow: 0 8px 18px rgba(0, 0, 0, 0.42);
+      --bg-grad: linear-gradient(172deg, #24262E 0%, #17191F 55%, #0F1015 100%);
+      --topo-stroke: rgba(214, 186, 160, 0.10);
+      --sheet-bg: #1A1C23;
+      --sheet-stroke: rgba(255, 255, 255, 0.11);
+      --card: #1F222A;
+      --card-solid: #1F222A;
+      --card-soft: #272B35;
+      --ctx-bg: rgba(255, 255, 255, 0.08);
+      --ctx-border: rgba(255, 255, 255, 0.13);
+      --hero-glow: radial-gradient(circle, rgba(184, 134, 108, 0.22) 0%, rgba(184, 134, 108, 0) 72%);
+      --sel-bg: linear-gradient(135deg, #9C6E58 0%, #7C5442 100%);
+      --sel-border: rgba(226, 192, 168, 0.36);
+      --sel-shadow: 0 8px 20px rgba(0, 0, 0, 0.44);
       --sel-fg: #FFFFFF;
-      --sel-muted: rgba(255, 255, 255, 0.86);
-      --island-bg: rgba(42, 44, 50, 0.72);
+      --sel-muted: rgba(255, 255, 255, 0.88);
+      --island-bg: rgba(42, 44, 52, 0.72);
       --island-fg: #FFFFFF;
-      --island-muted: #9A9CA2;
-      --island-active-pill: rgba(255, 255, 255, 0.15);
-      --island-active-icon: #E5D2BE;
+      --island-muted: #A9ADB8;
+      --island-active-pill: rgba(184, 134, 108, 0.30);
+      --island-active-icon: #F2DEC8;
       --island-border: 1px solid rgba(255, 255, 255, 0.14);
-      --track: #34363E;
-      --sand: #DFC7AE;
-      --accent: #B8866D;
-      --accent-soft: rgba(184, 134, 109, 0.18);
-      --pill-active-bg: #B8866D;
+      --track: #373B46;
+      --sand: #D9BEA4;
+      --accent: #B8866C;
+      --accent-soft: rgba(184, 134, 108, 0.18);
+      --pill-active-bg: #B07E64;
       --pill-active-fg: #FFFFFF;
-      --text: #F7F6F2;
-      --text-muted: #9A9B9F;
-      --hairline: rgba(255, 255, 255, 0.08);
+      --btn-slate: #393E4A;
+      --btn-slate-fg: #F4F3EF;
+      --text: #F4F2ED;
+      --text-muted: #A2A5AE;
+      --hairline: rgba(255, 255, 255, 0.10);
       --shadow-sheet: 0 -12px 34px rgba(0, 0, 0, 0.48);
       --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.36);
       --shadow-pill: 0 4px 12px rgba(0, 0, 0, 0.35);
-      --shadow-island: 0 14px 34px rgba(0, 0, 0, 0.62);
+      --shadow-island: 0 14px 34px rgba(0, 0, 0, 0.58);
       --shadow-knob: 0 2px 8px rgba(0, 0, 0, 0.55);
       --ok: #55B87B;
       --warn: #E89B49;
@@ -208,6 +212,56 @@
       }
     }
 
+    @keyframes haloSpin {
+      0%, 100% {
+        transform: scale(0.96);
+        opacity: 0.45;
+      }
+      50% {
+        transform: scale(1.06);
+        opacity: 0.85;
+      }
+    }
+
+    @keyframes haloSpinOuter {
+      0%, 100% {
+        transform: scale(1.04);
+        opacity: 0.22;
+      }
+      50% {
+        transform: scale(1.15);
+        opacity: 0.48;
+      }
+    }
+
+    @keyframes waveRunLeft {
+      0% {
+        transform: translate3d(0px, 0px, 0);
+      }
+      100% {
+        transform: translate3d(-360px, 0px, 0);
+      }
+    }
+
+    @keyframes waveRunRight {
+      0% {
+        transform: translate3d(-360px, 0px, 0);
+      }
+      100% {
+        transform: translate3d(0px, 0px, 0);
+      }
+    }
+
+    #topoBgLayer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
     .topo-bg {
       position: absolute;
       inset: 0;
@@ -218,7 +272,22 @@
       color: var(--topo-stroke);
     }
 
-    .phone > *:not(.topo-bg):not(.overlay-dim):not(.toast):not(.bottom-dock) {
+    .wave-run-fast {
+      animation: waveRunLeft 10s linear infinite;
+      will-change: transform;
+    }
+
+    .wave-run-mid {
+      animation: waveRunRight 15s linear infinite;
+      will-change: transform;
+    }
+
+    .wave-run-slow {
+      animation: waveRunLeft 18s linear infinite;
+      will-change: transform;
+    }
+
+    .phone>*:not(#topoBgLayer):not(.topo-bg):not(.overlay-dim):not(.toast):not(.bottom-dock) {
       position: relative;
       z-index: 1;
     }
@@ -386,7 +455,7 @@
     }
 
     .tab-page.modular {
-      padding: 4px 20px 124px;
+      padding: 4px 20px 154px;
       gap: 10px;
       overflow-y: auto;
       scrollbar-width: none;
@@ -414,15 +483,47 @@
       margin-top: 4px;
     }
 
+    .hero-readout {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      line-height: 1.25;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
     .db-pill {
-      padding: 6px 11px;
-      border-radius: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
       background: var(--card);
       border: 1px solid var(--sheet-stroke);
       box-shadow: var(--shadow-pill);
       color: var(--accent);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.15;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .db-tag {
+      font-size: 8.5px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
       font-weight: 700;
     }
 
@@ -445,23 +546,41 @@
       align-items: center;
       justify-content: center;
       position: relative;
+      min-height: 186px;
+    }
+
+    .hero-wave-ring {
+      position: absolute;
+      width: 198px;
+      height: 198px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(167, 121, 98, 0.24);
+      pointer-events: none;
+      animation: haloSpin 3.6s ease-in-out infinite;
+    }
+
+    .hero-wave-ring.outer {
+      width: 226px;
+      height: 226px;
+      border-style: dashed;
+      border-color: rgba(167, 121, 98, 0.16);
+      animation: haloSpinOuter 4.6s ease-in-out infinite;
     }
 
     .photo-slot {
-      width: 182px;
-      height: 182px;
+      width: 184px;
+      height: 184px;
       border-radius: 50%;
       background: var(--hero-glow);
-      border: 1.5px dashed rgba(167, 121, 98, 0.36);
+      border: none;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
       position: relative;
       cursor: pointer;
       animation: hpFloat 3.8s ease-in-out infinite;
-      transition: transform 0.25s var(--spring), border-color 0.2s ease;
+      transition: transform 0.25s var(--spring);
     }
 
     .photo-slot.has-photo {
@@ -470,34 +589,38 @@
 
     .photo-slot:hover {
       transform: scale(1.03);
-      border-color: var(--accent);
-    }
-
-    .photo-slot-ring {
-      width: 138px;
-      height: 138px;
-      border-radius: 50%;
-      border: 1px solid rgba(167, 121, 98, 0.22);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: var(--accent);
     }
 
     .hp-photo {
-      width: 162px;
-      height: 162px;
+      width: 174px;
+      height: 174px;
+      border-radius: 50%;
+      object-fit: cover;
+      -webkit-mask-image: radial-gradient(circle, #000 58%, transparent 73%);
+      mask-image: radial-gradient(circle, #000 58%, transparent 73%);
+      filter: drop-shadow(0 16px 22px rgba(48, 38, 30, 0.22));
+    }
+
+    .hp-photo.cutout {
+      width: 180px;
+      height: 180px;
+      border-radius: 0;
       object-fit: contain;
-      filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.22));
+      -webkit-mask-image: none;
+      mask-image: none;
+      filter: drop-shadow(0 18px 24px rgba(48, 38, 30, 0.26));
     }
 
     .photo-slot-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
       padding: 4px 10px;
       border-radius: 999px;
       background: var(--card);
       color: var(--text-muted);
+      border: 1px solid var(--sheet-stroke);
       box-shadow: var(--shadow-pill);
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
@@ -505,19 +628,22 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
     }
 
     .photo-clear {
       position: absolute;
-      bottom: 4px;
-      right: 4px;
+      top: 6px;
+      right: 6px;
       padding: 4px 8px;
       border-radius: 999px;
       background: var(--card);
       color: var(--text-muted);
+      border: 1px solid var(--sheet-stroke);
       box-shadow: var(--shadow-pill);
       font-size: 10px;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .ctx-grid {
@@ -561,6 +687,180 @@
       animation: optPop 0.3s var(--spring) forwards;
     }
 
+    .ctx-grid.eq-off .ctx-tile {
+      opacity: 0.44;
+      filter: grayscale(0.85);
+      cursor: not-allowed;
+    }
+
+    .ctx-grid.eq-off .ctx-tile:hover,
+    .ctx-grid.eq-off .ctx-tile:active {
+      transform: none;
+    }
+
+    .ctx-grid.eq-off .ctx-tile.active {
+      opacity: 0.88;
+      background: rgba(160, 156, 150, 0.36);
+      border: 1px solid rgba(120, 116, 110, 0.28);
+      color: var(--text-muted);
+      box-shadow: none;
+      animation: none;
+    }
+
+    .phone.dark .ctx-grid.eq-off .ctx-tile.active {
+      background: rgba(132, 136, 146, 0.24);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #B4B0A8;
+    }
+
+    .master-eq-switch {
+      width: 50px;
+      height: 28px;
+      border-radius: 999px;
+      padding: 3px;
+      background: rgba(58, 54, 49, 0.15);
+      border: 1px solid rgba(58, 54, 49, 0.12);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      flex-shrink: 0;
+      transition: all 0.26s var(--spring);
+      cursor: pointer;
+    }
+
+    .phone.dark .master-eq-switch {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .master-eq-switch.on {
+      background: linear-gradient(135deg, #B5846C, #8E634D);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 5px 14px rgba(167, 121, 98, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.26);
+    }
+
+    .phone.dark .master-eq-switch.on {
+      background: linear-gradient(135deg, #BA8A72, #8B604C);
+      border-color: rgba(255, 224, 200, 0.24);
+      box-shadow: 0 5px 16px rgba(184, 134, 108, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .master-eq-knob {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transform: translateX(0);
+      transition: transform 0.26s var(--spring);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .master-eq-switch.on .master-eq-knob {
+      transform: translateX(22px);
+    }
+
+    .master-eq-knob::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(120, 115, 108, 0.32);
+      transition: background 0.22s ease;
+    }
+
+    .master-eq-switch.on .master-eq-knob::after {
+      background: var(--accent);
+    }
+
+    .ai-preset-list {
+      max-height: 154px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 1px;
+    }
+
+    .ai-preset-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ai-preset-row {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--card-soft);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      flex-shrink: 0;
+      transition: all 0.2s var(--spring);
+    }
+
+    .ai-preset-row:active {
+      transform: scale(0.985);
+    }
+
+    .ai-preset-row.active {
+      background: var(--sel-grad);
+      border-color: var(--sel-rim);
+      color: #FFFFFF;
+      box-shadow: var(--sel-shadow);
+    }
+
+    .ai-preset-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ai-preset-title {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ai-preset-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ai-preset-row.active .ai-preset-desc {
+      color: var(--sel-muted);
+    }
+
+    .ai-preset-db {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--accent);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .ai-preset-row.active .ai-preset-db {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
     .wave-sheet-wrap {
       width: 100%;
       display: flex;
@@ -573,7 +873,23 @@
       filter: drop-shadow(0 -10px 26px rgba(0, 0, 0, 0.42));
     }
 
+    .sheet-backdrop-blur {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 22, 20, 0.14);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .phone.dark .sheet-backdrop-blur {
+      background: rgba(10, 11, 14, 0.42);
+    }
+
     .wave-sheet-wrap.expanded {
+      position: relative;
+      z-index: 5;
       flex: 1;
       overflow: hidden;
       animation: sheetIn 0.26s var(--expo);
@@ -590,7 +906,7 @@
     .finder-sheet {
       width: 100%;
       background: var(--sheet-bg);
-      padding: 4px 20px 124px;
+      padding: 4px 20px 154px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -664,6 +980,11 @@
 
     .dot.warn {
       background: var(--warn);
+    }
+
+    .dot.muted {
+      background: #9B968F;
+      animation: none;
     }
 
     .segmented {
@@ -917,6 +1238,13 @@
       cursor: pointer;
       flex: 1;
       min-width: 0;
+      overflow: hidden;
+    }
+
+    .row-left > div:not(.row-ico) {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .row-ico {
@@ -966,6 +1294,40 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .device-card.preset-active {
+      position: relative;
+      padding-left: 17px;
+      box-shadow: var(--sel-shadow), inset 4px 0 0 rgba(255, 248, 240, 0.92);
+    }
+
+    .active-wave-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .pick-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .mini-act-row {
@@ -976,9 +1338,9 @@
     }
 
     .mini-act {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       background: var(--card-soft);
       color: var(--text-muted);
       display: flex;
@@ -1017,17 +1379,18 @@
 
     .eq-carousel-viewport {
       overflow: hidden;
-      margin: 0 -4px;
-      padding: 0 4px;
+      margin: 0;
+      padding: 0;
       flex: 1;
-      width: calc(100% + 8px);
-      display: block;
+      width: 100%;
+      display: flex;
     }
 
     .eq-carousel-track {
       display: flex;
       width: 200%;
       height: 100%;
+      flex-shrink: 0;
       transition: transform 0.3s var(--expo);
     }
 
@@ -1035,11 +1398,17 @@
       flex: 0 0 50%;
       width: 50%;
       min-width: 0;
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding: 0 2px;
+    }
+
+    .eq-slide.pro-slide {
       justify-content: space-between;
-      gap: 8px;
-      padding-right: 4px;
+      gap: 6px;
     }
 
     .slider-row {
@@ -1107,7 +1476,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      height: 106px;
+      height: 136px;
       padding: 2px 2px 0;
     }
 
@@ -1115,7 +1484,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       flex: 1;
     }
 
@@ -1127,30 +1496,58 @@
     }
 
     .v-wrap {
-      height: 70px;
-      width: 28px;
+      height: 98px;
+      width: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
+    }
+
+    .v-zero-line {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      top: 50%;
+      height: 1.5px;
+      background: var(--text-muted);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
     }
 
     input[type=range].v-slider {
       -webkit-appearance: none;
-      width: 68px;
+      width: 94px;
       height: 6px;
       border-radius: 999px;
       background: var(--track);
       transform: rotate(-90deg);
+      position: relative;
+      z-index: 1;
     }
 
     input[type=range].v-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: #FFFFFF;
+      border: 2px solid var(--accent);
       box-shadow: var(--shadow-knob);
       cursor: pointer;
+    }
+
+    .eq-controls-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      transition: opacity 0.22s ease;
+    }
+
+    .eq-controls-body.bypassed {
+      opacity: 0.45;
     }
 
     .eq-freq {
@@ -1185,14 +1582,44 @@
     .mini-player {
       background: var(--card);
       border: 1px solid var(--sheet-stroke);
-      border-radius: 14px;
-      padding: 7px 11px;
+      border-radius: 15px;
+      padding: 8px 11px 6px;
       box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: grab;
+    }
+
+    .mini-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 9px;
-      cursor: grab;
+      gap: 8px;
+    }
+
+    .mini-seek-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type=range].mini-seek {
+      -webkit-appearance: none;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--track);
+      outline: none;
+    }
+
+    input[type=range].mini-seek::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
     }
 
     .mini-player.on-sheet {
@@ -1202,9 +1629,9 @@
     }
 
     .album-art {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       background: var(--card-soft);
       display: flex;
       align-items: center;
@@ -1231,13 +1658,14 @@
     }
 
     .mini-btn {
-      width: 26px;
-      height: 26px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: var(--card-soft);
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       transition: transform 0.16s var(--spring);
     }
 
@@ -1249,7 +1677,8 @@
       background: var(--sheet-bg);
     }
 
-    .mini-btn.play {
+    .mini-btn.play,
+    .mini-player.on-sheet .mini-btn.play {
       background: var(--accent);
       color: #FFFFFF;
     }
@@ -1326,6 +1755,95 @@
       color: #FFFFFF;
     }
 
+    .btn.slate {
+      background: var(--ctx-bg);
+      border: 1px solid var(--ctx-border);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: none;
+    }
+
+    .ai-input-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .ai-input-wrap textarea {
+      padding-right: 44px;
+      resize: none;
+    }
+
+    .ai-send-btn {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .folder-wrap {
+      background: var(--card);
+      border: 1px solid var(--sheet-stroke);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .folder-wrap.has-active {
+      border-color: var(--accent);
+    }
+
+    .folder-head.has-active .row-ico {
+      background: var(--accent-soft) !important;
+      color: var(--accent);
+      border: 1px solid rgba(167, 121, 98, 0.28);
+    }
+
+    .folder-head {
+      width: 100%;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .folder-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 10px 10px;
+    }
+
+    .ab-fine-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .ab-fine-btn {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: var(--card-soft);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .switch {
       width: 40px;
       height: 22px;
@@ -1353,10 +1871,16 @@
     .overlay-dim {
       position: absolute;
       inset: 0;
-      background: rgba(24, 22, 20, 0.44);
+      background: rgba(24, 22, 20, 0.16);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: flex;
       align-items: flex-end;
       z-index: 25;
+    }
+
+    .phone.dark .overlay-dim {
+      background: rgba(10, 11, 14, 0.34);
     }
 
     .modal-wrap {
@@ -1484,7 +2008,10 @@
   </div>
 
   <input type="file" id="pngUpload" accept="image/*" style="display:none" />
-  <div class="phone" id="phone"></div>
+  <div class="phone" id="phone">
+    <div id="topoBgLayer"></div>
+    <div id="appShell" style="display:flex;flex-direction:column;height:100%;position:relative;z-index:1;"></div>
+  </div>
 
   <script>
     const I18N = {
@@ -1496,24 +2023,30 @@
         globalRunning: 'EQ ứng dụng ngoài đang bật',
         nav: ['Tai nghe', 'Âm thanh', 'Kho lưu'],
         connected: 'ĐÃ KẾT NỐI · AUTO-EQ',
+        connectedOriginal: 'ĐÃ KẾT NỐI · ORIGINAL',
         speaker: 'LOA NGOÀI · CHƯA ĐEO TAI NGHE',
         speakerBanner: 'Đang phát loa ngoài — Hãy đeo tai nghe',
-        removePhoto: 'Gỡ ảnh',
-        pngSlot: 'CHÈN ẢNH PNG',
+        changePhoto: 'Đổi ảnh',
+        bassTag: 'BÙ TRẦM',
         envLabel: 'MÔI TRƯỜNG NGHE',
-        env: { standard: 'Chuẩn', night: 'Ban đêm', street: 'Ngoài phố', fps: 'FPS' },
+        env: { custom: 'Tùy chỉnh', night: 'Ban đêm', street: 'Ngoài phố', fps: 'FPS' },
         findPeek: 'Tìm & đổi tai nghe khác (34)...',
         drawerTitle: 'Tìm tai nghe khác',
         drawerSub: '34 MẪU · CHUẨN AUTOEQ',
         searchPh: 'Tìm KZ, Moondrop, Sony...',
         filters: { all: 'Tất cả', 'In-ear': 'Nhét tai', TWS: 'TWS', over: 'Chụp tai' },
+        sortLabels: { default: 'Mặc định', az: 'Tên A–Z', za: 'Tên Z–A' },
         using: 'Đang dùng',
         pick: 'Chọn',
         modePrefix: 'MÔI TRƯỜNG',
         orig: 'Âm gốc',
         autoEq: 'Auto-EQ',
+        bypassedTag: 'ĐANG NGHE · ORIGINAL',
+        presetQuickLabel: 'PRESET CÓ SẴN',
+        aiPresetPrefix: 'AI CHỌN PRESET · ',
         mainBass: 'MỨC BÙ ÂM TRẦM',
-        bassUnit: 'dB Trầm',
+        bandActivePrefix: 'ĐANG CHỈNH · ',
+        bassUnit: 'dB',
         basicSliders: [
           { l: 'Âm trầm', hz: '60–250Hz' },
           { l: 'Âm trung', hz: '500Hz–2k' },
@@ -1524,86 +2057,97 @@
         proLbl: 'TINH CHỈNH 5 DẢI (dB)',
         bassBoost: 'Tăng âm trầm',
         virtualizer: 'Âm thanh vòm',
-        localMp3: 'Nhạc máy',
-        globalShort: 'Ứng dụng ngoài',
         abBtn: 'Đo gu A/B',
-        aiBtn: 'AI Chỉnh',
+        aiBtn: 'AI & Preset',
         cloudLive: 'ĐỒNG BỘ TRỰC TUYẾN',
+        syncNote: 'Mã đồng bộ không cần tài khoản',
         syncBtn: 'ĐỒNG BỘ',
         localMeta: 'TRÊN MÁY',
-        enterCode: 'Nhập mã (VD: EQ4821)',
+        enterCode: 'Mã chia sẻ (6 ký tự) hoặc mã đồng bộ',
         loadBtn: 'Tải về',
         savePresetBtn: '+ Lưu cấu hình hiện tại',
         applying: 'Đang áp',
-        applyShort: 'Áp dụng',
-        playerTitle: 'Trình phát & Hệ thống',
+        folderSuffix: 'cấu hình',
+        playerTitle: 'Trình phát & Nguồn âm',
         collapse: 'Thu gọn',
         pickMp3Full: 'Chọn nhạc MP3 / FLAC từ máy',
         globalTitle: 'Áp dụng cho ứng dụng ngoài (Thử nghiệm)',
         globalSub: 'Tắt Dolby Atmos để tránh xung đột EQ',
         abTitle: 'Đo gu nghe A/B',
-        abHint: 'Chạm Mẫu A hoặc B để nghe sự khác biệt',
+        abHint: 'Chạm Mẫu A hoặc B để so sánh tức thì',
         previewing: 'ĐANG NGHE THỬ · MẪU',
         paused: 'ĐÃ TẠM DỪNG',
         sample: 'MẪU',
         activeTag: 'ĐANG CHỌN',
         stepDelta: 'CHÊNH LỆCH BƯỚC NÀY',
+        abLower: '-1.0 dB Nhẹ hơn',
+        abHigher: '+1.0 dB Mạnh hơn',
         skip: 'Đóng',
         back: 'Quay lại',
         next: 'Tiếp tục',
         apply: 'Áp dụng',
         abSteps: [
-          { title: 'Bước 1: Âm Trầm', iconKey: 'bass', track: 'Nhạc điện tử Bass', freq: '60Hz Âm trầm', a: ['Bass Gọn Tự Nhiên', '+0.0 dB'], b: ['Bass Dày Có Lực', '+3.0 dB @ 60Hz'] },
-          { title: 'Bước 2: Giọng Hát', iconKey: 'mic', track: 'Bolero Giọng Ca Ấm', freq: '910Hz Âm trung', a: ['Trung Tính Cân Bằng', '+0.0 dB'], b: ['Giọng Nổi & Rõ Lời', '+2.5 dB @ 910Hz'] },
-          { title: 'Bước 3: Độ Sáng', iconKey: 'sunCtx', track: 'Acoustic Đêm Tĩnh', freq: '3.6kHz Âm cao', a: ['Mượt Mà Đỡ Mệt Tai', '+0.0 dB'], b: ['Sáng Rõ Chi Tiết', '+3.0 dB @ 3.6kHz'] }
+          { title: 'Bước 1: Lực Âm Trầm', iconKey: 'bass', track: 'Neon Pulse Drop', freq: '60Hz Âm trầm', a: ['Bass Gọn Tự Nhiên', '+0.0 dB'], b: ['Bass Sâu Có Lực'] },
+          { title: 'Bước 2: Giọng Hát & Độ Ấm', iconKey: 'mic', track: 'Saigon Bolero Vocal', freq: '910Hz Âm trung', a: ['Trung Tính Cân Bằng', '+0.0 dB'], b: ['Giọng Nổi & Ấm Áp'] },
+          { title: 'Bước 3: Độ Sáng & Chi Tiết', iconKey: 'sunCtx', track: 'Midnight Acoustic', freq: '3.6kHz Âm cao', a: ['Mượt Mà Đỡ Mệt Tai', '+0.0 dB'], b: ['Sáng Rõ Tách Lớp'] },
+          { title: 'Bước 4: Không Gian & Độ Thoáng', iconKey: 'wave', track: 'Live Studio Session', freq: '14kHz Độ thoáng', a: ['Tập Trung Gọn Gàng', '+0.0 dB'], b: ['Thoáng Rộng Sân Khấu'] },
+          { title: 'Bước 5: Gu Cân Bằng Tổng Thể', iconKey: 'sliders', track: 'All-Rounder Groove', freq: 'V-Shape Tổng thể', a: ['Phẳng Chuẩn Kiểm Âm', '+0.0 dB'], b: ['Sôi Động Giàu Năng Lượng'] }
         ],
-        aiTitle: 'AI Gợi ý EQ',
+        aiTitle: 'AI & Preset',
         close: 'Đóng',
-        aiChips: ['EDM Bass', 'Giọng ấm', 'Êm tai'],
-        retry: 'Thử lại',
+        aiPlaceholder: 'Mô tả gu nghe của bạn (VD: Nghe bolero đỡ chói, thêm nhẹ bass)...',
+        aiChips: ['EDM bass mạnh', 'Bolero ấm', 'Êm tai', 'FPS rõ bước'],
+        retry: 'Gợi ý khác',
         aiDefaultIn: 'Nghe bolero giọng hơi chói, muốn ấm hơn',
-        aiTexts: {
-          edm: 'Đẩy Bass (+4.0 dB) và giữ Treble sáng nhẹ để nghe EDM căng lực.',
-          smooth: 'Làm dịu dải cao (-2.5 dB) giúp nghe lâu không mệt tai.',
-          warm: 'Tăng nhẹ 125Hz giúp giọng ấm và giảm 3.6kHz cho đỡ chói.'
-        },
         saveTitle: 'Lưu & Chia sẻ',
         cancel: 'Hủy',
         customSuffix: 'Tùy chỉnh',
         defaultPresetName: 'Cấu hình tùy chỉnh',
-        shareCode: 'MÃ CHIA SẺ',
+        cloudToggle: 'Đồng bộ đám mây & tạo mã chia sẻ',
+        shareCode: 'MÃ CHIA SẺ (6 KÝ TỰ)',
         copyCode: 'Sao chép mã',
-        saveLocal: 'Lưu máy',
-        saveSync: 'Lưu & Đồng bộ',
+        saveBtnFinal: 'Lưu cấu hình',
+        confirmResetTitle: 'Khôi phục mặc định?',
+        confirmResetMsg: 'Đưa toàn bộ dải EQ của tai nghe hiện tại về chuẩn Auto-EQ ban đầu?',
+        confirmDelTitle: 'Xóa cấu hình?',
+        confirmDelMsg: 'Bạn có chắc muốn xóa cấu hình này khỏi kho lưu không?',
+        confirmBtnReset: 'Khôi phục',
+        confirmBtnDel: 'Xóa',
+        editSyncTitle: 'Đổi mã đồng bộ thiết bị',
+        editSyncHint: 'Nhập mã đồng bộ mới (không cần tài khoản):',
+        confirmBtnSave: 'Cập nhật',
         toasts: {
           lang: 'Ngôn ngữ: Tiếng Việt',
-          photoAdded: 'Đã ghép ảnh cho ',
-          photoCleared: 'Đã gỡ ảnh mẫu',
+          photoAdded: 'Đã cập nhật ảnh riêng cho ',
+          photoCleared: 'Đã khôi phục ảnh Cloud mặc định',
           speakerOn: 'Mô phỏng: Đang phát loa ngoài',
           speakerOff: 'Đã kết nối tai nghe',
-          eqOn: 'Đã bật tinh chỉnh Auto-EQ',
-          eqOff: 'Đang nghe âm thanh gốc',
+          eqOn: 'Đã bật Auto-EQ',
+          eqOff: 'Đang nghe Original (Tắt EQ)',
+          eqOffLock: 'Đang ở chế độ Original — Bật công tắc để tùy chỉnh',
+          waveletApplied: 'Đã áp dụng preset: ',
           globalOn: 'Đã bật EQ cho ứng dụng ngoài',
           globalOff: 'Đã tắt EQ ứng dụng ngoài',
           filter: 'Lọc: ',
+          sort: 'Sắp xếp: ',
           env: 'Môi trường nghe: ',
           loadedHp: 'Đã nạp Auto-EQ: ',
           reset: 'Đã khôi phục mặc định ',
           abApplied: 'Đã áp dụng gu nghe A/B!',
           aiApplied: 'Đã áp dụng cấu hình AI!',
-          needCode: 'Hãy nhập mã (VD: EQ4821)',
+          needCode: 'Nhập mã chia sẻ 6 ký tự hoặc mã đồng bộ (VD: STUDIO-99)',
           codeLoaded: 'Đã tải cấu hình từ mã ',
+          syncRestored: 'Đã khôi phục toàn bộ kho cấu hình từ mã ',
           presetApplied: 'Đã áp dụng: ',
-          savedCloud: 'Đã đồng bộ đám mây (Mã EQ7392)',
-          savedLocal: 'Đã lưu trên máy',
+          savedCloud: 'Đã lưu máy & đồng bộ đám mây (Mã ',
+          savedLocal: 'Đã lưu cấu hình trên máy',
           track: 'Đổi bài: ',
           pickMp3: 'Mở trình chọn MP3 / FLAC từ máy',
-          syncPrompt: 'Nhập mã đồng bộ mới cho các thiết bị của bạn:',
           syncDone: 'Đã đổi mã đồng bộ: ',
           synced: 'Đã đồng bộ đám mây ',
           sharePrefix: 'Mã chia sẻ ',
           deleted: 'Đã xóa cấu hình: ',
-          copied: 'Đã sao chép mã EQ7392'
+          copied: 'Đã sao chép mã '
         }
       },
       en: {
@@ -1613,25 +2157,31 @@
         resetTip: 'Reset EQ',
         globalRunning: 'External Apps EQ active',
         nav: ['Devices', 'Sound', 'Presets'],
-        connected: 'AUTO-EQ · CONNECTED',
+        connected: 'CONNECTED · AUTO-EQ',
+        connectedOriginal: 'CONNECTED · ORIGINAL',
         speaker: 'SPEAKER · NO HEADPHONES',
         speakerBanner: 'Speaker output — Put on headphones',
-        removePhoto: 'Remove',
-        pngSlot: 'PNG SLOT',
+        changePhoto: 'Photo',
+        bassTag: 'BASS',
         envLabel: 'LISTENING MODE',
-        env: { standard: 'Standard', night: 'Night', street: 'Street', fps: 'FPS' },
+        env: { custom: 'Custom', night: 'Night', street: 'Street', fps: 'FPS' },
         findPeek: 'Search & switch gear (34)...',
         drawerTitle: 'Switch Headphones',
         drawerSub: '34 PROFILES · AUTOEQ',
         searchPh: 'Search KZ, Moondrop, Sony...',
         filters: { all: 'All', 'In-ear': 'In-ear', TWS: 'TWS', over: 'Over-ear' },
+        sortLabels: { default: 'Default', az: 'Name A–Z', za: 'Name Z–A' },
         using: 'Active',
         pick: 'Select',
         modePrefix: 'MODE',
         orig: 'Original',
         autoEq: 'Auto-EQ',
+        bypassedTag: 'LISTENING · ORIGINAL',
+        presetQuickLabel: 'BUILT-IN PRESETS',
+        aiPresetPrefix: 'AI PICKED PRESET · ',
         mainBass: 'PRIMARY BASS BOOST',
-        bassUnit: 'dB Bass',
+        bandActivePrefix: 'ADJUSTING · ',
+        bassUnit: 'dB',
         basicSliders: [
           { l: 'Bass', hz: '60–250Hz' },
           { l: 'Mid', hz: '500Hz–2k' },
@@ -1642,105 +2192,135 @@
         proLbl: '5-BAND TUNING (dB)',
         bassBoost: 'Bass Boost',
         virtualizer: 'Virtualizer',
-        localMp3: 'Local MP3',
-        globalShort: 'External Apps',
         abBtn: 'A/B Tune',
-        aiBtn: 'AI Tune',
+        aiBtn: 'AI & Presets',
         cloudLive: 'CLOUD SYNC · LIVE',
+        syncNote: 'Sync code works without an account',
         syncBtn: 'SYNC',
         localMeta: 'LOCAL',
-        enterCode: 'Enter code (e.g. EQ4821)',
+        enterCode: '6-char Share Code or Sync Code',
         loadBtn: 'Import',
         savePresetBtn: '+ Save current preset',
         applying: 'Active',
-        applyShort: 'Apply',
-        playerTitle: 'Player & System',
+        folderSuffix: 'presets',
+        playerTitle: 'Player & Audio Source',
         collapse: 'Collapse',
         pickMp3Full: 'Pick local MP3 / FLAC track',
         globalTitle: 'Apply to External Apps (Beta)',
         globalSub: 'Disable Dolby Atmos to prevent EQ override',
         abTitle: 'A/B Sound Test',
-        abHint: 'Tap Sample A or B to compare live',
+        abHint: 'Tap Sample A or B to switch live',
         previewing: 'PREVIEWING · SAMPLE',
         paused: 'PAUSED',
         sample: 'SAMPLE',
         activeTag: 'ACTIVE',
         stepDelta: 'STEP DELTA',
+        abLower: '-1.0 dB Softer',
+        abHigher: '+1.0 dB Stronger',
         skip: 'Close',
         back: 'Back',
         next: 'Next',
         apply: 'Apply',
         abSteps: [
-          { title: 'Step 1: Sub-Bass', iconKey: 'bass', track: 'Neon Pulse Drop', freq: '60Hz Sub-Bass', a: ['Tight Natural Bass', '+0.0 dB'], b: ['Deep Punchy Bass', '+3.0 dB @ 60Hz'] },
-          { title: 'Step 2: Vocals', iconKey: 'mic', track: 'Saigon Bolero Vocal', freq: '910Hz Mid', a: ['Balanced Neutral', '+0.0 dB'], b: ['Forward Clear Vocal', '+2.5 dB @ 910Hz'] },
-          { title: 'Step 3: Treble', iconKey: 'sunCtx', track: 'Midnight Acoustic', freq: '3.6kHz Treble', a: ['Smooth Fatigue-Free', '+0.0 dB'], b: ['Crisp Airy Detail', '+3.0 dB @ 3.6kHz'] }
+          { title: 'Step 1: Sub-Bass Punch', iconKey: 'bass', track: 'Neon Pulse Drop', freq: '60Hz Sub-Bass', a: ['Tight Natural Bass', '+0.0 dB'], b: ['Deep Punchy Bass'] },
+          { title: 'Step 2: Vocals & Warmth', iconKey: 'mic', track: 'Saigon Bolero Vocal', freq: '910Hz Mid', a: ['Balanced Neutral', '+0.0 dB'], b: ['Forward Warm Vocal'] },
+          { title: 'Step 3: Crispness & Detail', iconKey: 'sunCtx', track: 'Midnight Acoustic', freq: '3.6kHz Treble', a: ['Smooth Fatigue-Free', '+0.0 dB'], b: ['Crisp Airy Detail'] },
+          { title: 'Step 4: Soundstage & Air', iconKey: 'wave', track: 'Live Studio Session', freq: '14kHz Air', a: ['Focused Intimate', '+0.0 dB'], b: ['Wide Spacious Stage'] },
+          { title: 'Step 5: Tonal Balance', iconKey: 'sliders', track: 'All-Rounder Groove', freq: 'Full V-Shape', a: ['Flat Studio Reference', '+0.0 dB'], b: ['Lively Engaging Curve'] }
         ],
-        aiTitle: 'AI EQ Advisor',
+        aiTitle: 'AI & Presets',
         close: 'Close',
-        aiChips: ['EDM Bass', 'Warm Vocal', 'Smooth'],
-        retry: 'Retry',
+        aiPlaceholder: 'Describe your target sound (e.g. warmer vocals, less glare)...',
+        aiChips: ['EDM Bass', 'Warm Vocal', 'Smooth Listen', 'FPS Steps'],
+        retry: 'Another option',
         aiDefaultIn: 'Vocals sound harsh, make acoustic warmer',
-        aiTexts: {
-          edm: 'Boost sub-bass (+4.0 dB) with crisp highs for punchy EDM.',
-          smooth: 'Soften treble (-2.5 dB) for fatigue-free long sessions.',
-          warm: 'Add +1.5dB around 125Hz for warmth & tame 3.6kHz glare.'
-        },
         saveTitle: 'Save & Share',
         cancel: 'Cancel',
         customSuffix: 'Custom',
         defaultPresetName: 'Custom Preset',
-        shareCode: 'SHARE CODE',
+        cloudToggle: 'Cloud Sync & Generate Share Code',
+        shareCode: 'SHARE CODE (6 CHARS)',
         copyCode: 'Copy code',
-        saveLocal: 'Save Local',
-        saveSync: 'Save & Sync',
+        saveBtnFinal: 'Save Preset',
+        confirmResetTitle: 'Reset EQ to Target?',
+        confirmResetMsg: 'Restore all EQ bands back to the Auto-EQ target curve?',
+        confirmDelTitle: 'Delete Preset?',
+        confirmDelMsg: 'Are you sure you want to remove this preset from your vault?',
+        confirmBtnReset: 'Reset',
+        confirmBtnDel: 'Delete',
+        editSyncTitle: 'Update Device Sync Code',
+        editSyncHint: 'Enter a new Sync Code (no account required):',
+        confirmBtnSave: 'Update',
         toasts: {
           lang: 'Language: English',
-          photoAdded: 'Photo applied for ',
-          photoCleared: 'Cleared custom photo',
+          photoAdded: 'Updated custom photo for ',
+          photoCleared: 'Restored default Cloud photo',
           speakerOn: 'Simulated: Speaker output',
           speakerOff: 'Headphones connected',
           eqOn: 'Auto-EQ Enabled',
-          eqOff: 'Original Sound Active',
+          eqOff: 'Original Sound Active (EQ Off)',
+          eqOffLock: 'Original mode active — Turn EQ switch ON to customize',
+          waveletApplied: 'Applied preset: ',
           globalOn: 'External Apps Enabled (Beta)',
           globalOff: 'External Apps Disabled',
           filter: 'Filter: ',
+          sort: 'Sort: ',
           env: 'Listening Mode: ',
           loadedHp: 'Loaded Auto-EQ: ',
           reset: 'Reset to AutoEq target: ',
           abApplied: 'Applied A/B Sound Test curve!',
           aiApplied: 'Applied AI EQ recommendation!',
-          needCode: 'Enter a share code (e.g. EQ4821)',
+          needCode: 'Enter a 6-char Share Code or Sync Code (e.g. STUDIO-99)',
           codeLoaded: 'Imported preset from code ',
+          syncRestored: 'Restored full device library from ',
           presetApplied: 'Applied preset: ',
-          savedCloud: 'Synced to Cloud (Code EQ7392)',
+          savedCloud: 'Saved locally & synced to Cloud (',
           savedLocal: 'Saved locally',
           track: 'Switched track: ',
           pickMp3: 'Opening local MP3 / FLAC picker',
-          syncPrompt: 'Enter a new Sync Code for your devices:',
           syncDone: 'Updated Sync Code: ',
           synced: 'Cloud Synced ',
           sharePrefix: 'Share code ',
           deleted: 'Deleted preset: ',
-          copied: 'Copied share code EQ7392'
+          copied: 'Copied code '
         }
       }
     };
 
+    const runWave = (yBase, amp, cycles = 1, phase = 0, harmonic = 0) =>
+      Array.from({ length: 121 }, (_, i) => {
+        const x = i * 6;
+        const rad = (2 * Math.PI * cycles * x) / 360 + phase;
+        const y = (yBase + amp * Math.sin(rad) + harmonic * Math.sin(rad * 2 + 0.7)).toFixed(2);
+        return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+      }).join(' ');
+
     const TOPO_SVG = `
       <svg class="topo-bg" viewBox="0 0 360 800" fill="none" preserveAspectRatio="none">
-        <path d="M-40 120 C 45 78, 125 162, 215 110 C 285 68, 332 98, 400 70" stroke="currentColor" stroke-width="1.15"/>
-        <path d="M-40 156 C 58 114, 134 198, 228 146 C 298 106, 342 132, 400 110" stroke="currentColor" stroke-width="1"/>
-        <path d="M-40 194 C 72 152, 148 234, 242 184 C 312 145, 352 168, 400 150" stroke="currentColor" stroke-width="0.9"/>
-        <ellipse cx="292" cy="272" rx="115" ry="70" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6"/>
-        <ellipse cx="292" cy="272" rx="76" ry="44" stroke="currentColor" stroke-width="0.9"/>
-        <circle cx="44" cy="390" r="64" stroke="currentColor" stroke-width="0.95"/>
-        <circle cx="44" cy="390" r="34" stroke="currentColor" stroke-width="0.85" stroke-dasharray="3 4"/>
-        <path d="M-35 520 C 55 470, 145 552, 248 492 C 315 452, 355 474, 398 452" stroke="currentColor" stroke-width="1.1"/>
-        <path d="M-35 558 C 70 508, 160 590, 262 532 C 325 496, 360 516, 398 496" stroke="currentColor" stroke-width="0.95"/>
-        <path d="M-30 622 C 62 668, 156 592, 246 648 C 308 686, 348 656, 396 682" stroke="currentColor" stroke-width="1.05"/>
-        <path d="M-30 662 C 74 706, 168 632, 258 686 C 318 722, 354 696, 396 720" stroke="currentColor" stroke-width="0.95"/>
-        <path d="M-20 732 C 80 698, 174 762, 282 722 C 330 704, 366 724, 400 712" stroke="currentColor" stroke-width="0.9" stroke-dasharray="5 5"/>
-        <ellipse cx="76" cy="706" rx="92" ry="52" stroke="currentColor" stroke-width="0.9"/>
+        <defs>
+          <linearGradient id="waveFade" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.18"/>
+            <stop offset="22%" stop-color="currentColor" stop-opacity="1"/>
+            <stop offset="78%" stop-color="currentColor" stop-opacity="1"/>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.18"/>
+          </linearGradient>
+        </defs>
+        <g class="wave-run-fast">
+          <path d="${runWave(112, 16, 1, 0.2, 4)}" stroke="url(#waveFade)" stroke-width="1.35"/>
+          <path d="${runWave(148, 22, 1, 1.0, 5)}" stroke="url(#waveFade)" stroke-width="1.05"/>
+          <path d="${runWave(188, 14, 2, 0.5, 3)}" stroke="url(#waveFade)" stroke-width="0.85"/>
+        </g>
+        <g class="wave-run-mid">
+          <path d="${runWave(302, 18, 1, 2.0, 4)}" stroke="url(#waveFade)" stroke-width="0.95" stroke-dasharray="5 5"/>
+          <path d="${runWave(352, 13, 2, 0.8, 3)}" stroke="url(#waveFade)" stroke-width="1.15"/>
+        </g>
+        <g class="wave-run-slow">
+          <path d="${runWave(498, 20, 1, 0.4, 5)}" stroke="url(#waveFade)" stroke-width="1.25"/>
+          <path d="${runWave(544, 24, 1, 1.4, 6)}" stroke="url(#waveFade)" stroke-width="0.95"/>
+          <path d="${runWave(628, 16, 2, 0.2, 4)}" stroke="url(#waveFade)" stroke-width="1.1"/>
+          <path d="${runWave(672, 20, 1, 2.2, 5)}" stroke="url(#waveFade)" stroke-width="0.9"/>
+          <path d="${runWave(730, 14, 2, 1.1, 3)}" stroke="url(#waveFade)" stroke-width="0.85" stroke-dasharray="5 5"/>
+        </g>
       </svg>
     `;
 
@@ -1767,11 +2347,51 @@
       { id: 'jbl_tune_510bt', name: 'JBL Tune 510BT', type: 'over', src: 'Rtings', basic: [-2.5, 1.5, 2.0], bands5: [-2.0, -2.5, 1.5, 2.0, 1.5] }
     ];
 
-    const TRACKS = [
-      { name: { vi: 'Acoustic Đêm Tĩnh (Mẫu)', en: 'Midnight Acoustic (Sample)' }, dur: '01:14' },
-      { name: { vi: 'Nhạc điện tử Bass (Mẫu)', en: 'Neon Pulse EDM (Sample)' }, dur: '00:58' },
-      { name: { vi: 'Bolero Giọng Ca Ấm (Mẫu)', en: 'Saigon Bolero Vocal (Sample)' }, dur: '01:32' }
+    const CLOUD_PHOTOS = {
+      'In-ear': 'assets/iem.jpg',
+      'TWS': 'assets/tws.jpg',
+      'over': 'assets/overear.jpg'
+    };
+
+    const WAVELET_PRESETS = [
+      { id: 'custom', name: { vi: 'Tùy chỉnh', en: 'Custom' }, desc: { vi: 'Theo cần kéo hiện tại', en: 'Current custom curve' }, custom: true },
+      { id: 'flat', name: { vi: 'Mặc định (0dB)', en: 'Flat (0dB)' }, desc: { vi: 'Đưa toàn bộ về chuẩn Auto-EQ gốc', en: 'Restore clean 0 dB Auto-EQ target' }, basic: [0.0, 0.0, 0.0], bands5: [0.0, 0.0, 0.0, 0.0, 0.0], bassBoost: 20, virtualizer: 15 },
+      { id: 'bass', name: { vi: 'Bass Mạnh', en: 'Bass Boost' }, desc: { vi: 'Trống sâu có lực, hợp EDM & Hip-hop', en: 'Deep punchy sub-bass for EDM & beats' }, basic: [4.5, 0.5, 0.0], bands5: [5.0, 3.0, 0.5, 0.0, 0.5], bassBoost: 65, virtualizer: 25 },
+      { id: 'vocal', name: { vi: 'Rõ Giọng', en: 'Vocal Boost' }, desc: { vi: 'Đẩy dải trung ấm, nổi giọng ca sĩ', en: 'Forward warm mids & clear vocals' }, basic: [-1.0, 3.5, 1.0], bands5: [-1.5, 0.5, 3.5, 1.5, 0.5], bassBoost: 25, virtualizer: 20 },
+      { id: 'vshape', name: { vi: 'V-Shape Sôi Động', en: 'Lively V-Shape' }, desc: { vi: 'Bass nảy & treble sáng giàu năng lượng', en: 'Tight lows & crisp sparkling highs' }, basic: [4.0, -1.5, 3.5], bands5: [4.5, 2.0, -1.5, 3.0, 3.5], bassBoost: 55, virtualizer: 35 },
+      { id: 'acoustic', name: { vi: 'Acoustic / Bolero', en: 'Acoustic' }, desc: { vi: 'Ngọt tiếng đàn, êm dịu không chói gắt', en: 'Warm guitar resonance, fatigue-free highs' }, basic: [1.5, 2.0, -1.5], bands5: [1.5, 1.5, 2.0, -1.5, -1.0], bassBoost: 30, virtualizer: 30 },
+      { id: 'smooth', name: { vi: 'Êm Tai Nghe Lâu', en: 'Relaxed' }, desc: { vi: 'Hạ bớt dải cao chói gắt khi nghe lâu', en: 'Tame 3.6kHz glare for long listening' }, basic: [1.0, 0.5, -3.0], bands5: [1.5, 1.0, 0.5, -3.0, -2.5], bassBoost: 35, virtualizer: 20 },
+      { id: 'treble', name: { vi: 'Sáng Chi Tiết', en: 'Treble Boost' }, desc: { vi: 'Tăng độ tách lớp & chi tiết nhạc cụ', en: 'Open airiness & crisp detail clarity' }, basic: [-1.0, 1.0, 4.0], bands5: [-1.0, -0.5, 1.0, 3.5, 4.5], bassBoost: 20, virtualizer: 30 },
+      { id: 'fps', name: { vi: 'FPS Gaming', en: 'FPS Gaming' }, desc: { vi: 'Giảm ù nền, nghe rõ tiếng bước chân', en: 'Cut boom & sharpen positional cues' }, basic: [-2.0, 2.0, 3.0], bands5: [-2.5, -1.0, 2.0, 3.0, 2.5], bassBoost: 10, virtualizer: 55 }
     ];
+
+    function presetChipName(wp) {
+      return wp.name[state.lang] || wp.name.vi;
+    }
+
+    function renderMasterToggle() {
+      return `<button class="master-eq-switch ${state.eqEnabled ? 'on' : ''}" onclick="toggleMasterEq()" aria-label="Auto-EQ Toggle"><div class="master-eq-knob"></div></button>`;
+    }
+
+    const TRACKS = [
+      { name: 'Midnight Acoustic', durSec: 222 },
+      { name: 'Neon Pulse EDM', durSec: 188 },
+      { name: 'Saigon Bolero Vocal', durSec: 245 }
+    ];
+
+    function genShareCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
 
     const state = {
       lang: 'vi',
@@ -1781,6 +2401,7 @@
       eqPage: 0,
       eqEnabled: true,
       playing: true,
+      trackSec: 74,
       abPlaying: true,
       speakerMode: false,
       trackIdx: 0,
@@ -1788,24 +2409,39 @@
       selectedHeadphone: HEADPHONES[0],
       customPhotos: {},
       filterKey: 'all',
+      sortMode: 'default',
       search: '',
-      contextKey: 'standard',
+      contextKey: 'custom',
+      waveletPreset: 'custom',
+      aiPresetMatch: 'acoustic',
       basicVals: [3.5, 1.5, -1.0],
       proVals: [2.5, -1.5, 3.0, -2.0, 1.0],
+      activeBandIdx: 0,
+      activeBandMode: 'basic',
       bassBoost: 45,
       virtualizer: 30,
       modal: null,
       abStep: 1,
-      abChoices: { 1: 'B', 2: 'A', 3: 'B' },
+      abChoices: { 1: 'B', 2: 'A', 3: 'B', 4: 'A', 5: 'B' },
+      abDeltas: { 1: 3.0, 2: 2.5, 3: 3.0, 4: 2.5, 5: 3.0 },
       aiInput: I18N.vi.aiDefaultIn,
       aiMood: 'warm',
       aiAdj: '+1.5 / +1.0 / -2.5 dB',
+      aiExplainVi: 'Tăng nhẹ 125Hz giúp giọng ấm và giảm 3.6kHz cho đỡ chói.',
+      aiExplainEn: 'Add +1.5dB around 125Hz for warmth & tame 3.6kHz glare.',
+      aiVec5: [1.5, 1.0, 1.0, -2.5, -1.5],
+      aiVec3: [1.5, 1.0, -2.5],
       syncCode: 'NAM-2026',
       shareInput: '',
+      saveCloud: true,
+      pendingShareCode: genShareCode(),
+      pendingDeleteId: null,
+      activePresetId: 'p1',
+      openFolders: { 'KZ ZSN Pro X': true, 'Moondrop Chu': false },
       presets: [
-        { name: { vi: 'Bolero Êm Tai', en: 'Warm Smooth Bolero' }, hp: 'KZ ZSN Pro X', cloud: true, meta: 'EQ4821', vals: [2.0, 2.5, -2.5] },
-        { name: { vi: 'EDM Sôi Động', en: 'Punchy EDM Bass' }, hp: 'KZ ZSN Pro X', cloud: true, meta: 'EQ9104', vals: [5.5, 0.0, 1.5] },
-        { name: { vi: 'Nghe Bước Chân FPS', en: 'FPS Footsteps' }, hp: 'Moondrop Chu', cloud: false, meta: null, vals: [-1.5, 2.0, 3.0] }
+        { id: 'p1', name: { vi: 'Bolero Êm Tai Ngọt Giọng', en: 'Warm Smooth Bolero Vocal' }, hp: 'KZ ZSN Pro X', cloud: true, meta: 'K8M4P2', vals: [2.0, 2.5, -2.5] },
+        { id: 'p2', name: { vi: 'EDM Sôi Động Bass Sâu', en: 'Punchy EDM Deep Bass' }, hp: 'KZ ZSN Pro X', cloud: true, meta: 'R9T3W7', vals: [5.5, 0.0, 1.5] },
+        { id: 'p3', name: { vi: 'Nghe Bước Chân FPS Siêu Rõ', en: 'FPS Precision Footsteps' }, hp: 'Moondrop Chu', cloud: false, meta: null, vals: [-1.5, 2.0, 3.0] }
       ],
       toast: ''
     };
@@ -1818,7 +2454,9 @@
       wave: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 14v-4m4 7V7m4 11V6m4 9V9m4 5v-4"/></svg>`,
       plusImg: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
       search: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
-      filter: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
+      sortAz: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M14 5h6l-6 7h6"/><path d="M14 19l3-6 3 6"/><path d="M15 17h4"/></svg>`,
+      send: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+      folderOpen: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>`,
       headphones: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
       iem: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 10a5 5 0 0 1 9 2c0 3-2.5 5-5.5 6L10 19v-9z"/><path d="M9 14H6v3h3"/><path d="M12 19v3"/></svg>`,
       tws: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 9a3.5 3.5 0 0 1 6.5 1.8c0 1.6-1 3-2.5 3.4V20H8.5v-6A3.5 3.5 0 0 1 7 9z"/><circle cx="10.2" cy="10.5" r="1"/></svg>`,
@@ -1855,10 +2493,33 @@
     function slotIconFor(tp) { return tp === 'TWS' ? ICONS.slotTws : (tp === 'over' ? ICONS.slotOver : ICONS.slotIem); }
     function typeLabel(tp) { return (T().filters[tp] || tp).toUpperCase(); }
     function presetTitle(p) { return typeof p.name === 'string' ? p.name : (p.name[state.lang] || p.name.vi); }
-    function trackTitle(tr) { return typeof tr.name === 'string' ? tr.name : (tr.name[state.lang] || tr.name.vi); }
+    function trackTitle(tr) { return tr.name; }
     function fmtDb(v) { const n = Number(v); return (n > 0 ? '+' : '') + n.toFixed(1) + ' dB'; }
 
+    const PROFILE_DELTAS = {
+      night: [-1.5, 0.5, -2.0],
+      street: [2.5, 0.5, 1.0],
+      fps: [-2.0, 2.0, 3.0]
+    };
+
+    function getActiveProfileSummary() {
+      if (state.contextKey === 'custom') {
+        if (!state.eqEnabled) return 'BYPASS';
+        return state.basicVals.map(v => (v > 0 ? '+' : '') + Number(v).toFixed(1)).join(' · ') + ' dB';
+      }
+      const d = PROFILE_DELTAS[state.contextKey] || [0, 0, 0];
+      return d.map(v => (v > 0 ? '+' : '') + Number(v).toFixed(1)).join(' · ') + ' dB';
+    }
+
+    function stopAbAudio() {
+      if (Array.isArray(window.__abNodes)) {
+        window.__abNodes.forEach(n => { try { n.stop(); } catch (_) {} try { n.disconnect(); } catch (_) {} });
+      }
+      window.__abNodes = [];
+    }
+
     function playAbTone(step, choice) {
+      stopAbAudio();
       if (!state.abPlaying) return;
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1866,39 +2527,124 @@
         const ctx = window.__abAudio || (window.__abAudio = new Ctx());
         if (ctx.state === 'suspended') ctx.resume();
         const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const filter = ctx.createBiquadFilter();
-        const freqs = { 1: 72, 2: 440, 3: 1760 };
-        osc.type = step === 1 ? 'triangle' : (step === 2 ? 'sine' : 'sawtooth');
-        osc.frequency.setValueAtTime(freqs[step] || 220, now);
-        filter.type = 'peaking';
-        filter.frequency.value = step === 1 ? 80 : (step === 2 ? 910 : 3600);
-        filter.gain.value = choice === 'B' ? 6 : 0;
-        const amp = choice === 'B' ? 0.14 : 0.08;
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(amp, now + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.45);
+        const rawDelta = state.abDeltas[step] || 3.0;
+        const ratio = choice === 'B' ? (rawDelta / 6.0) : 0; // 0 for A, 0.083..1.0 for B
+        const nodes = [];
+
+        const spawnNote = (freq, type, start, dur, amp, filterCfg, panVal = 0) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(0.001, now + start);
+          gain.gain.linearRampToValueAtTime(amp, now + start + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+
+          let tail = gain;
+          if (filterCfg) {
+            const flt = ctx.createBiquadFilter();
+            flt.type = filterCfg.type;
+            flt.frequency.value = filterCfg.freq;
+            if (filterCfg.Q) flt.Q.value = filterCfg.Q;
+            if (filterCfg.gain !== undefined) flt.gain.value = filterCfg.gain;
+            osc.connect(flt);
+            flt.connect(gain);
+          } else {
+            osc.connect(gain);
+          }
+
+          if (ctx.createStereoPanner && panVal !== 0) {
+            const pan = ctx.createStereoPanner();
+            pan.pan.setValueAtTime(panVal, now + start);
+            tail.connect(pan);
+            pan.connect(ctx.destination);
+          } else {
+            tail.connect(ctx.destination);
+          }
+          osc.start(now + start);
+          osc.stop(now + start + dur + 0.02);
+          nodes.push(osc);
+        };
+
+        if (step === 1) {
+          // Step 1: Pure Deep Electronic Sub-Bass Pulses (55Hz-98Hz)
+          const subAmp = choice === 'B' ? (0.18 + ratio * 0.48) : 0.16;
+          [0, 0.34, 0.68, 1.02].forEach((t, i) => {
+            const f = i === 2 ? 73.42 : 55.0;
+            spawnNote(f, 'triangle', t, 0.28, subAmp, { type: 'lowpass', freq: 180 + ratio * 90 });
+            spawnNote(f * 2, 'sine', t, 0.22, 0.08 + ratio * 0.14);
+          });
+        } else if (step === 2) {
+          // Step 2: Warm Vocal-Range Bolero Melody (293Hz-523Hz + 910Hz formant)
+          const melody = [293.66, 349.23, 440.0, 523.25];
+          const midBoost = choice === 'B' ? (ratio * 14.0) : -1.5;
+          melody.forEach((f, i) => {
+            spawnNote(f, 'sawtooth', i * 0.32, 0.30, 0.10 + ratio * 0.10, { type: 'peaking', freq: 910, Q: 1.2, gain: midBoost });
+            spawnNote(f, 'sine', i * 0.32, 0.30, 0.10);
+          });
+        } else if (step === 3) {
+          // Step 3: Crisp Plucked Treble Acoustic Strings (659Hz-1975Hz + 3.6kHz)
+          const notes = [659.25, 987.77, 1318.51, 1975.53];
+          const trebGain = choice === 'B' ? (ratio * 15.0) : -4.0;
+          notes.forEach((f, i) => {
+            spawnNote(f, 'triangle', i * 0.28, 0.26, 0.09 + ratio * 0.10, { type: 'highshelf', freq: 2400, gain: trebGain });
+            if (choice === 'B') spawnNote(f * 2, 'sine', i * 0.28, 0.18, 0.02 + ratio * 0.08);
+          });
+        } else if (step === 4) {
+          // Step 4: Stereo Soundstage & Air Shimmer (pan width & 14kHz sparkle scale with delta)
+          const width = choice === 'B' ? (0.15 + ratio * 0.80) : 0;
+          const airAmp = choice === 'B' ? (0.04 + ratio * 0.14) : 0.03;
+          [0, 0.30, 0.60, 0.90].forEach((t, i) => {
+            const p = i % 2 === 0 ? -width : width;
+            spawnNote(523.25 * (i % 2 === 0 ? 1 : 1.5), 'sine', t, 0.34, 0.13, null, p);
+            spawnNote(5274, 'sine', t, 0.24, airAmp, { type: 'highshelf', freq: 4500, gain: ratio * 12 }, -p);
+          });
+        } else {
+          // Step 5: Full V-Shape Groove (Bass pulse + Mid chord + Crisp treble ticks)
+          const bassAmp = choice === 'B' ? (0.16 + ratio * 0.34) : 0.15;
+          const hiAmp = choice === 'B' ? (0.04 + ratio * 0.16) : 0.035;
+          [0, 0.32, 0.64, 0.96].forEach((t) => {
+            spawnNote(65.41, 'triangle', t, 0.26, bassAmp, { type: 'lowpass', freq: 220 });
+            spawnNote(329.63, 'sine', t, 0.24, 0.09);
+            spawnNote(3951.07, 'triangle', t + 0.12, 0.14, hiAmp);
+          });
+        }
+        window.__abNodes = nodes;
       } catch (_) { }
     }
 
     function buildCurveSvg() {
-      const vals = state.eqEnabled ? state.basicVals : [0, 0, 0];
       const dbToY = (db) => Math.max(6, Math.min(40, 23 - db * 1.4));
+      if (state.eqPage === 1) {
+        const vals = state.eqEnabled ? state.proVals : [0, 0, 0, 0, 0];
+        const xs = [20, 80, 140, 200, 260];
+        const ys = vals.map(dbToY);
+        let d = `M 4 23 C 10 23, 14 ${ys[0]}, ${xs[0]} ${ys[0]}`;
+        for (let i = 0; i < 4; i++) {
+          const mx = (xs[i] + xs[i + 1]) / 2;
+          d += ` C ${mx} ${ys[i]}, ${mx} ${ys[i + 1]}, ${xs[i + 1]} ${ys[i + 1]}`;
+        }
+        d += ` C 268 ${ys[4]}, 272 23, 276 23`;
+        const dots = xs.map((x, idx) =>
+          `<circle cx="${x}" cy="${ys[idx]}" r="${idx === state.activeBandIdx && state.activeBandMode === 'pro' ? '3.8' : '2.8'}" fill="${idx === state.activeBandIdx && state.activeBandMode === 'pro' ? 'var(--accent)' : 'var(--card)'}" stroke="var(--accent)" stroke-width="2"/>`
+        ).join('');
+        return `
+          <line x1="0" y1="23" x2="280" y2="23" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 4"/>
+          <path d="${d} L 276 46 L 4 46 Z" fill="var(--accent-soft)" opacity="${state.eqEnabled ? '1' : '0.35'}"/>
+          <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" opacity="${state.eqEnabled ? '1' : '0.45'}"/>
+          ${dots}
+        `;
+      }
+      const vals = state.eqEnabled ? state.basicVals : [0, 0, 0];
       const y1 = dbToY(vals[0]), y2 = dbToY(vals[1]), y3 = dbToY(vals[2]);
       const d = `M 4 23 C 30 23, 38 ${y1}, 62 ${y1} C 95 ${y1}, 115 ${y2}, 145 ${y2} C 175 ${y2}, 198 ${y3}, 224 ${y3} C 248 ${y3}, 260 23, 276 23`;
       return `
         <line x1="0" y1="23" x2="280" y2="23" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 4"/>
         <path d="${d} L 276 46 L 4 46 Z" fill="var(--accent-soft)" opacity="${state.eqEnabled ? '1' : '0.35'}"/>
         <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" opacity="${state.eqEnabled ? '1' : '0.45'}"/>
-        <circle cx="62" cy="${y1}" r="3.4" fill="var(--accent)"/>
-        <circle cx="145" cy="${y2}" r="3" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
-        <circle cx="224" cy="${y3}" r="3" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="62" cy="${y1}" r="3.4" fill="${state.activeBandIdx === 0 ? 'var(--accent)' : 'var(--card)'}" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="145" cy="${y2}" r="3.2" fill="${state.activeBandIdx === 1 ? 'var(--accent)' : 'var(--card)'}" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="224" cy="${y3}" r="3.2" fill="${state.activeBandIdx === 2 ? 'var(--accent)' : 'var(--card)'}" stroke="var(--accent)" stroke-width="2"/>
       `;
     }
 
@@ -1930,10 +2676,16 @@
     function render() {
       const phone = document.getElementById('phone');
       phone.className = 'phone' + (state.dark ? ' dark' : '');
+      const topoLayer = document.getElementById('topoBgLayer');
+      if (topoLayer && !topoLayer.dataset.ready) {
+        topoLayer.innerHTML = TOPO_SVG;
+        topoLayer.dataset.ready = '1';
+      }
+      const shell = document.getElementById('appShell') || phone;
       const s = T();
 
       if (state.modal === 'soundtest') {
-        phone.innerHTML = TOPO_SVG + renderSoundTest() + toastHtml();
+        shell.innerHTML = renderSoundTest() + toastHtml();
         return;
       }
 
@@ -1942,11 +2694,13 @@
       if (state.modal === 'ai') modalHtml = renderAiModal();
       if (state.modal === 'savesync') modalHtml = renderSaveModal();
       if (state.modal === 'player') modalHtml = renderPlayerDrawer();
+      if (state.modal === 'confirmReset') modalHtml = renderConfirmModal('reset');
+      if (state.modal === 'confirmDelete') modalHtml = renderConfirmModal('delete');
+      if (state.modal === 'editSync') modalHtml = renderEditSyncModal();
 
       const hideMiniPlayer = (state.tab === 1 && state.drawerOpen);
 
-      phone.innerHTML = `
-        ${TOPO_SVG}
+      shell.innerHTML = `
         <div class="status-bar"><span class="num-mono">9:41</span><span class="num-mono">5G · 86%</span></div>
         <div class="top-bar">
           <div class="brand-wordmark">
@@ -1967,15 +2721,24 @@
           </div>
         </div>
 
-        <div class="bottom-dock">
+        <div class="bottom-dock" style="${hideMiniPlayer ? 'z-index:28;' : ''}">
           ${hideMiniPlayer ? '' : `
             <div class="mini-player ${state.tab === 1 ? 'on-sheet' : ''}" id="miniPlayer">
-              <div class="album-art">${ICONS.music}</div>
-              <div class="track-meta" onclick="openModal('player')">
-                <div class="track-name">${state.globalBeta ? s.globalRunning : `${trackTitle(t)} · <span class="num-mono" style="font-size:10px;color:var(--text-muted);">${t.dur}</span>`}</div>
+              <div class="mini-top-row">
+                <div class="album-art">${ICONS.music}</div>
+                <div class="track-meta" onclick="openModal('player')">
+                  <div class="track-name">${state.globalBeta ? s.globalRunning : trackTitle(t)}</div>
+                </div>
+                <button class="mini-btn" onclick="openModal('player')" title="${s.playerTitle}">${ICONS.chevUp}</button>
+                <button class="mini-btn play" onclick="togglePlay()">${state.playing ? ICONS.pause : ICONS.play}</button>
               </div>
-              <button class="mini-btn" onclick="openModal('player')" title="${s.playerTitle}">${ICONS.chevUp}</button>
-              <button class="mini-btn play" onclick="togglePlay()">${state.playing ? ICONS.pause : ICONS.play}</button>
+              ${state.globalBeta ? '' : `
+                <div class="mini-seek-row">
+                  <span class="num-mono" id="seekCurTime" style="font-size:9.5px;color:var(--text-muted);">${fmtTime(state.trackSec)}</span>
+                  <input class="mini-seek" id="miniSeekInput" type="range" min="0" max="${t.durSec}" value="${state.trackSec}" oninput="seekTrack(this.value)" />
+                  <span class="num-mono" style="font-size:9.5px;color:var(--text-muted);">${fmtTime(t.durSec)}</span>
+                </div>
+              `}
             </div>
           `}
 
@@ -1986,6 +2749,7 @@
           </div>
         </div>
 
+        ${hideMiniPlayer ? renderFinderSheetOverlay() : ''}
         ${modalHtml}
         ${toastHtml()}
       `;
@@ -1998,206 +2762,209 @@
     function renderTab1() {
       const s = T();
       const contexts = [
-        { k: 'standard', i: ICONS.music },
+        { k: 'custom', i: ICONS.sliders },
         { k: 'night', i: ICONS.moon },
         { k: 'street', i: ICONS.walk },
         { k: 'fps', i: ICONS.target }
       ];
 
-      if (!state.drawerOpen) {
-        const photoUrl = state.customPhotos[state.selectedHeadphone.id];
-        return `
-          <div class="hero-showcase" id="tab1HeroLg">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-              <div>
-                <button class="status-pill" onclick="toggleSpeaker()">
-                  <span class="dot ${state.speakerMode ? 'warn' : ''}"></span>
-                  ${state.speakerMode ? s.speaker : s.connected}
-                </button>
-                <div class="hero-name">${state.selectedHeadphone.name}</div>
-                ${state.speakerMode ? `<div class="speaker-warn">${s.speakerBanner}</div>` : ''}
-              </div>
-              <div class="db-pill">${fmtDb(state.basicVals[0])}</div>
-            </div>
-
-            <div class="hero-stage">
-              <div class="photo-slot ${photoUrl ? 'has-photo' : ''}" onclick="pickPhotoFile()">
-                ${photoUrl ? `
-                  <img class="hp-photo" src="${photoUrl}" alt="${state.selectedHeadphone.name}" />
-                  <span class="photo-clear" onclick="event.stopPropagation();clearPhoto('${state.selectedHeadphone.id}')">${s.removePhoto}</span>
-                ` : `
-                  <div class="photo-slot-ring">
-                    ${slotIconFor(state.selectedHeadphone.type)}
-                    <div class="photo-slot-badge">${ICONS.plusImg}<span>${s.pngSlot}</span></div>
-                  </div>
-                `}
-              </div>
-            </div>
-
-            <div>
-              <div class="section-label" style="margin-bottom:7px;padding-left:2px;">${s.envLabel}</div>
-              <div class="ctx-grid">
-                ${contexts.map(c => `
-                  <button class="ctx-tile ${state.contextKey === c.k ? 'active' : ''}" onclick="setContext('${c.k}')">
-                    ${c.i}<span>${s.env[c.k]}</span>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-
-          <div class="wave-sheet-wrap" id="drawerPeek" onclick="toggleDrawer(true)">
-            ${WAVE_CAP_SVG(false)}
-            <div class="finder-sheet">
-              <div class="search-row">
-                <div class="search-box">${ICONS.search}<span style="font-size:12px;color:var(--text-muted);">${s.findPeek}</span></div>
-                <div class="filter-square">${ICONS.chevUp}</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      const filtered = HEADPHONES.filter(h =>
-        (state.filterKey === 'all' || h.type === state.filterKey) &&
-        h.name.toLowerCase().includes(state.search.toLowerCase())
-      );
-      const filterKeys = ['all', 'In-ear', 'TWS', 'over'];
-
+      const customUrl = state.customPhotos[state.selectedHeadphone.id];
+      const photoUrl = customUrl || CLOUD_PHOTOS[state.selectedHeadphone.type] || CLOUD_PHOTOS['In-ear'];
       return `
-        <div class="wave-sheet-wrap expanded" id="drawerFull">
+        <div class="hero-showcase" id="tab1HeroLg">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div style="min-width:0;flex:1;">
+              <button class="status-pill" onclick="toggleSpeaker()">
+                <span class="dot ${state.speakerMode ? 'warn' : (state.eqEnabled ? '' : 'muted')}"></span>
+                ${state.speakerMode ? s.speaker : (state.eqEnabled ? s.connected : s.connectedOriginal)}
+              </button>
+              <div class="hero-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${state.selectedHeadphone.name}</div>
+              ${state.speakerMode ? `<div class="speaker-warn">${s.speakerBanner}</div>` : ''}
+            </div>
+            ${renderMasterToggle()}
+          </div>
+
+          <div class="hero-stage">
+            <div class="hero-wave-ring outer"></div>
+            <div class="hero-wave-ring"></div>
+            <div class="photo-slot has-photo" onclick="pickPhotoFile()">
+              <img class="hp-photo ${customUrl ? 'cutout' : ''}" src="${photoUrl}" alt="${state.selectedHeadphone.name}" />
+              ${customUrl
+                ? `<span class="photo-clear" onclick="event.stopPropagation();clearPhoto('${state.selectedHeadphone.id}')">${ICONS.reset}</span>`
+                : `<div class="photo-slot-badge">${ICONS.plusImg}<span>${s.changePhoto}</span></div>`}
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label" style="margin-bottom:7px;padding-left:2px;">${s.envLabel}</div>
+            <div class="ctx-grid ${state.eqEnabled ? '' : 'eq-off'}">
+              ${contexts.map(c => `
+                <button class="ctx-tile ${state.contextKey === c.k ? 'active' : ''}" onclick="setContext('${c.k}')">
+                  ${c.i}<span>${s.env[c.k]}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="wave-sheet-wrap" id="drawerPeek" onclick="toggleDrawer(true)">
           ${WAVE_CAP_SVG(false)}
           <div class="finder-sheet">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div class="row-left">
-                <div class="row-ico" style="background:var(--card-soft);">${ICONS.headphones}</div>
-                <div>
-                  <div class="font-geo" style="font-size:18px;font-weight:700;">${s.drawerTitle}</div>
-                  <div class="item-sub">${s.drawerSub}</div>
-                </div>
-              </div>
-              <button class="icon-btn" style="box-shadow:none;background:var(--card-soft);border:none;" onclick="toggleDrawer(false)">${ICONS.chevDown}</button>
-            </div>
-
             <div class="search-row">
-              <div class="search-box">${ICONS.search}<input type="text" placeholder="${s.searchPh}" value="${state.search}" oninput="setSearch(this.value)" /></div>
-              <button class="filter-square" onclick="cycleFilter()">${ICONS.filter}</button>
-            </div>
-
-            <div class="chips-row">${filterKeys.map(fk => `<button class="chip ${state.filterKey === fk ? 'active' : ''}" onclick="setFilter('${fk}')">${s.filters[fk]}</button>`).join('')}</div>
-
-            <div class="list-scroll">
-              ${filtered.map(h => {
-        const sel = h.id === state.selectedHeadphone.id;
-        return `
-                  <button class="device-card ${sel ? 'selected' : ''}" onclick="pickHeadphone('${h.id}')">
-                    <div class="row-left">
-                      <div class="row-ico">${iconFor(h.type)}</div>
-                      <div><div class="item-title">${h.name}</div><div class="item-sub">${typeLabel(h.type)} · ${h.src.toUpperCase()}</div></div>
-                    </div>
-                    ${sel ? `<div class="sel-pill">${ICONS.miniWave(true)}<span>${s.using}</span></div>` : `<span class="num-mono" style="font-size:11px;font-weight:600;color:var(--accent);">${s.pick}</span>`}
-                  </button>
-                `;
-      }).join('')}
+              <div class="search-box">${ICONS.search}<span style="font-size:12px;color:var(--text-muted);">${s.findPeek}</span></div>
+              <div class="filter-square">${ICONS.chevUp}</div>
             </div>
           </div>
         </div>
       `;
     }
 
+    function renderFinderSheetOverlay() {
+      const s = T();
+      let filtered = HEADPHONES.filter(h =>
+        (state.filterKey === 'all' || h.type === state.filterKey) &&
+        h.name.toLowerCase().includes(state.search.toLowerCase())
+      );
+      if (state.sortMode === 'az') filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+      if (state.sortMode === 'za') filtered = [...filtered].sort((a, b) => b.name.localeCompare(a.name));
+      const filterKeys = ['all', 'In-ear', 'TWS', 'over'];
+
+      return `
+        <div class="overlay-dim" onclick="if(event.target===this)toggleDrawer(false)">
+          <div class="modal-wrap" id="drawerFull" style="height:88%;display:flex;flex-direction:column;">
+            ${WAVE_CAP_SVG(false)}
+            <div class="finder-sheet" style="flex:1;padding:4px 20px 80px;overflow:hidden;cursor:default;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="row-left">
+                  <div class="row-ico" style="background:var(--card-soft);">${ICONS.headphones}</div>
+                  <div>
+                    <div class="font-geo" style="font-size:18px;font-weight:700;">${s.drawerTitle}</div>
+                    <div class="item-sub">${s.drawerSub}</div>
+                  </div>
+                </div>
+                <button class="icon-btn" style="box-shadow:none;background:var(--card-soft);border:none;" onclick="toggleDrawer(false)">${ICONS.chevDown}</button>
+              </div>
+
+              <div class="search-row">
+                <div class="search-box">${ICONS.search}<input type="text" placeholder="${s.searchPh}" value="${state.search}" oninput="setSearch(this.value)" /></div>
+                <button class="filter-square" onclick="cycleSort()" title="${s.sortLabels[state.sortMode]}">${ICONS.sortAz}</button>
+              </div>
+
+              <div class="chips-row">${filterKeys.map(fk => `<button class="chip ${state.filterKey === fk ? 'active' : ''}" onclick="setFilter('${fk}')">${s.filters[fk]}</button>`).join('')}</div>
+
+              <div class="list-scroll">
+                ${filtered.map(h => {
+          const sel = h.id === state.selectedHeadphone.id;
+          return `
+                    <button class="device-card ${sel ? 'selected' : ''}" onclick="pickHeadphone('${h.id}')">
+                      <div class="row-left">
+                        <div class="row-ico">${iconFor(h.type)}</div>
+                        <div><div class="item-title">${h.name}</div><div class="item-sub">${typeLabel(h.type)} · ${h.src.toUpperCase()}</div></div>
+                      </div>
+                      ${sel ? `<div class="sel-pill">${ICONS.miniWave(true)}<span>${s.using}</span></div>` : `<span class="pick-pill">${s.pick}</span>`}
+                    </button>
+                  `;
+        }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getDynamicBandMeta() {
+      const s = T();
+      if (state.eqPage === 1) {
+        const freqs = ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'];
+        const i = Math.min(4, Math.max(0, state.activeBandIdx));
+        return {
+          label: `${s.bandActivePrefix}${freqs[i]}`,
+          val: fmtDb(state.proVals[i]).replace(' dB', '')
+        };
+      }
+      const i = Math.min(2, Math.max(0, state.activeBandIdx));
+      return {
+        label: `${s.bandActivePrefix}${s.basicSliders[i].l.toUpperCase()} (${s.basicSliders[i].hz})`,
+        val: fmtDb(state.basicVals[i]).replace(' dB', '')
+      };
+    }
+
     function renderTab2() {
       const s = T();
       const freqs = ['60', '230', '910', '3.6k', '14k'];
+      const dyn = getDynamicBandMeta();
 
       return `
         <div class="backdrop-head">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div class="status-pill"><span class="dot"></span>${s.modePrefix} · ${s.env[state.contextKey].toUpperCase()}</div>
-              <div class="device-subhead" style="margin-top:2px;">${state.selectedHeadphone.name}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div style="min-width:0;flex:1;">
+              <div class="status-pill"><span class="dot ${state.eqEnabled ? '' : 'muted'}"></span>${state.eqEnabled ? `${s.modePrefix} · ${s.env[state.contextKey].toUpperCase()}` : s.bypassedTag}</div>
+              <div class="device-subhead" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${state.selectedHeadphone.name}</div>
             </div>
-            <button class="icon-btn" onclick="resetEq()" title="${s.resetTip}">${ICONS.reset}</button>
+            ${renderMasterToggle()}
           </div>
 
-          <div class="segmented">
-            <div class="seg-slider ${state.eqEnabled ? 'right' : ''}"></div>
-            <button class="seg-item ${!state.eqEnabled ? 'active-sand' : ''}" onclick="setEqEnabled(false)">${s.orig}</button>
-            <button class="seg-item ${state.eqEnabled ? 'active-sand' : ''}" onclick="setEqEnabled(true)">${ICONS.wave}${s.autoEq}</button>
+          <div class="card-tools-row" style="padding-top:0;">
+            <button class="tool-pill" style="background:var(--card);border:1px solid var(--sheet-stroke);box-shadow:var(--shadow-pill);" onclick="openModal('soundtest')">${ICONS.ab}<span>${s.abBtn}</span></button>
+            <button class="tool-pill accent-tint" style="border:1px solid rgba(167,121,98,0.22);box-shadow:var(--shadow-pill);" onclick="openModal('ai')">${ICONS.spark}<span>${s.aiBtn}</span></button>
           </div>
         </div>
 
         <div class="card" id="eqCard" style="display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between;">
-          <div class="eq-monitor">
-            <svg class="eq-curve-box" id="eqCurveSvg" viewBox="0 0 280 46" preserveAspectRatio="none">${buildCurveSvg()}</svg>
-            <div class="eq-scale"><span>60Hz</span><span>250Hz</span><span>1kHz</span><span>4kHz</span><span>14kHz</span></div>
-          </div>
+          <div class="eq-controls-body ${state.eqEnabled ? '' : 'bypassed'}">
+            <div class="eq-monitor">
+              <svg class="eq-curve-box" id="eqCurveSvg" viewBox="0 0 280 46" preserveAspectRatio="none">${buildCurveSvg()}</svg>
+              <div class="eq-scale"><span>${state.eqPage === 1 ? '60Hz' : '60Hz'}</span><span>${state.eqPage === 1 ? '230Hz' : '250Hz'}</span><span>${state.eqPage === 1 ? '910Hz' : '1kHz'}</span><span>${state.eqPage === 1 ? '3.6kHz' : '4kHz'}</span><span>14kHz</span></div>
+            </div>
 
-          <div class="eq-carousel-viewport">
-            <div class="eq-carousel-track" id="eqCarouselTrack" style="transform:translateX(-${state.eqPage * 50}%);">
-              <div class="eq-slide">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <div>
-                    <div class="section-label">${s.mainBass}</div>
-                    <div style="display:flex;align-items:baseline;margin-top:2px;" id="bigBassNum">
-                      <span class="big-num">${fmtDb(state.basicVals[0]).replace(' dB', '')}</span><span class="big-unit">${s.bassUnit}</span>
-                    </div>
-                  </div>
-                  <div class="mini-seg">
-                    <button class="mini-seg-btn ${state.eqPage === 0 ? 'active' : ''}" onclick="setEqPage(0)">${s.basic}</button>
-                    <button class="mini-seg-btn ${state.eqPage === 1 ? 'active' : ''}" onclick="setEqPage(1)">${s.pro}</button>
-                  </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="min-width:0;flex:1;">
+                <div class="section-label" id="dynBandLbl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${dyn.label}</div>
+                <div style="display:flex;align-items:baseline;margin-top:2px;" id="bigBassNum">
+                  <span class="big-num">${dyn.val}</span><span class="big-unit">${s.bassUnit}</span>
                 </div>
-                ${s.basicSliders.map((m, idx) => ({ ...m, i: [ICONS.bass, ICONS.mic, ICONS.sunCtx][idx] })).map((m, idx) => `
-                  <div class="slider-row">
-                    <div class="slider-head">
-                      <span class="slider-lbl">${m.i}${m.l}</span>
-                      <span><span class="slider-hz">${m.hz}</span><span class="val-chip" id="bVal${idx}">${fmtDb(state.basicVals[idx])}</span></span>
-                    </div>
-                    <input class="tactile" type="range" min="-12" max="12" step="0.5" value="${state.basicVals[idx]}" oninput="updateBasic(${idx}, this.value)" />
-                  </div>
-                `).join('')}
               </div>
+              <div class="mini-seg">
+                <button class="mini-seg-btn ${state.eqPage === 0 ? 'active' : ''}" onclick="setEqPage(0)">${s.basic}</button>
+                <button class="mini-seg-btn ${state.eqPage === 1 ? 'active' : ''}" onclick="setEqPage(1)">${s.pro}</button>
+              </div>
+            </div>
 
-              <div class="eq-slide">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <div class="section-label">${s.proLbl}</div>
-                  <div class="mini-seg">
-                    <button class="mini-seg-btn ${state.eqPage === 0 ? 'active' : ''}" onclick="setEqPage(0)">${s.basic}</button>
-                    <button class="mini-seg-btn ${state.eqPage === 1 ? 'active' : ''}" onclick="setEqPage(1)">${s.pro}</button>
-                  </div>
-                </div>
-                <div class="eq-grid">
-                  ${freqs.map((f, idx) => `
-                    <div class="eq-col">
-                      <div class="eq-val" id="pVal${idx}">${fmtDb(state.proVals[idx]).replace(' dB', '')}</div>
-                      <div class="v-wrap"><input class="v-slider" type="range" min="-12" max="12" step="0.5" value="${state.proVals[idx]}" oninput="updatePro(${idx}, this.value)" /></div>
-                      <div class="eq-freq">${f}</div>
+            <div class="eq-carousel-viewport">
+              <div class="eq-carousel-track" id="eqCarouselTrack" style="transform:translateX(-${state.eqPage * 50}%);">
+                <div class="eq-slide basic-slide">
+                  ${s.basicSliders.map((m, idx) => ({ ...m, i: [ICONS.bass, ICONS.mic, ICONS.sunCtx][idx] })).map((m, idx) => `
+                    <div class="slider-row">
+                      <div class="slider-head">
+                        <span class="slider-lbl">${m.i}${m.l}</span>
+                        <span><span class="slider-hz">${m.hz}</span><span class="val-chip" id="bVal${idx}">${fmtDb(state.basicVals[idx])}</span></span>
+                      </div>
+                      <input class="tactile" type="range" min="-12" max="12" step="0.5" value="${state.basicVals[idx]}" ${state.eqEnabled ? '' : 'disabled'} oninput="updateBasic(${idx}, this.value)" />
                     </div>
                   `).join('')}
                 </div>
-                <div class="slider-row">
-                  <div class="slider-head"><span class="slider-lbl">${ICONS.bass}${s.bassBoost}</span><span class="val-chip" id="bbVal">${state.bassBoost}%</span></div>
-                  <input class="tactile" type="range" min="0" max="100" value="${state.bassBoost}" oninput="state.bassBoost=this.value;document.getElementById('bbVal').textContent=this.value+'%';" />
-                </div>
-                <div class="slider-row">
-                  <div class="slider-head"><span class="slider-lbl">${ICONS.wave}${s.virtualizer}</span><span class="val-chip" id="vtVal">${state.virtualizer}%</span></div>
-                  <input class="tactile" type="range" min="0" max="100" value="${state.virtualizer}" oninput="state.virtualizer=this.value;document.getElementById('vtVal').textContent=this.value+'%';" />
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:2px;">
-                  <button class="tool-pill" style="padding:6px 10px;font-size:11px;flex:none;" onclick="showToast(T().toasts.pickMp3)">${ICONS.folder}${s.localMp3}</button>
-                  <div style="display:flex;align-items:center;gap:7px;">
-                    <span style="font-size:11px;font-weight:600;color:var(--text-muted);">${s.globalShort}</span>
-                    <button class="switch ${state.globalBeta ? 'on' : ''}" style="width:36px;height:20px;" onclick="toggleGlobal()"><div class="switch-dot" style="width:14px;height:14px;"></div></button>
+
+                <div class="eq-slide pro-slide">
+                  <div class="eq-grid">
+                    ${freqs.map((f, idx) => `
+                      <div class="eq-col">
+                        <div class="eq-val" id="pVal${idx}">${fmtDb(state.proVals[idx]).replace(' dB', '')}</div>
+                        <div class="v-wrap"><div class="v-zero-line"></div><input class="v-slider" type="range" min="-12" max="12" step="0.5" value="${state.proVals[idx]}" ${state.eqEnabled ? '' : 'disabled'} oninput="updatePro(${idx}, this.value)" /></div>
+                        <div class="eq-freq">${f}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-head"><span class="slider-lbl">${ICONS.bass}${s.bassBoost}</span><span class="val-chip" id="bbVal">${state.bassBoost}%</span></div>
+                    <input class="tactile" type="range" min="0" max="100" value="${state.bassBoost}" ${state.eqEnabled ? '' : 'disabled'} oninput="state.bassBoost=this.value;document.getElementById('bbVal').textContent=this.value+'%';" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-head"><span class="slider-lbl">${ICONS.wave}${s.virtualizer}</span><span class="val-chip" id="vtVal">${state.virtualizer}%</span></div>
+                    <input class="tactile" type="range" min="0" max="100" value="${state.virtualizer}" ${state.eqEnabled ? '' : 'disabled'} oninput="state.virtualizer=this.value;document.getElementById('vtVal').textContent=this.value+'%';" />
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div class="hairline-sep"></div>
-          <div class="card-tools-row">
-            <button class="tool-pill" onclick="openModal('soundtest')">${ICONS.ab}<span>${s.abBtn}</span></button>
-            <button class="tool-pill accent-tint" onclick="openModal('ai')">${ICONS.spark}<span>${s.aiBtn}</span></button>
           </div>
         </div>
       `;
@@ -2205,44 +2972,76 @@
 
     function renderTab3() {
       const s = T();
+      const grouped = {};
+      state.presets.forEach(p => {
+        if (!grouped[p.hp]) grouped[p.hp] = [];
+        grouped[p.hp].push(p);
+      });
+      const folders = Object.entries(grouped);
+
       return `
         <div class="backdrop-head">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
               <div class="status-pill"><span class="dot"></span>${s.cloudLive}</div>
-              <div class="num-display" style="font-size:25px;font-weight:700;letter-spacing:0.06em;margin-top:2px;">${state.syncCode}</div>
+              <div class="num-display" style="font-size:24px;font-weight:700;letter-spacing:0.06em;margin-top:2px;">${state.syncCode}</div>
+              <div style="font-size:10.5px;color:var(--text-muted);margin-top:1px;">${s.syncNote}</div>
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
-              <button class="icon-btn" style="width:32px;height:32px;border-radius:10px;" onclick="editSyncCode()">${ICONS.edit}</button>
-              <button class="db-pill" style="font-size:11px;" onclick="showToast(T().toasts.synced + '('+state.syncCode+')')">${s.syncBtn}</button>
+              <button class="icon-btn" style="width:34px;height:34px;border-radius:11px;" onclick="openModal('editSync')" title="${s.editSyncTitle}">${ICONS.edit}</button>
+              <button class="db-pill" style="font-size:11px;padding:7px 11px;" onclick="showToast(T().toasts.synced + '('+state.syncCode+')')">${s.syncBtn}</button>
             </div>
           </div>
         </div>
 
         <div style="display:flex;gap:8px;flex-shrink:0;">
           <input class="input-box" style="flex:1;padding:10px 12px;background:var(--card);border:1px solid var(--sheet-stroke);box-shadow:var(--shadow-card);" placeholder="${s.enterCode}" value="${state.shareInput}" oninput="state.shareInput=this.value" />
-          <button class="btn primary" style="flex:none;padding:10px 16px;font-size:12px;" onclick="loadShareCode()">${s.loadBtn}</button>
+          <button class="btn primary" style="flex:none;padding:10px 14px;font-size:12px;" onclick="loadShareCode()">${s.loadBtn}</button>
         </div>
 
-        <button class="btn accent" style="flex:none;" onclick="openModal('savesync')">${s.savePresetBtn}</button>
+        <button class="btn slate" style="flex:none;" onclick="openSaveModal()">${s.savePresetBtn}</button>
 
         <div class="list-scroll">
-          ${state.presets.map((p, i) => `
-            <div class="device-card ${i === 0 ? 'selected' : 'floating'}">
-              <div class="row-left" onclick="applyPreset(${i})">
-                <div class="row-ico" style="${i === 0 ? '' : 'background:var(--card-soft);'}">${p.cloud ? ICONS.cloud : ICONS.phone}</div>
-                <div>
-                  <div class="item-title">${presetTitle(p)}</div>
-                  <div class="item-sub">${p.hp} · ${p.cloud ? p.meta : s.localMeta}</div>
-                </div>
+          ${folders.map(([hpName, items]) => {
+        const isOpen = state.openFolders[hpName] !== false;
+        const hasActive = items.some(p => p.id === state.activePresetId);
+        return `
+              <div class="folder-wrap ${hasActive ? 'has-active' : ''}">
+                <button class="folder-head ${hasActive ? 'has-active' : ''}" onclick="toggleFolder('${hpName.replace(/'/g, "\\'")}')">
+                  <div class="row-left">
+                    <div class="row-ico" style="background:var(--card-soft);">${hasActive ? ICONS.miniWave(true) : ICONS.folderOpen}</div>
+                    <div>
+                      <div class="item-title">${hpName}</div>
+                      <div class="item-sub">${items.length} ${s.folderSuffix}</div>
+                    </div>
+                  </div>
+                  <span style="color:var(--text-muted);">${isOpen ? ICONS.chevUp : ICONS.chevDown}</span>
+                </button>
+                ${isOpen ? `
+                  <div class="folder-body">
+                    ${items.map(p => {
+          const isSel = p.id === state.activePresetId;
+          return `
+                        <div class="device-card ${isSel ? 'selected preset-active' : ''}">
+                          <div class="row-left" onclick="applyPreset('${p.id}')">
+                            <div class="row-ico" style="${isSel ? '' : 'background:var(--card);'}">${isSel ? ICONS.miniWave(true) : (p.cloud ? ICONS.cloud : ICONS.phone)}</div>
+                            <div>
+                              <div class="item-title">${presetTitle(p)}</div>
+                              <div class="item-sub">${p.cloud ? p.meta : s.localMeta}</div>
+                            </div>
+                          </div>
+                          <div class="mini-act-row">
+                            <button class="mini-act" onclick="sharePreset('${p.id}')">${ICONS.share}</button>
+                            <button class="mini-act" onclick="askDeletePreset('${p.id}')">${ICONS.trash}</button>
+                          </div>
+                        </div>
+                      `;
+        }).join('')}
+                  </div>
+                ` : ''}
               </div>
-              <div class="mini-act-row">
-                ${i === 0 ? `<div class="sel-pill">${ICONS.miniWave(true)}<span>${s.applying}</span></div>` : ''}
-                <button class="mini-act" onclick="sharePreset(${i})">${ICONS.share}</button>
-                ${i === 0 ? '' : `<button class="mini-act" onclick="deletePreset(${i})">${ICONS.trash}</button>`}
-              </div>
-            </div>
-          `).join('')}
+            `;
+      }).join('')}
         </div>
       `;
     }
@@ -2260,10 +3059,10 @@
               </div>
               <div class="sheet-list">
                 ${TRACKS.map((tr, idx) => `
-                  <button class="sheet-row" style="width:100%;text-align:left;" onclick="state.trackIdx=${idx};state.playing=true;render();">
+                  <button class="sheet-row" style="width:100%;text-align:left;" onclick="state.trackIdx=${idx};state.trackSec=0;state.playing=true;render();">
                     <div class="row-left">
                       <div class="row-ico" style="${idx === state.trackIdx ? 'background:var(--accent);color:#FFF;' : ''}">${ICONS.music}</div>
-                      <div><div class="item-title">${trackTitle(tr)}</div><div class="item-sub">${tr.dur}</div></div>
+                      <div><div class="item-title">${trackTitle(tr)}</div><div class="item-sub">${fmtTime(tr.durSec)}</div></div>
                     </div>
                     ${idx === state.trackIdx ? `<span style="color:var(--accent);">${ICONS.check}</span>` : ''}
                   </button>
@@ -2287,56 +3086,63 @@
       const l = T();
       const s = l.abSteps[state.abStep - 1];
       const chosen = state.abChoices[state.abStep];
-      const deltaDb = (chosen === 'B' ? '+3.0' : '+0.0');
+      const bVal = state.abDeltas[state.abStep];
+      const deltaDb = chosen === 'B' ? `+${bVal.toFixed(1)}` : '+0.0';
 
       return `
         <div class="status-bar"><span class="num-mono">9:41</span><span class="num-mono">5G · 86%</span></div>
         <div class="top-bar" style="padding-bottom:8px;">
-          <button class="icon-btn" onclick="closeModal()">${ICONS.back}</button>
+          <button class="icon-btn" onclick="stopAbAudio();closeModal()">${ICONS.back}</button>
           <div class="font-geo" style="font-size:16px;font-weight:700;">${l.abTitle}</div>
-          <div class="num-mono" style="width:34px;font-size:12px;font-weight:600;color:var(--text-muted);text-align:right;">${state.abStep}/3</div>
+          <div class="num-mono" style="width:34px;font-size:12px;font-weight:600;color:var(--text-muted);text-align:right;">${state.abStep}/5</div>
         </div>
         <div class="tab-page modular" style="width:100%;justify-content:space-between;padding-bottom:20px;">
           <div>
-            <div style="display:flex;gap:6px;">
-              ${[1, 2, 3].map(n => `<div style="flex:1;height:5px;border-radius:999px;background:${n <= state.abStep ? 'var(--accent)' : 'var(--track)'};"></div>`).join('')}
+            <div style="display:flex;gap:5px;">
+              ${[1, 2, 3, 4, 5].map(n => `<div style="flex:1;height:5px;border-radius:999px;background:${n <= state.abStep ? 'var(--accent)' : 'var(--track)'};"></div>`).join('')}
             </div>
             <div style="display:flex;align-items:center;gap:12px;margin-top:14px;">
               <div class="row-ico" style="width:42px;height:42px;border-radius:13px;background:var(--card);box-shadow:var(--shadow-pill);">${ICONS[s.iconKey]}</div>
               <div>
-                <div class="font-geo" style="font-size:22px;font-weight:700;">${s.title}</div>
+                <div class="font-geo" style="font-size:20px;font-weight:700;">${s.title}</div>
                 <div class="item-sub" style="font-family:inherit;">${l.abHint}</div>
               </div>
             </div>
           </div>
 
           <div class="ab-track-bar">
-            <div class="row-left" onclick="playAbTone(${state.abStep}, '${chosen}')">
+            <div class="row-left" onclick="state.abPlaying=true;playAbTone(${state.abStep}, '${chosen}');render();">
               <div class="row-ico" style="background:var(--accent-soft);color:var(--accent);">${ICONS.music}</div>
               <div>
                 <div style="font-size:12.5px;font-weight:700;">${s.track} · <span class="num-mono" style="color:var(--accent);font-size:11px;">${s.freq}</span></div>
-                <div class="item-sub">${state.abPlaying ? `${l.previewing} ${chosen}` : l.paused}</div>
+                <div class="item-sub">${state.abPlaying ? `${l.previewing} ${chosen} (${chosen === 'B' ? '+' + bVal.toFixed(1) : '+0.0'} dB)` : l.paused}</div>
               </div>
             </div>
-            <button class="mini-btn play" onclick="state.abPlaying=!state.abPlaying;if(state.abPlaying)playAbTone(${state.abStep},'${chosen}');render();">${state.abPlaying ? ICONS.pause : ICONS.play}</button>
+            <button class="mini-btn play" onclick="state.abPlaying=!state.abPlaying;if(state.abPlaying)playAbTone(${state.abStep},'${chosen}');else stopAbAudio();render();">${state.abPlaying ? ICONS.pause : ICONS.play}</button>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:11px;">
+          <div style="display:flex;flex-direction:column;gap:10px;">
             <button class="ab-card ${chosen === 'A' ? 'selected' : ''}" onclick="pickAb('A')">
               <div class="row-left">
-                <div class="row-ico" style="${chosen === 'A' ? 'background:rgba(255,255,255,0.22);color:#FFF;' : 'background:var(--card-soft);'}">${chosen === 'A' ? ICONS.miniWave(state.abPlaying) : ICONS.wave}</div>
+                <div class="row-ico font-geo" style="font-size:16px;font-weight:700;${chosen === 'A' ? 'background:rgba(255,255,255,0.22);color:#FFF;' : 'background:var(--card-soft);color:var(--text);'}">A</div>
                 <div><div class="section-label" style="margin-bottom:2px;${chosen === 'A' ? 'color:var(--sel-muted);' : ''}">${l.sample} A ${chosen === 'A' ? '· ' + l.activeTag : ''}</div><div style="font-size:15px;font-weight:700;">${s.a[0]}</div><div class="item-sub">${s.a[1]}</div></div>
               </div>
-              <div class="mini-btn ${chosen === 'A' ? 'play' : ''}" style="${chosen === 'A' ? 'background:rgba(255,255,255,0.24);' : ''}">${chosen === 'A' ? ICONS.pause : ICONS.play}</div>
+              ${chosen === 'A' ? `<div class="sel-pill">${ICONS.miniWave(state.abPlaying)}</div>` : ''}
             </button>
 
-            <button class="ab-card ${chosen === 'B' ? 'selected' : ''}" onclick="pickAb('B')">
-              <div class="row-left">
-                <div class="row-ico" style="${chosen === 'B' ? 'background:rgba(255,255,255,0.22);color:#FFF;' : 'background:var(--card-soft);'}">${chosen === 'B' ? ICONS.miniWave(state.abPlaying) : ICONS[s.iconKey]}</div>
-                <div><div class="section-label" style="margin-bottom:2px;color:${chosen === 'B' ? 'var(--sel-muted)' : 'var(--accent)'};">${l.sample} B ${chosen === 'B' ? '· ' + l.activeTag : ''}</div><div style="font-size:15px;font-weight:700;">${s.b[0]}</div><div class="item-sub">${s.b[1]}</div></div>
+            <div class="ab-card ${chosen === 'B' ? 'selected' : ''}" style="flex-direction:column;align-items:stretch;gap:8px;cursor:pointer;" onclick="pickAb('B')">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="row-left">
+                  <div class="row-ico font-geo" style="font-size:16px;font-weight:700;${chosen === 'B' ? 'background:rgba(255,255,255,0.22);color:#FFF;' : 'background:var(--card-soft);color:var(--accent);'}">B</div>
+                  <div><div class="section-label" style="margin-bottom:2px;color:${chosen === 'B' ? 'var(--sel-muted)' : 'var(--accent)'};">${l.sample} B ${chosen === 'B' ? '· ' + l.activeTag : ''}</div><div style="font-size:15px;font-weight:700;">${s.b[0]}</div><div class="item-sub">+${bVal.toFixed(1)} dB @ ${s.freq.split(' ')[0]}</div></div>
+                </div>
+                ${chosen === 'B' ? `<div class="sel-pill">${ICONS.miniWave(state.abPlaying)}</div>` : ''}
               </div>
-              <div class="mini-btn ${chosen === 'B' ? 'play' : ''}" style="${chosen === 'B' ? 'background:rgba(255,255,255,0.24);' : ''}">${chosen === 'B' ? ICONS.pause : ICONS.play}</div>
-            </button>
+              <div class="ab-fine-row" onclick="event.stopPropagation()">
+                <button class="ab-fine-btn" style="${chosen === 'B' ? 'background:rgba(255,255,255,0.2);color:#FFF;' : ''}" onclick="nudgeAbDelta(-1)">${l.abLower}</button>
+                <button class="ab-fine-btn" style="${chosen === 'B' ? 'background:rgba(255,255,255,0.2);color:#FFF;' : ''}" onclick="nudgeAbDelta(1)">${l.abHigher}</button>
+              </div>
+            </div>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;">
@@ -2351,7 +3157,7 @@
 
           <div class="btn-row" style="flex:none;">
             <button class="btn" onclick="prevAb()">${state.abStep === 1 ? l.skip : l.back}</button>
-            <button class="btn primary" onclick="nextAb()">${state.abStep < 3 ? `${l.next} (${state.abStep + 1}/3)` : l.apply}</button>
+            <button class="btn primary" onclick="nextAb()">${state.abStep < 5 ? `${l.next} (${state.abStep + 1}/5)` : l.apply}</button>
           </div>
         </div>
       `;
@@ -2359,6 +3165,8 @@
 
     function renderAiModal() {
       const s = T();
+      const explain = state.lang === 'vi' ? state.aiExplainVi : state.aiExplainEn;
+      const matchedWp = WAVELET_PRESETS.find(w => w.id === state.aiPresetMatch) || WAVELET_PRESETS[1];
       return `
         <div class="overlay-dim" onclick="if(event.target===this)closeModal()">
           <div class="modal-wrap">
@@ -2368,14 +3176,34 @@
                 <div style="display:flex;align-items:center;gap:8px;"><div class="row-ico" style="background:var(--card-soft);width:28px;height:28px;">${ICONS.spark}</div><div class="font-geo" style="font-size:16px;font-weight:700;">${s.aiTitle}</div></div>
                 <button class="num-mono" style="font-size:11px;font-weight:600;color:var(--text-muted);" onclick="closeModal()">${s.close}</button>
               </div>
-              <textarea class="input-box" rows="2" oninput="state.aiInput=this.value">${state.aiInput}</textarea>
-              <div class="chips-row">${s.aiChips.map((c, idx) => `<button class="chip ${((idx === 0 && state.aiMood === 'edm') || (idx === 1 && state.aiMood === 'warm') || (idx === 2 && state.aiMood === 'smooth')) ? 'active' : ''}" style="background:var(--card-soft);" onclick="runAiChip('${c}')">${c}</button>`).join('')}</div>
+              <div class="ai-input-wrap">
+                <textarea class="input-box" rows="2" placeholder="${s.aiPlaceholder}" oninput="state.aiInput=this.value">${state.aiInput}</textarea>
+                <button class="ai-send-btn" onclick="runAiPrompt(state.aiInput)" title="${s.aiTitle}">${ICONS.send}</button>
+              </div>
+              <div class="chips-row">${s.aiChips.map((c, idx) => `<button class="chip ${((idx === 0 && state.aiMood === 'edm') || (idx === 1 && state.aiMood === 'warm') || (idx === 2 && state.aiMood === 'smooth') || (idx === 3 && state.aiMood === 'fps')) ? 'active' : ''}" style="background:var(--card-soft);" onclick="runAiPrompt('${c}')">${c}</button>`).join('')}</div>
+              <div>
+                <div class="section-label" style="margin-bottom:5px;">${s.presetQuickLabel}</div>
+                <div class="ai-preset-list" id="aiPresetList">
+                  ${WAVELET_PRESETS.filter(w => !w.custom).map(wp => {
+                    const dbSummary = wp.basic.map(x => (x > 0 ? '+' : '') + x.toFixed(1)).join('/');
+                    return `
+                      <button class="ai-preset-row ${state.aiPresetMatch === wp.id ? 'active' : ''}" onclick="pickAiPreset('${wp.id}')">
+                        <div class="ai-preset-meta">
+                          <div class="ai-preset-title">${presetChipName(wp)}</div>
+                          <div class="ai-preset-desc">${wp.desc[state.lang] || wp.desc.vi}</div>
+                        </div>
+                        <span class="ai-preset-db">${dbSummary}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
               <div class="card-soft">
-                <div class="section-label" style="margin-bottom:4px;color:var(--accent);">AI · ${state.aiAdj}</div>
-                <div style="font-size:12px;line-height:1.45;">${s.aiTexts[state.aiMood]}</div>
+                <div class="section-label" style="margin-bottom:4px;color:var(--accent);">${s.aiPresetPrefix}${presetChipName(matchedWp).toUpperCase()} · ${state.aiAdj}</div>
+                <div style="font-size:12px;line-height:1.45;">${explain}</div>
               </div>
               <div class="btn-row">
-                <button class="btn" style="background:var(--card-soft);box-shadow:none;" onclick="runAiChip(state.aiInput)">${s.retry}</button>
+                <button class="btn" style="background:var(--card-soft);box-shadow:none;" onclick="runAiPrompt(state.aiInput)">${s.retry}</button>
                 <button class="btn accent" onclick="applyAi()">${s.apply}</button>
               </div>
             </div>
@@ -2396,14 +3224,57 @@
                 <button class="num-mono" style="font-size:11px;font-weight:600;color:var(--text-muted);" onclick="closeModal()">${s.cancel}</button>
               </div>
               <input id="presetNameInput" class="input-box" value="${state.selectedHeadphone.name} — ${s.customSuffix}" />
-              <div style="background:var(--card-soft);border-radius:16px;padding:14px;text-align:center;">
-                <div class="section-label">${s.shareCode}</div>
-                <div class="num-mono" style="font-size:28px;font-weight:700;letter-spacing:0.2em;color:var(--accent);margin-top:4px;">EQ7392</div>
-                <button class="num-mono" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:600;color:var(--text-muted);" onclick="showToast(T().toasts.copied)">${ICONS.copy}<span>${s.copyCode}</span></button>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 2px;">
+                <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;">${ICONS.cloud}${s.cloudToggle}</span>
+                <button class="switch ${state.saveCloud ? 'on' : ''}" onclick="state.saveCloud=!state.saveCloud;render();"><div class="switch-dot"></div></button>
               </div>
+              ${state.saveCloud ? `
+                <div style="background:var(--card-soft);border-radius:16px;padding:13px;text-align:center;">
+                  <div class="section-label">${s.shareCode}</div>
+                  <div class="num-mono" style="font-size:26px;font-weight:700;letter-spacing:0.2em;color:var(--accent);margin-top:4px;">${state.pendingShareCode}</div>
+                  <button class="num-mono" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:600;color:var(--text-muted);" onclick="showToast(T().toasts.copied + '${state.pendingShareCode}')">${ICONS.copy}<span>${s.copyCode}</span></button>
+                </div>
+              ` : ''}
+              <button class="btn primary" onclick="savePreset()">${s.saveBtnFinal}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderConfirmModal(kind) {
+      const s = T();
+      const isReset = kind === 'reset';
+      return `
+        <div class="overlay-dim" onclick="if(event.target===this)closeModal()">
+          <div class="modal-wrap">
+            ${WAVE_CAP_SVG(true)}
+            <div class="modal-sheet">
+              <div class="font-geo" style="font-size:17px;font-weight:700;">${isReset ? s.confirmResetTitle : s.confirmDelTitle}</div>
+              <div style="font-size:13px;line-height:1.45;color:var(--text-muted);">${isReset ? s.confirmResetMsg : s.confirmDelMsg}</div>
               <div class="btn-row">
-                <button class="btn" style="background:var(--card-soft);box-shadow:none;" onclick="savePreset(false)">${s.saveLocal}</button>
-                <button class="btn primary" onclick="savePreset(true)">${s.saveSync}</button>
+                <button class="btn" style="background:var(--card-soft);box-shadow:none;" onclick="closeModal()">${s.cancel}</button>
+                <button class="btn ${isReset ? 'accent' : 'primary'}" onclick="${isReset ? 'confirmResetEq()' : 'confirmDeletePreset()'}">${isReset ? s.confirmBtnReset : s.confirmBtnDel}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEditSyncModal() {
+      const s = T();
+      return `
+        <div class="overlay-dim" onclick="if(event.target===this)closeModal()">
+          <div class="modal-wrap">
+            ${WAVE_CAP_SVG(true)}
+            <div class="modal-sheet">
+              <div class="font-geo" style="font-size:16px;font-weight:700;">${s.editSyncTitle}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${s.editSyncHint}</div>
+              <input id="syncCodeInput" class="input-box num-mono" style="text-transform:uppercase;font-weight:700;letter-spacing:0.1em;" value="${state.syncCode}" />
+              <div class="btn-row">
+                <button class="btn" style="background:var(--card-soft);box-shadow:none;" onclick="closeModal()">${s.cancel}</button>
+                <button class="btn accent" onclick="confirmEditSync()">${s.confirmBtnSave}</button>
               </div>
             </div>
           </div>
@@ -2485,17 +3356,53 @@
     window.toggleDrawer = (open) => { state.drawerOpen = open; render(); };
     window.setEqPage = (p) => { state.eqPage = p; render(); };
     window.setEqEnabled = (e) => { state.eqEnabled = e; render(); showToast(e ? T().toasts.eqOn : T().toasts.eqOff); };
+    window.toggleMasterEq = () => { setEqEnabled(!state.eqEnabled); };
     window.togglePlay = () => { state.playing = !state.playing; render(); };
     window.toggleGlobal = () => { state.globalBeta = !state.globalBeta; if (state.globalBeta) state.playing = false; render(); showToast(state.globalBeta ? T().toasts.globalOn : T().toasts.globalOff); };
     window.setFilter = (fk) => { state.filterKey = fk; render(); };
-    window.cycleFilter = () => {
-      const keys = ['all', 'In-ear', 'TWS', 'over'];
-      state.filterKey = keys[(keys.indexOf(state.filterKey) + 1) % keys.length];
+    window.cycleSort = () => {
+      const modes = ['default', 'az', 'za'];
+      state.sortMode = modes[(modes.indexOf(state.sortMode) + 1) % modes.length];
       render();
-      showToast(T().toasts.filter + T().filters[state.filterKey]);
+      showToast(T().toasts.sort + T().sortLabels[state.sortMode]);
+    };
+    window.seekTrack = (val) => {
+      state.trackSec = Number(val);
+      const el = document.getElementById('seekCurTime');
+      if (el) el.textContent = fmtTime(state.trackSec);
     };
     window.setSearch = (s) => { state.search = s; render(); };
-    window.setContext = (ck) => { state.contextKey = ck; render(); showToast(T().toasts.env + T().env[ck]); };
+    window.setContext = (ck) => {
+      if (!state.eqEnabled) { showToast(T().toasts.eqOffLock); return; }
+      state.contextKey = ck;
+      render();
+      showToast(T().toasts.env + T().env[ck]);
+    };
+    window.pickWaveletPreset = (id) => {
+      if (!state.eqEnabled) { showToast(T().toasts.eqOffLock); return; }
+      const wp = WAVELET_PRESETS.find(x => x.id === id);
+      if (!wp) return;
+      state.waveletPreset = id;
+      if (!wp.custom) {
+        state.basicVals = [...wp.basic];
+        state.proVals = [...wp.bands5];
+        if (wp.bassBoost !== undefined) state.bassBoost = wp.bassBoost;
+        if (wp.virtualizer !== undefined) state.virtualizer = wp.virtualizer;
+      }
+      render();
+      showToast(T().toasts.waveletApplied + presetChipName(wp));
+    };
+    window.pickAiPreset = (id) => {
+      const wp = WAVELET_PRESETS.find(x => x.id === id);
+      if (!wp || wp.custom) return;
+      state.aiPresetMatch = wp.id;
+      state.aiVec3 = [...wp.basic];
+      state.aiVec5 = [...wp.bands5];
+      state.aiAdj = wp.basic.map(x => (x > 0 ? '+' : '') + x.toFixed(1)).join(' / ') + ' dB';
+      state.aiExplainVi = 'Preset có sẵn "' + wp.name.vi + '" sẵn sàng áp dụng cho tai nghe ' + state.selectedHeadphone.name + '.';
+      state.aiExplainEn = 'Built-in "' + wp.name.en + '" curve ready for ' + state.selectedHeadphone.name + '.';
+      render();
+    };
     window.pickHeadphone = (id) => {
       const h = HEADPHONES.find(x => x.id === id);
       if (!h) return;
@@ -2507,95 +3414,248 @@
       showToast(T().toasts.loadedHp + h.name);
     };
     window.updateBasic = (i, v) => {
+      if (!state.eqEnabled) return;
       state.basicVals[i] = Number(v);
+      state.waveletPreset = 'custom';
+      state.activeBandMode = 'basic';
+      state.activeBandIdx = i;
       const lbl = document.getElementById('bVal' + i);
       if (lbl) lbl.textContent = fmtDb(v);
-      if (i === 0) {
-        const big = document.getElementById('bigBassNum');
-        if (big) big.innerHTML = `<span class="big-num">${fmtDb(v).replace(' dB', '')}</span><span class="big-unit">${T().bassUnit}</span>`;
-      }
+      const dyn = getDynamicBandMeta();
+      const dynLbl = document.getElementById('dynBandLbl');
+      if (dynLbl) dynLbl.textContent = dyn.label;
+      const big = document.getElementById('bigBassNum');
+      if (big) big.innerHTML = `<span class="big-num">${dyn.val}</span><span class="big-unit">${T().bassUnit}</span>`;
       const curve = document.getElementById('eqCurveSvg');
       if (curve) curve.innerHTML = buildCurveSvg();
     };
     window.updatePro = (i, v) => {
+      if (!state.eqEnabled) return;
       state.proVals[i] = Number(v);
+      state.waveletPreset = 'custom';
+      state.activeBandMode = 'pro';
+      state.activeBandIdx = i;
       const lbl = document.getElementById('pVal' + i);
       if (lbl) lbl.textContent = fmtDb(v);
+      const dyn = getDynamicBandMeta();
+      const dynLbl = document.getElementById('dynBandLbl');
+      if (dynLbl) dynLbl.textContent = dyn.label;
+      const big = document.getElementById('bigBassNum');
+      if (big) big.innerHTML = `<span class="big-num">${dyn.val}</span><span class="big-unit">${T().bassUnit}</span>`;
+      const curve = document.getElementById('eqCurveSvg');
+      if (curve) curve.innerHTML = buildCurveSvg();
     };
-    window.resetEq = () => {
+    window.confirmResetEq = () => {
       state.basicVals = [...state.selectedHeadphone.basic];
       state.proVals = [...state.selectedHeadphone.bands5];
+      state.modal = null;
       render();
       showToast(T().toasts.reset + state.selectedHeadphone.name);
     };
     window.openModal = (m) => { state.modal = m; state.abStep = 1; render(); if (m === 'soundtest') playAbTone(1, state.abChoices[1]); };
+    window.openSaveModal = () => { state.pendingShareCode = genShareCode(); state.modal = 'savesync'; render(); };
     window.closeModal = () => { state.modal = null; render(); };
     window.pickAb = (c) => { state.abChoices[state.abStep] = c; state.abPlaying = true; render(); playAbTone(state.abStep, c); };
-    window.prevAb = () => { if (state.abStep > 1) { state.abStep--; render(); playAbTone(state.abStep, state.abChoices[state.abStep]); } else closeModal(); };
+    window.nudgeAbDelta = (dir) => {
+      state.abChoices[state.abStep] = 'B';
+      state.abDeltas[state.abStep] = Math.max(0.5, Math.min(6.0, state.abDeltas[state.abStep] + dir * 1.0));
+      state.abPlaying = true;
+      render();
+      playAbTone(state.abStep, 'B');
+    };
+    window.prevAb = () => { if (state.abStep > 1) { state.abStep--; render(); playAbTone(state.abStep, state.abChoices[state.abStep]); } else { stopAbAudio(); closeModal(); } };
     window.nextAb = () => {
-      if (state.abStep < 3) { state.abStep++; render(); playAbTone(state.abStep, state.abChoices[state.abStep]); }
+      if (state.abStep < 5) { state.abStep++; render(); playAbTone(state.abStep, state.abChoices[state.abStep]); }
       else {
-        if (state.abChoices[1] === 'B') state.basicVals[0] = Math.min(12, state.basicVals[0] + 3);
-        if (state.abChoices[2] === 'B') state.basicVals[1] = Math.min(12, state.basicVals[1] + 2.5);
-        if (state.abChoices[3] === 'B') state.basicVals[2] = Math.min(12, state.basicVals[2] + 3);
+        stopAbAudio();
+        if (state.abChoices[1] === 'B') { state.basicVals[0] = Math.min(12, state.basicVals[0] + state.abDeltas[1]); state.proVals[0] = Math.min(12, state.proVals[0] + state.abDeltas[1]); }
+        if (state.abChoices[2] === 'B') { state.basicVals[1] = Math.min(12, state.basicVals[1] + state.abDeltas[2]); state.proVals[2] = Math.min(12, state.proVals[2] + state.abDeltas[2]); }
+        if (state.abChoices[3] === 'B') { state.basicVals[2] = Math.min(12, state.basicVals[2] + state.abDeltas[3]); state.proVals[3] = Math.min(12, state.proVals[3] + state.abDeltas[3]); }
+        if (state.abChoices[4] === 'B') { state.proVals[4] = Math.min(12, state.proVals[4] + state.abDeltas[4]); state.virtualizer = Math.min(100, Number(state.virtualizer) + 20); }
+        if (state.abChoices[5] === 'B') {
+          state.basicVals[0] = Math.min(12, state.basicVals[0] + state.abDeltas[5] * 0.5);
+          state.basicVals[2] = Math.min(12, state.basicVals[2] + state.abDeltas[5] * 0.5);
+          state.proVals[0] = Math.min(12, state.proVals[0] + state.abDeltas[5] * 0.5);
+          state.proVals[4] = Math.min(12, state.proVals[4] + state.abDeltas[5] * 0.5);
+        }
+        state.eqEnabled = true;
         state.modal = null;
         render();
         showToast(T().toasts.abApplied);
       }
     };
-    window.runAiChip = (txt) => {
+    window.runAiPrompt = (txt) => {
       state.aiInput = txt;
       const t = txt.toLowerCase();
-      if (t.includes('edm') || t.includes('bass')) { state.aiMood = 'edm'; state.aiAdj = '+4.0 / 0.0 / +1.5 dB'; }
-      else if (t.includes('êm') || t.includes('lâu') || t.includes('smooth')) { state.aiMood = 'smooth'; state.aiAdj = '-1.0 / +0.5 / -2.5 dB'; }
-      else { state.aiMood = 'warm'; state.aiAdj = '+1.5 / +1.0 / -2.5 dB'; }
+      let v5 = [0, 0, 0, 0, 0];
+      const reasonsVi = [];
+      const reasonsEn = [];
+      let mood = 'warm';
+      let matchedPreset = 'acoustic';
+      const hasBass = t.includes('edm') || t.includes('bass') || t.includes('trầm') || t.includes('sâu') || t.includes('quẩy');
+      const hasVocal = t.includes('bolero') || t.includes('ấm') || t.includes('giọng') || t.includes('vocal');
+      const hasSmooth = t.includes('chói') || t.includes('gắt') || t.includes('harsh') || t.includes('êm') || t.includes('mệt') || t.includes('smooth');
+      const hasFps = t.includes('fps') || t.includes('game') || t.includes('bước chân') || t.includes('chi tiết') || t.includes('rõ');
+      const hasFlat = t.includes('phẳng') || t.includes('flat') || t.includes('mặc định') || t.includes('gốc') || t.includes('cân bằng');
+
+      if (hasBass) {
+        v5[0] += 3.5; v5[1] += 2.0; v5[4] += 1.0; mood = 'edm'; matchedPreset = 'bass';
+        reasonsVi.push('+3.5dB ở 60Hz cho bass có lực');
+        reasonsEn.push('+3.5dB @ 60Hz for punchy sub-bass');
+      }
+      if (hasVocal) {
+        v5[1] += 1.5; v5[2] += 1.5; mood = 'warm'; matchedPreset = hasBass ? 'vshape' : 'vocal';
+        reasonsVi.push('+1.5dB tại 230–910Hz để giọng dày ấm');
+        reasonsEn.push('+1.5dB @ 230–910Hz for warm vocals');
+      }
+      if (hasSmooth) {
+        v5[3] -= 2.5; v5[4] -= 1.5; if (!hasBass) mood = 'smooth';
+        if (!hasBass && !hasVocal) matchedPreset = 'smooth';
+        else if (hasVocal) matchedPreset = 'acoustic';
+        reasonsVi.push('-2.5dB vùng 3.6kHz để hết chói tai');
+        reasonsEn.push('-2.5dB @ 3.6kHz to tame glare');
+      }
+      if (hasFps) {
+        v5[0] -= 2.0; v5[2] += 2.0; v5[3] += 2.5; mood = 'fps'; matchedPreset = 'fps';
+        reasonsVi.push('giảm 60Hz (-2dB) & đẩy 910Hz/3.6kHz nghe rõ bước chân');
+        reasonsEn.push('cut 60Hz (-2dB) & lift 910Hz/3.6kHz for crisp cues');
+      }
+      if (hasFlat && !hasBass && !hasVocal && !hasSmooth && !hasFps) {
+        v5 = [0, 0, 0, 0, 0]; mood = 'smooth'; matchedPreset = 'flat';
+        reasonsVi.push('đưa toàn bộ về chuẩn phẳng 0.0 dB của Auto-EQ');
+        reasonsEn.push('restore flat 0.0 dB target curve');
+      }
+      if (reasonsVi.length === 0) {
+        v5 = [1.5, 1.0, 1.0, -2.0, -1.0]; matchedPreset = 'acoustic';
+        reasonsVi.push('tăng nhẹ 125Hz (+1.5dB) & làm dịu 3.6kHz (-2.0dB)');
+        reasonsEn.push('gentle +1.5dB @ 125Hz & -2.0dB @ 3.6kHz');
+      }
+
+      v5 = v5.map(x => Math.max(-8, Math.min(8, x)));
+      const b3 = [Number(((v5[0] + v5[1]) / 2).toFixed(1)), v5[2], Number(((v5[3] + v5[4]) / 2).toFixed(1))];
+      state.aiMood = mood;
+      state.aiPresetMatch = matchedPreset;
+      state.aiVec5 = v5;
+      state.aiVec3 = b3;
+      state.aiAdj = b3.map(x => (x > 0 ? '+' : '') + x.toFixed(1)).join(' / ') + ' dB';
+      state.aiExplainVi = 'AI chọn nền tương ứng và tinh chỉnh: ' + reasonsVi.join('; ') + '.';
+      state.aiExplainEn = 'Matched preset base & tuned: ' + reasonsEn.join('; ') + '.';
       render();
+      setTimeout(() => {
+        const activeRow = document.querySelector('#aiPresetList .ai-preset-row.active');
+        if (activeRow) activeRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, 20);
     };
     window.applyAi = () => {
-      const t = state.aiInput.toLowerCase();
-      if (t.includes('edm') || t.includes('bass')) state.basicVals = [4.0, 0.0, 1.5];
-      else if (t.includes('êm') || t.includes('smooth')) state.basicVals = [-1.0, 0.5, -2.5];
-      else state.basicVals = [1.5, 1.0, -2.5];
+      state.basicVals = [...state.aiVec3];
+      state.proVals = [...state.aiVec5];
+      state.waveletPreset = state.aiPresetMatch || 'custom';
+      state.eqEnabled = true;
       state.modal = null;
       render();
       showToast(T().toasts.aiApplied);
     };
-    window.editSyncCode = () => {
-      const next = prompt(T().toasts.syncPrompt, state.syncCode);
-      if (next && next.trim()) { state.syncCode = next.trim().toUpperCase(); render(); showToast(T().toasts.syncDone + state.syncCode); }
+    window.confirmEditSync = () => {
+      const el = document.getElementById('syncCodeInput');
+      const next = el ? el.value.trim().toUpperCase() : '';
+      if (next) {
+        state.syncCode = next;
+        state.modal = null;
+        render();
+        showToast(T().toasts.syncDone + state.syncCode);
+      }
     };
-    window.sharePreset = (i) => {
-      const p = state.presets[i];
-      showToast(T().toasts.sharePrefix + '"' + presetTitle(p) + '": ' + (p.cloud ? p.meta : 'EQ7392'));
-    };
-    window.deletePreset = (i) => {
-      const removed = state.presets.splice(i, 1)[0];
+    window.toggleFolder = (hp) => {
+      state.openFolders[hp] = !(state.openFolders[hp] !== false);
       render();
-      showToast(T().toasts.deleted + presetTitle(removed));
+    };
+    window.sharePreset = (id) => {
+      const p = state.presets.find(x => x.id === id);
+      if (!p) return;
+      if (!p.meta) p.meta = genShareCode();
+      showToast(T().toasts.sharePrefix + '"' + presetTitle(p) + '": ' + p.meta);
+    };
+    window.askDeletePreset = (id) => {
+      state.pendingDeleteId = id;
+      state.modal = 'confirmDelete';
+      render();
+    };
+    window.confirmDeletePreset = () => {
+      const idx = state.presets.findIndex(x => x.id === state.pendingDeleteId);
+      if (idx >= 0) {
+        const removed = state.presets.splice(idx, 1)[0];
+        if (state.activePresetId === removed.id) state.activePresetId = state.presets[0]?.id || null;
+        showToast(T().toasts.deleted + presetTitle(removed));
+      }
+      state.pendingDeleteId = null;
+      state.modal = null;
+      render();
     };
     window.loadShareCode = () => {
-      if (!state.shareInput.trim()) { showToast(T().toasts.needCode); return; }
-      state.basicVals = [2.0, 2.5, -2.5];
-      state.tab = 2;
+      const code = state.shareInput.trim().toUpperCase();
+      if (!code) { showToast(T().toasts.needCode); return; }
+      if (code.includes('-') || code.length > 6) {
+        // Sync Code restore: restore full device library
+        state.syncCode = code;
+        const extra = [
+          { id: 'sync_' + Date.now() + '_1', name: { vi: 'Studio Master Ấm', en: 'Studio Warm Master' }, hp: state.selectedHeadphone.name, cloud: true, meta: genShareCode(), vals: [2.5, 1.0, -1.5] },
+          { id: 'sync_' + Date.now() + '_2', name: { vi: 'Nghe Khuya Nhẹ Nhàng', en: 'Late Night Soft' }, hp: 'Sony WH-1000XM4', cloud: true, meta: genShareCode(), vals: [-1.5, 1.5, -2.0] }
+        ];
+        state.presets = [...extra, ...state.presets];
+        state.openFolders[state.selectedHeadphone.name] = true;
+        state.openFolders['Sony WH-1000XM4'] = true;
+        render();
+        showToast(T().toasts.syncRestored + code);
+        return;
+      }
+      const imported = {
+        id: 'imp_' + Date.now(),
+        name: { vi: 'Cấu hình chia sẻ #' + code, en: 'Shared Profile #' + code },
+        hp: state.selectedHeadphone.name,
+        cloud: true,
+        meta: code,
+        vals: [2.0, 2.5, -2.5]
+      };
+      state.presets.unshift(imported);
+      state.activePresetId = imported.id;
+      state.openFolders[imported.hp] = true;
+      state.basicVals = [...imported.vals];
       render();
-      showToast(T().toasts.codeLoaded + state.shareInput.toUpperCase());
+      showToast(T().toasts.codeLoaded + code);
     };
-    window.applyPreset = (i) => {
-      const p = state.presets.splice(i, 1)[0];
-      state.presets.unshift(p);
+    window.applyPreset = (id) => {
+      const p = state.presets.find(x => x.id === id);
+      if (!p) return;
+      state.activePresetId = p.id;
       state.basicVals = [...p.vals];
-      state.tab = 2;
+      state.eqEnabled = true;
       render();
       showToast(T().toasts.presetApplied + presetTitle(p));
     };
-    window.savePreset = (cloud) => {
+    window.savePreset = () => {
       const el = document.getElementById('presetNameInput');
       const name = el ? el.value.trim() : T().defaultPresetName;
-      state.presets.unshift({ name: name || T().defaultPresetName, hp: state.selectedHeadphone.name, cloud, meta: cloud ? 'EQ7392' : null, vals: [...state.basicVals] });
+      const cloud = state.saveCloud;
+      const code = cloud ? state.pendingShareCode : null;
+      const np = { id: 'p_' + Date.now(), name: name || T().defaultPresetName, hp: state.selectedHeadphone.name, cloud, meta: code, vals: [...state.basicVals] };
+      state.presets.unshift(np);
+      state.activePresetId = np.id;
+      state.openFolders[np.hp] = true;
       state.modal = null;
       render();
-      showToast(cloud ? T().toasts.savedCloud : T().toasts.savedLocal);
+      showToast(cloud ? (T().toasts.savedCloud + code + ')') : T().toasts.savedLocal);
     };
+
+    setInterval(() => {
+      if (state.playing && !state.globalBeta && state.modal !== 'soundtest') {
+        const dur = TRACKS[state.trackIdx].durSec;
+        state.trackSec = (state.trackSec + 1) % dur;
+        const cur = document.getElementById('seekCurTime');
+        const rng = document.getElementById('miniSeekInput');
+        if (cur) cur.textContent = fmtTime(state.trackSec);
+        if (rng) rng.value = state.trackSec;
+      }
+    }, 1000);
 
     render();
   </script>

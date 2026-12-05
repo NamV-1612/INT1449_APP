@@ -75,7 +75,7 @@ app/src/main/
   1. `AutoEqMapper.mapToDeviceBands(...)`: nội suy `log10` từ 10 mốc tần số sang số band phần cứng máy, cân bằng preamp chống tụt âm lượng và `coerceIn` trong `[minLevelMb, maxLevelMb]`.
   2. `AudioEngine`: phát 3–4 bài mẫu `res/raw/` + file từ máy (`GetContent("audio/*")`) bằng **1 `MediaPlayer` duy nhất**; gắn `Equalizer` (Phase 1) / `DynamicsProcessing` (Phase 2), `BassBoost`, `Virtualizer`; kiểm tra `RECORD_AUDIO` trước khi bật `Visualizer`; lắng nghe rút tai nghe (`ACTION_AUDIO_BECOMING_NOISY`) để tự `pause()` và cảnh báo nếu đang phát loa ngoài.
   3. `EqFragment`: Chuyển đổi hiển thị **Cơ bản (3 cần)** ↔ **Nâng cao (5/10 cần)**, nút gạt **Gốc ↔ Nâng cấp**, nút Reset.
-  4. `SoundTestActivity`: 3 bước nghe thử A/B (*Bass -> Mid -> Treble*), cộng offset vào `EqStateHolder`.
+  4. `SoundTestActivity`: 5 bước nghe thử A/B (*Sub-Bass 60Hz -> Vocal 910Hz -> Treble 3.6kHz -> Không gian 14kHz -> V-Shape*), nút `-1/+1 dB`, cộng offset vào `EqStateHolder`.
   5. `AiEqAdvisor`: Gọi Gemini API parse JSON (giới hạn `[-8, +8]` dB) + bộ từ khóa offline fallback khi mất mạng.
 - **Kiến thức cần nắm khi bảo vệ 30s:** `audioSessionId`, đơn vị millibel (`1 dB = 100 mB`), `Equalizer.bandLevelRange`, quyền `RECORD_AUDIO`, thuật toán cộng dB của bài test A/B.
 
