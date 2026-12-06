@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SOUNDIFF</string>
+    <string name="lang_code">EN</string>
+
+    <string name="nav_devices">Devices</string>
+    <string name="nav_sound">Sound</string>
+    <string name="nav_presets">Presets</string>
+
+    <string name="tab1_placeholder">Tab 1 · Devices (Minh)</string>
+    <string name="tab2_placeholder">Tab 2 · Sound EQ (Nam)</string>
+    <string name="tab3_placeholder">Tab 3 · Vault &amp; AI (Long)</string>
+</resources>

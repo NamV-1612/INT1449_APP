@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Soft Stone Studio - Dark Mode -->
+    <color name="studio_bg_top">#212328</color>
+    <color name="studio_bg_bottom">#0B0C0E</color>
+    <color name="studio_card">#1D1E23</color>
+    <color name="studio_card_soft">#26282F</color>
+    <color name="studio_text">#F0ECE4</color>
+    <color name="studio_text_muted">#9D9990</color>
+    <color name="studio_accent">#BA886F</color>
+    <color name="studio_accent_dark">#9E6E57</color>
+    <color name="studio_accent_soft">#29BA886F</color>
+    <color name="studio_track">#343740</color>
+    <color name="studio_hairline">#17FFFFFF</color>
+    <color name="studio_island_bg">#B82A2C32</color>
+    <color name="studio_ctx_bg">#1AFFFFFF</color>
+    <color name="studio_dot_green">#5CB87B</color>
+    <color name="studio_dot_warn">#E58C5A</color>
+</resources>

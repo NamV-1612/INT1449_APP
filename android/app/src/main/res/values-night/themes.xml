@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Soundiff" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/studio_accent</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:statusBarColor">@color/studio_bg_top</item>
+        <item name="android:navigationBarColor">@color/studio_bg_bottom</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

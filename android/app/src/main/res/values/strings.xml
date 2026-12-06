@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SOUNDIFF</string>
+    <string name="lang_code">VI</string>
+
+    <string name="nav_devices">Tai nghe</string>
+    <string name="nav_sound">Âm thanh</string>
+    <string name="nav_presets">Kho lưu</string>
+
+    <string name="tab1_placeholder">Tab 1 · Tai nghe (Minh)</string>
+    <string name="tab2_placeholder">Tab 2 · Âm thanh EQ (Nam)</string>
+    <string name="tab3_placeholder">Tab 3 · Kho lưu &amp; AI (Long)</string>
+</resources>
