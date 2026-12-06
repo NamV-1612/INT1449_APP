@@ -10,4 +10,31 @@
     <string name="tab1_placeholder">Tab 1 · Devices (Minh)</string>
     <string name="tab2_placeholder">Tab 2 · Sound EQ (Nam)</string>
     <string name="tab3_placeholder">Tab 3 · Vault &amp; AI (Long)</string>
+
+    <!-- Tab 1: Devices (Minh) -->
+    <string name="tab1_status_auto_eq">CONNECTED · AUTO-EQ</string>
+    <string name="tab1_status_original">CONNECTED · ORIGINAL</string>
+    <string name="tab1_headphone_placeholder">KZ ZSN Pro X</string>
+    <string name="tab1_switch_eq">EQ</string>
+    <string name="tab1_photo_desc">Headphone photo frame</string>
+    <string name="tab1_btn_pick_photo">Change photo</string>
+    <string name="tab1_env_label">LISTENING MODE</string>
+    <string name="tab1_profile_custom">Custom</string>
+    <string name="tab1_profile_night">Night</string>
+    <string name="tab1_profile_street">Street</string>
+    <string name="tab1_profile_fps">FPS</string>
+    <string name="tab1_search_hint">Search headphones...</string>
+    <string name="tab1_btn_sort_az">A–Z</string>
+    <string name="tab1_filter_all">All</string>
+    <string name="tab1_filter_iem">In-ear</string>
+    <string name="tab1_filter_tws">TWS</string>
+    <string name="tab1_filter_overear">Over-ear</string>
+    <string name="tab1_empty_list_hint">Headphone list is empty (34 profiles coming in Phase 2)</string>
+    <string name="tab1_toast_eq_on">Auto-EQ enabled (placeholder)</string>
+    <string name="tab1_toast_eq_off">Original mode / EQ off (placeholder)</string>
+    <string name="tab1_toast_photo">Pick headphone photo (coming in Phase 2)</string>
+    <string name="tab1_toast_profile">Selected Profile: %1$s (EQ not wired yet)</string>
+    <string name="tab1_toast_search">Search: %1$s (34 headphones coming in Phase 2)</string>
+    <string name="tab1_toast_sort">Sort A–Z (34 headphones coming in Phase 2)</string>
+    <string name="tab1_toast_filter">Filter: %1$s (34 headphones coming in Phase 2)</string>
 </resources>
