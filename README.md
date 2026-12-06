@@ -17,7 +17,8 @@
    - 2 chế độ hiển thị: **Cơ bản (3 cần Bass – Mid – Treble)** và **Nâng cao (5–10 dải tần + BassBoost + Virtualizer)**.
    - Nút so sánh tức thì **Gốc (Original) ↔ Nâng cấp (Enhanced)**.
    - **Trắc nghiệm Đo gu A/B 5 bước** (*Sub-Bass 60Hz -> Vocal 910Hz -> Treble 3.6kHz -> Không gian 14kHz -> V-Shape*, tùy chỉnh nhanh `-1.0 / +1.0 dB`).
-   - **Trợ lý AI chỉnh EQ:** Gợi ý cấu hình từ mô tả tiếng Việt (Gemini API + bộ từ khóa offline dự phòng).
+   - **AI & Preset:** Danh sách dọc Preset có sẵn kiểu Wavelet kết hợp phân tích yêu cầu tiếng Việt (Gemini API + bộ từ khóa đa chiều offline tự chọn Preset nền phù hợp).
+   - **Áp dụng ứng dụng ngoài (Hướng 1 — `Session 0`):** Chạy `AudioEngine` với `audioSessionId = 0` trong `EqForegroundService` để tinh chỉnh nhạc từ Spotify/YouTube.
 3. **Kho Preset Cá nhân & Đồng bộ Cloud (Tab 3):**
    - Mở app dùng ngay không cần đăng nhập (dùng ngầm Firebase Anonymous Auth `ownerUid` để bảo vệ quyền xóa).
    - Lưu/sửa/xóa preset cá nhân trên máy (`SharedPreferences`).
@@ -35,7 +36,7 @@
 
 ---
 
-## Cấu trúc thư mục hiện tại & dự kiến khi code Android
+## Cấu trúc thư mục hiện tại (`smart-auto-eq`)
 
 ```text
 smart-auto-eq/
@@ -43,17 +44,23 @@ smart-auto-eq/
 ├── CONTRIBUTING.md
 ├── .gitignore
 ├── data/
-│   └── autoeq_headphones.json       # Dữ liệu 34 mẫu tai nghe trích từ AutoEq
-└── docs/
-    ├── APP_SPEC_SMART_AUTO_EQ.md    # Đặc tả chi tiết 7 màn hình & phạm vi sản phẩm
-    └── CODE_DIVISION.md             # Phân chia file .xml / .kt cho 3 thành viên
+│   └── autoeq_headphones.json              # Dữ liệu 34 mẫu tai nghe trích từ AutoEq
+├── docs/
+│   ├── APP_SPEC_SMART_AUTO_EQ.md           # Đặc tả chi tiết UI/UX & 8 màn hình
+│   └── CODE_DIVISION.md                    # Giải thích cây thư mục & phân chia đều 3 thành viên
+├── ui-mockup/
+│   ├── soundiff-interactive.html           # Mockup tương tác (VI/EN, Light/Dark, Web Audio)
+│   └── soundiff-figma-board.html           # Bảng tổng hợp màn hình
+└── android/app/src/main/java/com/soundiff/app/
+    ├── MainActivity.kt                     # [Minh] Điều hướng BottomNav / ViewPager2 3 Tab
+    ├── data/                               # [Chung] Models, HeadphoneRepository [Minh], PresetCatalog [Long]
+    ├── audio/                              # [Nam] EqStateHolder, AudioEngine (Session 0), EqForegroundService
+    └── ui/
+        ├── device/                         # [Minh] Tab 1: DeviceFragment
+        ├── eq/                             # [Nam] Tab 2: EqFragment & EqCurveView
+        ├── soundtest/                      # [Nam] Đo gu A/B 5 bước: SoundTestActivity
+        └── presets/                        # [Long] Tab 3 & AI & Preset: PresetsFragment & AiEqAdvisor
 ```
-
-Khi khởi tạo Android Studio Project vào thư mục này, cấu trúc source code sẽ tuân theo:
-- `app/src/main/java/com/nhom/autoeq/common/` — `Models.kt`, `EqStateHolder.kt`, `FirebaseHelper.kt`
-- `app/src/main/java/com/nhom/autoeq/member1_device/` — Giao diện & logic Tab 1 (`m1_`)
-- `app/src/main/java/com/nhom/autoeq/member2_eq/` — Giao diện & logic Tab 2 + AudioFX + AI (`m2_`)
-- `app/src/main/java/com/nhom/autoeq/member3_community/` — Giao diện & logic Tab 3 Cloud Sync (`m3_`)
 
 ---
 
@@ -87,6 +94,6 @@ Khi khởi tạo Android Studio Project vào thư mục này, cấu trúc source
   - [Phân chia công việc code (CODE_DIVISION.md)](docs/CODE_DIVISION.md)
   - [Quy trình làm việc nhóm (CONTRIBUTING.md)](CONTRIBUTING.md)
 - **Thành viên Nhóm (3 người):**
-  - Thành viên 1 (`member1_device`): *[Điền Họ tên - MSSV]*
-  - Thành viên 2 (`member2_eq`): *[Điền Họ tên - MSSV]*
-  - Thành viên 3 (`member3_community`): *[Điền Họ tên - MSSV]*
+  - **Minh (TV1)** — Khung App, Tab 1 (`ui/device/` + `HeadphoneRepository`) & Báo cáo/Slide
+  - **Nam (TV2)** — Lõi Audio (`audio/` Session 0), Tab 2 (`ui/eq/`) & Đo gu A/B (`ui/soundtest/`)
+  - **Long (TV3)** — Tab 3 Cloud (`ui/presets/`) & Sheet `AI & Preset` (`PresetCatalog` + `AiEqAdvisor`)

@@ -55,7 +55,7 @@
 
 ## 3. Đặc tả Chi tiết 8 Trạng thái Màn hình & Luồng Hoạt động
 
-### Màn hình 1 & 2 — Tab 1: Hero Tai nghe Chính + Ngăn kéo Vuốt lên Tìm 34 Tai nghe (`m1_fragment_device.xml`)
+### Màn hình 1 & 2 — Tab 1: Hero Tai nghe Chính + Ngăn kéo Vuốt lên Tìm 34 Tai nghe (`fragment_device.xml`)
 - **Thành phần UI:**
   1. **Tầng Hero Showcase (phía trên, ngoài Sheet):** Nằm liền mạch cùng chữ `SOUNDIFF`, bên trái hiển thị trạng thái `ĐÃ KẾT NỐI · AUTO-EQ` (`ĐÃ KẾT NỐI · ORIGINAL` khi tắt EQ) + tên tai nghe thoáng hết chiều ngang, bên phải cân giữa là **công tắc gạt Bật/Tắt EQ (không nền, trượt mượt)**; **ảnh từng tai nghe tách nền sẵn (PNG trong suốt không khung viền cứng) nổi trên vòng sóng âm** và cụm **4 Chế độ Profile nghe** (*Tùy chỉnh [lấy từ Tab 2], Ban đêm, Ngoài phố, FPS* — tối giản chỉ Icon + Tên; khi công tắc đang tắt thì nút đang chọn chuyển xám mờ nhẹ & khóa tùy chỉnh).
   2. **Tầng Finder Sheet (ở đáy, tràn 2 cạnh `BottomSheet`):** Mặc định thu gọn chỉ gồm thanh **"Tìm & đổi tai nghe khác (34 mẫu)"**, Mini Player (kèm **thanh tua seekbar** & giữ nguyên tên bài hát khi đổi VI/EN) và Đảo đáy xám kính mờ trong suốt; khi bung mở sẽ **đổ mờ `blur` toàn bộ phần nền & Hero Showcase phía sau**, hiển thị ô tìm kiếm, nút **sắp xếp A–Z**, chip phân loại (`Tất cả`, `Nhét tai`, `TWS`, `Chụp tai`) và danh sách 34 tai nghe (`RecyclerView`, tên dài rút gọn `...` không đè badge `Đang dùng`, nút **`Chọn`** bọc pill nhạt).
@@ -63,7 +63,7 @@
   - Chọn 1 tai nghe -> cập nhật `baseHeadphoneBands` trong `EqStateHolder`, lưu `my_headphone_id` vào `SharedPreferences`, hiển thị Toast *"Đã áp dụng Auto-EQ cho [Tên]"*.
   - Bấm chọn Ngữ cảnh -> cập nhật `contextOffset` trong `EqStateHolder` -> tự động áp dụng vào `AudioEngine` đang phát.
 
-### Màn hình 3 — Tab 2 (Cơ bản): Bộ xử lý EQ Trực quan (`m2_fragment_eq.xml`)
+### Màn hình 3 — Tab 2 (Cơ bản): Bộ xử lý EQ Trực quan (`fragment_eq.xml`)
 - **Thành phần UI (rộng thoáng hơn nhờ gộp Bypass thành công tắc góc phải trên):**
   1. Header trực tiếp trên nền Studio: Bên trái là trạng thái (`MÔI TRƯỜNG · ...` hoặc `ĐANG NGHE · ORIGINAL`) + tên tai nghe; góc phải là **công tắc Bật/Tắt EQ (cùng tọa độ với Tab 1)**; ngay dưới là cặp nút **"Đo gu A/B"** + **"AI & Preset"**, dành trọn chiều cao còn lại cho **1 EQ Card trung tâm thật thoáng** (khi tắt công tắc, Card EQ mờ xám & khóa kéo).
   2. **1 EQ Card trung tâm duy nhất** chứa:
@@ -71,29 +71,29 @@
      - **Chỉ số dB lớn cập nhật động theo dải đang chạm/kéo** (`ĐANG CHỈNH · ÂM TRẦM / ÂM TRUNG / ÂM CAO`) kèm công tắc gọn `Cơ bản | Nâng cao` (`Basic | Pro` ở bản EN).
      - 3 thanh kéo căn giữa cân đối có vạch mốc giữa `0 dB`: **Âm trầm (`60–250Hz`)**, **Âm trung (`500Hz–2k`)**, **Âm cao (`4–8kHz`)**.
 
-### Màn hình 3b — Tab 2 (Nâng cao): Bảng EQ Chi tiết (`m2_fragment_eq.xml` - chế độ Nâng cao)
+### Màn hình 3b — Tab 2 (Nâng cao): Bảng EQ Chi tiết (`fragment_eq.xml` - chế độ Nâng cao)
 - **Thành phần UI:** Giữ nguyên Header, đồ thị đường cong **5 điểm** & Bottom Dock (Mini Player có seekbar & Đảo đáy); bên trong Card EQ hiển thị:
   1. **5 thanh kéo tần số dọc (`60 / 230 / 910 / 3.6k / 14k`)** hành trình cao (`~98px`), nút kéo `20px` và **vạch mốc `0 dB` ở vị trí 50%**.
   2. Thanh **Tăng âm trầm** (`Bass Boost`, `0..100%`) và **Âm thanh vòm** (`Virtualizer`, `0..100%`).
-  3. Mục **"Nhạc máy"** và công tắc **"Ứng dụng ngoài"** được gom gọn trong **Ngăn kéo Trình phát** (mở từ Mini Player, tự tạm dừng nhạc mẫu khi bật).
+  3. Mục **"Nhạc máy"** và công tắc **"Ứng dụng ngoài (Hướng 1 — Session 0)"** được gom gọn trong **Ngăn kéo Trình phát** (mở từ Mini Player, tự tạm dừng nhạc mẫu khi bật và khởi chạy `EqForegroundService` giữ `audioSessionId = 0`).
 - **Luồng đồng bộ:** Kéo ở Cơ bản hay Nâng cao đều cập nhật chung vào `userAdjustOffset` của `EqStateHolder`.
 
-### Màn hình 4 — Trắc nghiệm Đo gu A/B 5 bước (`m2_activity_sound_test.xml`)
+### Màn hình 4 — Trắc nghiệm Đo gu A/B 5 bước (`activity_sound_test.xml`)
 - **Thành phần UI:** Thanh tiến độ **5 bước (`1/5 -> 5/5`)** (*1. Lực Âm Trầm 60Hz → 2. Giọng Hát 910Hz → 3. Độ Sáng 3.6kHz → 4. Không Gian/Độ Thoáng 14kHz → 5. Gu Cân Bằng V-Shape*), tiêu đề bước, **1 nút Play/Pause duy nhất trên thanh nhạc thử**, 2 thẻ lớn dùng **chữ cái `A` và `B` rõ nét ở ô icon bên trái** (thẻ chọn hiện sóng âm động), kèm **2 nút tinh chỉnh nhanh `-1.0 dB` (Nhẹ hơn) / `+1.0 dB` (Mạnh hơn)** cho Mẫu B và bộ tổng hợp Web Audio / AudioTrack thay đổi độ khuếch đại thực theo mức `0.5..6.0 dB`.
 - **Luồng xử lý:**
   - Chọn A hoặc B (tùy chỉnh nhanh mức B `-1/+1 dB` trong khoảng `+0.5..+6.0 dB`), bấm *Áp dụng* ở bước `5/5` -> cộng dồn cả 5 câu trả lời vào 3-band & 5-band `EqStateHolder` và quay về Tab 2.
 
-### Màn hình 5 — Popup `AI & Preset` (`m2_dialog_ai_advisor.xml`)
+### Màn hình 5 — Popup `AI & Preset` (`dialog_ai_preset.xml`)
 - **Thành phần UI:** Ô nhập mô tả tiếng Việt có **nút Gửi (mũi tên)** ở góc phải bên trong ô nhập, 4 chip gợi ý bấm nhanh, **danh sách dọc cuộn (`max-height ~154px`, hiện Tên Preset + Mô tả ngắn + Badge dB)** chứa trọn bộ Preset có sẵn kiểu Wavelet (*Mặc định 0dB, Bass Mạnh, Rõ Giọng, V-Shape Sôi Động, Acoustic / Bolero, Êm Tai Nghe Lâu, Sáng Chi Tiết, FPS Gaming*), khung hiển thị tên **Preset nền AI vừa khớp + thông số dB + giải thích đa dải**, nút **"Gợi ý khác"**, nút **"Áp dụng"**.
 - **Luồng xử lý:** Gọi Gemini API lấy JSON (`adjustmentsDb` giới hạn `[-8, +8]` dB + `explanation`); nếu mất mạng hoặc lỗi JSON -> chạy **bộ phân tích từ khóa đa chiều offline** trong `AiEqAdvisor.kt` (tự nhận diện ý định -> tự cuộn & làm nổi Preset nền phù hợp trong danh sách dọc + tinh chỉnh dB theo từng Hz). Người dùng cũng có thể bấm chọn trực tiếp bất kỳ Preset nào trong danh sách dọc rồi bấm *Áp dụng*.
 
-### Màn hình 6 — Tab 3: Kho lưu & Đồng bộ Cloud (`m3_fragment_cloud.xml`)
+### Màn hình 6 — Tab 3: Kho lưu & Đồng bộ Cloud (`fragment_presets.xml`)
 - **Thành phần UI:**
   1. Khối **Đồng bộ Trực tuyến**: Hiển thị `Sync Code` (kèm chú thích **"Mã đồng bộ không cần tài khoản"**), bấm nút Sửa mở **popup nhập mã mới**, ô nhập dùng chung cho cả **Mã chia sẻ 6 ký tự** (tải 1 preset) và **Mã đồng bộ tổng** (khôi phục toàn bộ kho cấu hình của thiết bị đó).
   2. Nút **"+ Lưu cấu hình hiện tại"** dùng **tông màu Xám mờ kính (`backdrop-filter: blur`)** (không trùng màu Đồng Bronze của thẻ đang chọn).
   3. Danh sách Preset gom vào **Folder theo từng tai nghe** (bấm vào để xổ/thu gọn): cấu hình đang áp dụng được nhận diện bằng **nền Gradient Đồng Bronze + thanh chỉ dấu dọc sáng mép trái + icon sóng âm động đặt bên trái (thay vị trí icon đám mây/máy để rộng chỗ cho tên, bỏ chữ `"Đang áp"`)**; đồng thời **Folder chứa cấu hình đang bật cũng hiển thị icon sóng âm bên trái tên thư mục** để nhận biết ngay khi thu gọn. Chọn áp dụng **giữ nguyên ở Tab 3** (không nhảy về Tab 2), chia sẻ mã 6 ký tự chữ+số ngẫu nhiên, bấm xóa hiện **popup xác nhận Xóa / Hủy**.
 
-### Màn hình 7 — Popup Lưu & Chia sẻ Mã (`m3_dialog_save_sync.xml`)
+### Màn hình 7 — Popup Lưu & Chia sẻ Mã (`dialog_save_sync.xml`)
 - **Thành phần UI:** Ô nhập tên preset, **1 công tắc "Đồng bộ đám mây & tạo mã chia sẻ"** (khi Bật mới hiển thị **Mã chia sẻ 6 ký tự** ngẫu nhiên + nút Copy mã; khi Tắt thì ẩn mã chia sẻ), và **1 nút duy nhất "Lưu cấu hình"** ở đáy.
 
 ---

@@ -1,95 +1,103 @@
-# PHÂN CHIA CÔNG VIỆC CODE THUẦN (`CODE_DIVISION`) — NHÓM 3 THÀNH VIÊN
+# PHÂN CHIA THƯ MỤC & CÔNG VIỆC CODE (`CODE_DIVISION`) — NHÓM 3 THÀNH VIÊN
 
+> **Đội hình & Phân công Chính thức:**
+> - **Minh (TV1):** Khung App (`MainActivity`), Theme Light/Dark, Song ngữ VI/EN, **Tab 1 (`ui/device/` + `HeadphoneRepository`)** và **Báo cáo Word 8 mục + Slide**.
+> - **Nam (TV2):** Lõi âm thanh **`audio/` (Hướng 1 `audioSessionId = 0` + `EqForegroundService`)**, **Tab 2 (`ui/eq/`)** và **Đo gu A/B 5 bước (`ui/soundtest/SoundTestActivity`)**.
+> - **Long (TV3):** **Tab 3 Kho lưu & Cloud (`ui/presets/`)** và phần **đan xen Tab 2 `AI & Preset` (`PresetCatalog.kt` + `AiEqAdvisor.kt`)**.
+>
 > **Nguyên tắc bắt buộc (INT1449):**
-> 1. Cả 3 thành viên **bắt buộc tự viết cả code Giao diện (`.xml`) và Logic (`.kt`)** trong đúng package và tiền tố file của mình.
-> 2. **Không tự ý sửa file trong `common/`** (`Models.kt`, `EqStateHolder.kt`, `FirebaseHelper.kt`) khi chưa thống nhất với cả nhóm.
-> 3. Bắt buộc dùng **ViewBinding** (`m1_`, `m2_`, `m3_`) và đặt tên ID rõ ràng để mỗi thành viên có thể tự sửa code trong **30 giây** khi giảng viên kiểm tra tại chỗ.
+> 1. Cả 3 thành viên **tự viết cả Giao diện (`.xml`) và Logic (`.kt`)** đúng module được phân công, dùng **ViewBinding** để tự sửa được trong **30 giây** khi bảo vệ.
+> 2. **Tách lớp độc lập phần âm thanh (`audio/`) theo Hướng 1 (`audioSessionId = 0`):** Các màn hình UI chỉ đọc/ghi qua `EqStateHolder` và gọi `AudioEngine`, không can thiệp chi tiết Session ID bên dưới.
 
 ---
 
-## 1. Cấu trúc Package & Tiền tố File
+## 1. Giải thích Chi tiết Cấu trúc Thư mục Thực tế (`com.soundiff.app`)
 
 ```text
-app/src/main/
-├── assets/
-│   └── autoeq_headphones.json                # [Chung] 34 mẫu tai nghe dự phòng offline
-├── res/
-│   ├── raw/                                  # [TV2] 3-4 file .mp3 nhạc mẫu (edm, vocal, acoustic)
-│   ├── values/
-│   │   ├── colors.xml / themes.xml           # [TV1] Bảng màu Dark-mode thống nhất từ Figma
-│   │   └── strings.xml                       # [Chung] Hoặc tách m1_strings.xml, m2_strings.xml, m3_strings.xml
-│   └── layout/
-│       ├── activity_main.xml                 # [TV1] Khung BottomNavigation 3 Tab
-│       ├── m1_fragment_device.xml            # [TV1]
-│       ├── m1_item_device.xml                # [TV1]
-│       ├── m2_fragment_eq.xml                # [TV2]
-│       ├── m2_activity_sound_test.xml        # [TV2]
-│       ├── m2_dialog_ai_advisor.xml          # [TV1 + TV2]
-│       ├── m3_fragment_cloud.xml             # [TV3]
-│       ├── m3_item_preset.xml                # [TV3]
-│       └── m3_dialog_save_sync.xml           # [TV3]
-└── java/com/nhom/autoeq/
-    ├── MainActivity.kt                       # [TV1] Giữ BottomNav & điều phối 3 Tab
-    ├── common/                               # [Cả nhóm chốt cứng ở Ngày 2]
-    │   ├── Models.kt
-    │   ├── EqStateHolder.kt
-    │   └── FirebaseHelper.kt
-    ├── member1_device/                       # [TV1] Nhánh git: feat/m1-device
-    ├── member2_eq/                           # [TV2] Nhánh git: feat/m2-eq
-    └── member3_community/                    # [TV3] Nhánh git: feat/m3-cloud
+smart-auto-eq/
+├── data/
+│   └── autoeq_headphones.json                # Nguồn chuẩn 34 tai nghe AutoEq gốc
+├── docs/
+│   ├── APP_SPEC_SMART_AUTO_EQ.md             # Đặc tả UI/UX & 8 trạng thái màn hình
+│   └── CODE_DIVISION.md                      # File này — giải thích cây thư mục & chia việc Minh/Nam/Long
+├── ui-mockup/
+│   ├── soundiff-interactive.html             # Prototype chạy thử (VI/EN, Light/Dark, Web Audio)
+│   └── soundiff-figma-board.html             # Bảng thiết kế tổng hợp màn hình
+└── android/app/src/main/
+    ├── AndroidManifest.xml                   # [Nam] Quyền (RECORD_AUDIO, MODIFY_AUDIO_SETTINGS, INTERNET, FOREGROUND_SERVICE*) + Service Session 0
+    ├── assets/
+    │   └── autoeq_headphones.json            # [Minh] Bản sao offline đọc trực tiếp khi mất mạng
+    ├── res/
+    │   ├── raw/                              # [Nam] 3–4 file .mp3 nhạc mẫu (EDM, Vocal, Acoustic)
+    │   ├── drawable/                         # [Minh] Gradient Studio, pill/card bo góc + ảnh tai nghe tách nền PNG/JPG
+    │   ├── values/ & values-night/           # [Minh] colors.xml, themes.xml (Light Cream & Dark Copper-Bronze)
+    │   ├── values/ & values-en/              # [Minh chủ trì, 3 bạn bổ sung] strings.xml song ngữ VI / EN
+    │   └── layout/
+    │       ├── activity_main.xml             # [Minh] ViewPager2 + BottomNavigation 3 Tab (Đảo đáy)
+    │       ├── fragment_device.xml           # [Minh] Tab 1 Hero + công tắc EQ + 4 Profile + Wave Finder Sheet
+    │       ├── item_headphone.xml            # [Minh] Item tai nghe trong Drawer tìm kiếm 34 mẫu
+    │       ├── fragment_eq.xml               # [Nam] Tab 2 Công tắc EQ + Cơ bản/Nâng cao + Ngăn kéo Trình phát
+    │       ├── activity_sound_test.xml       # [Nam] Màn hình Đo gu A/B 5 bước (1/5..5/5, thẻ A/B, -1/+1 dB)
+    │       ├── dialog_ai_preset.xml          # [Long giúp Tab 2] Popup AI & Preset (ô nhập + danh sách dọc Preset Wavelet)
+    │       ├── fragment_presets.xml          # [Long] Tab 3 Sync Code + Folder Preset + Share Code
+    │       ├── item_preset_folder.xml        # [Long] Header Folder tai nghe + card Preset có icon sóng bên trái
+    │       └── dialog_save_sync.xml          # [Long] Popup Lưu & Tạo mã chia sẻ 6 ký tự
+    └── java/com/soundiff/app/
+        ├── MainActivity.kt                   # [Minh] Điều hướng 3 Tab & giữ trạng thái ViewPager2
+        ├── data/                             # [Giao ước chung]
+        │   ├── Models.kt                     # HeadphoneProfile, ListeningContext (CUSTOM/NIGHT/STREET/FPS), EqPreset
+        │   ├── HeadphoneRepository.kt        # [Minh] Đọc/lọc/sắp xếp A–Z 34 tai nghe từ Firestore hoặc assets JSON
+        │   └── PresetCatalog.kt              # [Long] Bộ 8 Preset có sẵn kiểu Wavelet (Flat, Bass, Vocal, V-Shape, Acoustic...)
+        ├── audio/                            # [Nam — Tách riêng hoàn toàn khỏi UI]
+        │   ├── EqStateHolder.kt              # [Chung] StateFlow trung tâm giữ trạng thái bật/tắt, Profile, 3/5-band, Preset
+        │   ├── AudioEngine.kt                # [Nam] MediaPlayer + Equalizer + BassBoost + Virtualizer + Visualizer + attachGlobalSession(enable)
+        │   └── EqForegroundService.kt        # [Nam] ForegroundService giữ audioSessionId = 0 chạy bền khi mở Spotify/YouTube
+        └── ui/
+            ├── device/
+            │   └── DeviceFragment.kt         # [Minh] Tab 1: Chọn tai nghe, PNG hero, 4 Profile, Công tắc EQ ↔ ORIGINAL
+            ├── eq/
+            │   ├── EqFragment.kt             # [Nam] Tab 2: Công tắc EQ, Cơ bản (3 cần căn giữa) / Nâng cao (5 cột), Trình phát + Session 0
+            │   └── EqCurveView.kt            # [Nam] Custom View vẽ đường cong EQ mượt real-time
+            ├── soundtest/
+            │   └── SoundTestActivity.kt      # [Nam] Đo gu A/B 5 bước gắn thẳng AudioEngine -> cộng offset vào EqStateHolder
+            └── presets/
+                ├── PresetsFragment.kt        # [Long] Tab 3: Folder theo tai nghe, icon sóng trái, SharedPreferences + Firestore Sync
+                └── AiEqAdvisor.kt            # [Long giúp Tab 2] Phân tích câu mô tả (Gemini + Offline) tự khớp Preset & tinh chỉnh dB
 ```
 
 ---
 
-## 2. Giao ước Dữ liệu Dùng chung (`common/`) — Chốt trước khi tách nhánh
+## 2. Giao ước Dữ liệu & Kiến trúc Hướng 1 (`audioSessionId = 0`)
 
-| File | Thành phần chính | Đầu vào / Đầu ra |
-| :--- | :--- | :--- |
-| `Models.kt` | `FreqPoint(freqHz, gainDb)`, `Headphone(id, name, type, measurementSource, preampDb, bands10)`, `ContextMode`, `EqPreset(id, title, headphoneName, bands10, bassStrength, syncCode, shareCode, ownerUid)` | Mọi class đọc từ Firestore phải có giá trị mặc định cho toàn bộ thuộc tính |
-| `EqStateHolder.kt` | Singleton/Shared ViewModel giữ: `selectedHeadphone`, `baseHeadphoneBands`, `userAdjustOffset`, `contextOffset`, `bassStrength`, `virtualizerStrength`, `isEqEnabled` | Tab 1 & Tab 3 ghi dữ liệu vào đây; Tab 2 lắng nghe (`LiveData`/`StateFlow`) để cập nhật UI & đẩy xuống `AudioEngine` |
-| `FirebaseHelper.kt` | Cung cấp `ensureAnonymousSignIn()`, `db` (`FirebaseFirestore`), `headphonesRef`, `presetsRef`, hàm sinh `shareCode` 6 ký tự | Gọi chung từ Tab 1 và Tab 3 |
-
----
-
-## 3. Phân chia Chi tiết Từng Thành viên
-
-### Thành viên 1 (TV1) — Package `member1_device` | Prefix `m1_` | Nhánh `feat/m1-device`
-- **File sở hữu:**
-  - Layout: `activity_main.xml`, `m1_fragment_device.xml`, `m1_item_device.xml`, `colors.xml`, `themes.xml`
-  - Code: `MainActivity.kt`, `DeviceFragment.kt`, `DeviceAdapter.kt` *(+ hỗ trợ giao diện `m2_dialog_ai_advisor.xml` ở Tuần 2)*
-- **Hàm & Logic phải tự viết:**
-  1. Dựng `MainActivity` (khóa `portrait`, quản lý 3 Fragment không làm mất trạng thái khi chuyển Tab).
-  2. Tải danh sách 34 tai nghe từ Firestore `headphones`; nếu lỗi mạng/offline thì đọc từ `assets/autoeq_headphones.json`.
-  3. Tìm kiếm theo tên và lọc theo `In-ear` / `TWS` / `Chụp tai`.
-  4. Sự kiện bấm chọn tai nghe: cập nhật `EqStateHolder.setHeadphone(...)` và lưu `my_headphone_id` vào `SharedPreferences`.
-  5. Sự kiện bấm 4 nút Ngữ cảnh: cập nhật `EqStateHolder.setContextMode(...)`.
-- **Kiến thức cần nắm khi bảo vệ 30s:** `RecyclerView.Adapter`, `SharedPreferences`, đọc JSON từ `assets/`, truyền trạng thái sang Tab 2 qua `EqStateHolder`.
+1. **`data/Models.kt` & `audio/EqStateHolder.kt`:** Là cầu nối duy nhất giữa 3 thành viên. Mọi thao tác từ Tab 1 (`Minh`), Tab 2 / A-B (`Nam`), hoặc Tab 3 / `AI & Preset` (`Long`) đều cập nhật vào `EqStateHolder` rồi gọi `audioEngine.applyCurrentState()`.
+2. **Cách chạy Hướng 1 (`Session 0`) chuẩn trong `audio/` (`Nam` phụ trách):**
+   - Khi phát nhạc ngay trong app: `AudioEngine` gắn `Equalizer(0, mediaPlayer.audioSessionId)`, `BassBoost`, `Virtualizer` — đảm bảo 100% thiết bị chạy ổn khi demo bảo vệ.
+   - Khi người dùng gạt bật **"Áp dụng cho ứng dụng ngoài"**: `EqFragment` tự tạm dừng nhạc mẫu nội bộ và khởi chạy **`EqForegroundService`** -> gọi `audioEngine.attachGlobalSession(true)` để gắn `Equalizer(0, 0)` (`audioSessionId = 0`), hiển thị Notification *"SOUNDIFF đang tinh chỉnh âm thanh nền"* để Android không kill khi chuyển sang Spotify / YouTube / Game.
+   - *(Nâng cấp về sau: chỉ cần thay ruột `attachEffects()` trong `audio/` sang `DynamicsProcessing` hoặc bắt Session riêng — các phần UI của Minh và Long giữ nguyên 100%.)*
 
 ---
 
-### Thành viên 2 (TV2) — Package `member2_eq` | Prefix `m2_` | Nhánh `feat/m2-eq`
-- **File sở hữu:**
-  - Layout: `m2_fragment_eq.xml`, `m2_activity_sound_test.xml`, `m2_dialog_ai_advisor.xml`
-  - Code: `AudioEngine.kt`, `AutoEqMapper.kt`, `EqFragment.kt`, `SoundTestActivity.kt`, `AiEqAdvisor.kt` *(+ `EqForegroundService.kt` nếu làm Global Mode)*
-- **Hàm & Logic phải tự viết:**
-  1. `AutoEqMapper.mapToDeviceBands(...)`: nội suy `log10` từ 10 mốc tần số sang số band phần cứng máy, cân bằng preamp chống tụt âm lượng và `coerceIn` trong `[minLevelMb, maxLevelMb]`.
-  2. `AudioEngine`: phát 3–4 bài mẫu `res/raw/` + file từ máy (`GetContent("audio/*")`) bằng **1 `MediaPlayer` duy nhất**; gắn `Equalizer` (Phase 1) / `DynamicsProcessing` (Phase 2), `BassBoost`, `Virtualizer`; kiểm tra `RECORD_AUDIO` trước khi bật `Visualizer`; lắng nghe rút tai nghe (`ACTION_AUDIO_BECOMING_NOISY`) để tự `pause()` và cảnh báo nếu đang phát loa ngoài.
-  3. `EqFragment`: Chuyển đổi hiển thị **Cơ bản (3 cần)** ↔ **Nâng cao (5/10 cần)**, nút gạt **Gốc ↔ Nâng cấp**, nút Reset.
-  4. `SoundTestActivity`: 5 bước nghe thử A/B (*Sub-Bass 60Hz -> Vocal 910Hz -> Treble 3.6kHz -> Không gian 14kHz -> V-Shape*), nút `-1/+1 dB`, cộng offset vào `EqStateHolder`.
-  5. `AiEqAdvisor`: Gọi Gemini API parse JSON (giới hạn `[-8, +8]` dB) + bộ từ khóa offline fallback khi mất mạng.
-- **Kiến thức cần nắm khi bảo vệ 30s:** `audioSessionId`, đơn vị millibel (`1 dB = 100 mB`), `Equalizer.bandLevelRange`, quyền `RECORD_AUDIO`, thuật toán cộng dB của bài test A/B.
+## 3. Phân công Chi tiết theo Thế mạnh từng Thành viên
 
----
+### Thành viên 1 — **Minh (`TV1`)** | Nhánh `feat/ui-minh`
+- **Code phụ trách:**
+  - `MainActivity.kt`, `activity_main.xml`, Theme Sáng/Tối (`colors.xml`, `values-night/colors.xml`), Song ngữ VI/EN (`strings.xml`, `values-en/strings.xml`, `AppCompatDelegate`), tài nguyên bo góc & ảnh PNG.
+  - `data/HeadphoneRepository.kt`: Nạp 34 mẫu tai nghe từ Firestore `headphones` (fallback `assets/autoeq_headphones.json`), lọc theo phân loại (`Tất cả`, `Nhét tai`, `TWS`, `Chụp tai`) & sắp xếp `A–Z / Z–A`.
+  - `ui/device/DeviceFragment.kt` + `fragment_device.xml`: Công tắc `AUTO-EQ ↔ ORIGINAL`, khóa xám 4 Profile khi tắt, Wave BottomSheet tìm 34 mẫu, lưu tai nghe vào `SharedPreferences`.
+- **Tài liệu & Báo cáo:** Chủ trì **Báo cáo Word 8 mục**, tổng hợp ảnh chụp máy thật từ cả nhóm và **Slide thuyết trình bảo vệ**.
+- **Bảo vệ 30s:** `ViewPager2` 3 tab, chuyển ngôn ngữ `VI/EN` runtime, `HeadphoneRepository` lọc/sắp xếp A–Z và lưu `SharedPreferences`.
 
-### Thành viên 3 (TV3) — Package `member3_community` | Prefix `m3_` | Nhánh `feat/m3-cloud`
-- **File sở hữu:**
-  - Layout: `m3_fragment_cloud.xml`, `m3_item_preset.xml`, `m3_dialog_save_sync.xml`
-  - Code: `CloudVaultFragment.kt`, `PresetAdapter.kt`, `SavePresetDialog.kt`
-- **Hàm & Logic phải tự viết:**
-  1. Lưu, đọc, đổi tên, xóa danh sách Preset cá nhân dưới dạng JSON trong `SharedPreferences`.
-  2. Quản lý `Sync Code` cá nhân: lắng nghe real-time collection `cloud_presets` theo `syncCode` bằng `addSnapshotListener` (gỡ listener tại `onDestroyView()`).
-  3. `SavePresetDialog`: Lấy `EqPreset` hiện tại từ `EqStateHolder`, gắn `ownerUid` từ Anonymous Auth và sinh mã `shareCode` 6 ký tự -> đẩy lên Firestore.
-  4. Ô nhập `Share Code`: truy vấn Firestore tìm đúng preset theo mã -> tải về & áp dụng ngay.
-  5. Bảo vệ xóa: chỉ cho phép xóa document trên Cloud nếu `preset.ownerUid == currentUid`.
-  6. Nút **"Áp dụng ngay"**: nạp `preset` vào `EqStateHolder` và chuyển `BottomNavigationView` sang Tab 2.
-- **Kiến thức cần nắm khi bảo vệ 30s:** `SharedPreferences` + JSON, `get()` vs `addSnapshotListener()`, cơ chế `Sync Code` / `Share Code` / `ownerUid`, cách nút *"Áp dụng ngay"* cập nhật Tab 2.
+### Thành viên 2 — **Nam (`TV2`)** | Nhánh `feat/audio-nam`
+- **Lõi âm thanh (`audio/`):**
+  - `AudioEngine.kt` & `EqForegroundService.kt` + `AndroidManifest.xml`: `MediaPlayer` phát 3–4 bài `res/raw/` + chọn MP3 từ máy (`GetContent("audio/*")`), `Equalizer` + `BassBoost` + `Virtualizer` + `Visualizer` (xin quyền `RECORD_AUDIO`), phát hiện loa ngoài/rút tai nghe (`ACTION_AUDIO_BECOMING_NOISY`), và **Global `Session 0` trong `EqForegroundService`**.
+- **Tab 2 & Đo A/B (`ui/eq/` + `ui/soundtest/`):**
+  - `EqFragment.kt`, `EqCurveView.kt`, `fragment_eq.xml`: Công tắc `AUTO-EQ ↔ ORIGINAL` đồng bộ Tab 1 (mờ & khóa khi tắt), Cơ bản (3 cần căn giữa) ↔ Nâng cao (5 cột dọc + BassBoost + Virtualizer), Ngăn kéo Trình phát + Seekbar + Công tắc Session 0.
+  - `SoundTestActivity.kt` + `activity_sound_test.xml`: Trắc nghiệm Đo gu A/B 5 bước (`1/5..5/5`, thẻ chữ `A`/`B`, 1 nút Play/Pause, tinh chỉnh `-1.0/+1.0 dB` nối thẳng `AudioEngine`) -> ghi kết quả vào `EqStateHolder`.
+- **Bảo vệ 30s:** Cơ chế `Session 0` trong `EqForegroundService`, đơn vị `millibel`, công thức tổng hợp 3 lớp `EqStateHolder` và thuật toán cộng dB trong `SoundTestActivity`.
+
+### Thành viên 3 — **Long (`TV3`)** | Nhánh `feat/cloud-long`
+- **Tab 3 (`ui/presets/`):**
+  - `PresetsFragment.kt`, `fragment_presets.xml`, `item_preset_folder.xml`, `dialog_save_sync.xml`: Gom Preset thành **Folder theo tai nghe** (xổ/thu gọn, icon sóng động bên trái cả preset lẫn thư mục), áp dụng giữ nguyên Tab 3, lưu JSON trong `SharedPreferences`, đồng bộ real-time qua **Firebase Cloud Firestore** (`Sync Code` khôi phục toàn bộ thiết bị & `Share Code` 6 ký tự ngẫu nhiên), bảo vệ xóa bằng Anonymous Auth `ownerUid`.
+- **Đan xen Tab 2 (`AI & Preset`):**
+  - `data/PresetCatalog.kt` + `ui/presets/AiEqAdvisor.kt` + `dialog_ai_preset.xml`: Xây bộ 8 Preset có sẵn (*Mặc định 0dB, Bass Mạnh, Rõ Giọng, V-Shape, Acoustic, Êm Tai, Sáng Chi Tiết, FPS Gaming*) dạng **danh sách dọc có thanh cuộn**; gọi **Gemini REST API** (`Coroutines Dispatchers.IO`) + Fallback từ khóa đa chiều offline tự chọn & cuộn tới Preset nền tương ứng rồi ghi vào `EqStateHolder`.
+- **Bảo vệ 30s:** `addSnapshotListener()` theo `syncCode`, cơ chế `ownerUid`, `PresetCatalog` và luồng `AiEqAdvisor` tự chọn Preset nền + fallback offline.

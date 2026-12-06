@@ -14,20 +14,20 @@ Tài liệu này quy định quy tắc làm việc trên GitHub cho nhóm **3 th
 ## 2. Quy tắc Đặt tên Nhánh & Luồng Git (Branch Naming & Git Workflow)
 Nhóm sử dụng **1 nhánh chính** và **3 nhánh tính năng cố định**:
 - `main`: Chứa code ổn định, luôn build và chạy được trên máy thật.
-- `feat/m1-device`: Nhánh làm việc của **Thành viên 1** (`member1_device/`).
-- `feat/m2-eq`: Nhánh làm việc của **Thành viên 2** (`member2_eq/`).
-- `feat/m3-cloud`: Nhánh làm việc của **Thành viên 3** (`member3_community/`).
+- `feat/ui-minh`: Nhánh của **Minh (TV1)** (`MainActivity`, Theme/Song ngữ, `ui/device/`, `HeadphoneRepository`, Báo cáo/Slide).
+- `feat/audio-nam`: Nhánh của **Nam (TV2)** (`audio/` Session 0, `ui/eq/`, `ui/soundtest/`).
+- `feat/cloud-long`: Nhánh của **Long (TV3)** (`ui/presets/`, `data/PresetCatalog.kt`, `AiEqAdvisor.kt`).
 
 **Luồng thao tác hằng ngày:**
 ```bash
 # Trước khi bắt đầu code, luôn kéo code mới nhất từ main về nhánh mình
-git checkout feat/m2-eq
+git checkout feat/audio-nam
 git pull origin main
 
 # Sau khi làm xong 1 chức năng nhỏ -> commit và push lên nhánh riêng
 git add .
-git commit -m "feat(m2): add basic/pro eq mode toggle"
-git push origin feat/m2-eq
+git commit -m "feat(eq): add session 0 foreground service"
+git push origin feat/audio-nam
 ```
 
 ---
@@ -42,12 +42,12 @@ Viết ngắn gọn bằng tiếng Anh hoặc tiếng Việt không dấu theo c
 ---
 
 ## 4. Tiêu chuẩn Code & Ranh giới File (Coding Standards)
-- **Đúng thư mục & tiền tố:**
-  - TV1 chỉ sửa trong `member1_device/` và layout `m1_*.xml`.
-  - TV2 chỉ sửa trong `member2_eq/` và layout `m2_*.xml`.
-  - TV3 chỉ sửa trong `member3_community/` và layout `m3_*.xml`.
-- **Bảo vệ file dùng chung (`common/`):** Không tự ý đổi tên trường hoặc chữ ký hàm trong `Models.kt`, `EqStateHolder.kt`, `FirebaseHelper.kt` khi chưa báo và thống nhất với 2 bạn còn lại.
-- **ViewBinding bắt buộc:** Không dùng `findViewById`; đặt `android:id` rõ ràng theo mẫu `<prefix>_<loại>_<tên>` (ví dụ: `m2_btn_toggle_eq`, `m1_rv_headphones`).
+- **Đúng thư mục & phạm vi:**
+  - **Minh (TV1)** phụ trách `MainActivity.kt`, `res/values*`, `ui/device/`, `HeadphoneRepository.kt` (`activity_main.xml`, `fragment_device.xml`, `item_headphone.xml`) và Báo cáo/Slide.
+  - **Nam (TV2)** phụ trách `audio/` (`AudioEngine.kt`, `EqForegroundService.kt`), `ui/eq/` và `ui/soundtest/` (`fragment_eq.xml`, `EqFragment.kt`, `EqCurveView.kt`, `activity_sound_test.xml`, `SoundTestActivity.kt`).
+  - **Long (TV3)** phụ trách `ui/presets/`, `data/PresetCatalog.kt` (`fragment_presets.xml`, `dialog_save_sync.xml`, `dialog_ai_preset.xml`, `AiEqAdvisor.kt`).
+- **Bảo vệ file giao ước (`data/Models.kt`, `audio/EqStateHolder.kt`):** Không tự ý đổi tên trường hoặc chữ ký hàm khi chưa thống nhất với 2 bạn còn lại.
+- **ViewBinding bắt buộc:** Không dùng `findViewById`; đặt `android:id` rõ ràng theo chức năng (ví dụ: `switchMasterEq`, `rvHeadphones`, `sliderBassBoost`).
 - **Viết code phẳng, dễ đọc:** Khi nhờ AI hỗ trợ sinh code, luôn kiểm tra lại để loại bỏ các lớp trừu tượng dư thừa — đảm bảo người sở hữu module hiểu từng dòng.
 
 ---
