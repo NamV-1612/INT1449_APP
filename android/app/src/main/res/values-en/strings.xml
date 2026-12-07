@@ -10,4 +10,24 @@
     <string name="tab1_placeholder">Tab 1 · Devices (Minh)</string>
     <string name="tab2_placeholder">Tab 2 · Sound EQ (Nam)</string>
     <string name="tab3_placeholder">Tab 3 · Vault &amp; AI (Long)</string>
+
+    <!-- tab2_ (Nam) -->
+    <string name="tab2_mode_active">MODE · CUSTOM</string>
+    <string name="tab2_mode_original">LISTENING · ORIGINAL</string>
+    <string name="tab2_default_hp">KZ ZSN Pro X</string>
+    <string name="tab2_btn_ab">A/B Tune</string>
+    <string name="tab2_btn_ai">AI &amp; Presets</string>
+    <string name="tab2_curve_stub">[EQ Curve Placeholder — Turn 2]</string>
+    <string name="tab2_adjusting_lbl">ADJUSTING (dB)</string>
+    <string name="tab2_mode_basic">Basic</string>
+    <string name="tab2_mode_pro">Pro</string>
+    <string name="tab2_band_bass">Bass (60–250Hz)</string>
+    <string name="tab2_band_mid">Mid (500Hz–2k)</string>
+    <string name="tab2_band_treble">Treble (4–8kHz)</string>
+    <string name="tab2_bass_boost">Bass Boost</string>
+    <string name="tab2_virtualizer">Virtualizer</string>
+    <string name="tab2_btn_mp3">Local MP3</string>
+    <string name="tab2_switch_external">External Apps</string>
+    <string name="tab2_dummy_turn2">Pending Turn 2 (AudioEngine / Session 0)</string>
+    <string name="tab2_dummy_turn3">Dummy button — Turn 3</string>
 </resources>

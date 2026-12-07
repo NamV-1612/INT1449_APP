@@ -1,17 +1,339 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="24dp">
+    android:fillViewport="true"
+    android:padding="16dp">
 
-    <TextView
-        android:id="@+id/tvPlaceholderTab2"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center"
-        android:text="@string/tab2_placeholder"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:orientation="vertical">
 
-</FrameLayout>
+        <!-- 1. Header: Trang thai + Ten tai nghe + Cong tac Bat/Tat EQ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tab2_tv_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tab2_mode_active"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tab2_tv_headphone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tab2_default_hp"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/tab2_switch_master_eq"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true" />
+        </LinearLayout>
+
+        <!-- 2. Hai "nut ma" cho Luot 3: Do gu A/B & AI & Preset -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/tab2_btn_ab_test"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/tab2_btn_ab" />
+
+            <Button
+                android:id="@+id/tab2_btn_ai_preset"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/tab2_btn_ai" />
+        </LinearLayout>
+
+        <!-- 3. Khung chinh EQ (mo di khi tat cong tac sang ORIGINAL) -->
+        <LinearLayout
+            android:id="@+id/tab2_eq_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+
+            <!-- Khung giu cho cho do thi EQ (ve Canvas o Luot 2) -->
+            <TextView
+                android:id="@+id/tab2_curve_placeholder"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:background="#1A888888"
+                android:gravity="center"
+                android:text="@string/tab2_curve_stub"
+                android:textSize="12sp" />
+
+            <!-- Chi so dB dong + Chuyen Co ban / Nang cao -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/tab2_adjusting_lbl"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tab2_tv_big_db"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="+3.5 dB"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/tab2_btn_basic"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:minWidth="0dp"
+                    android:text="@string/tab2_mode_basic"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/tab2_btn_pro"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="0dp"
+                    android:text="@string/tab2_mode_pro"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- 3a. Che do Co ban: 3 thanh keo Bass / Mid / Treble -->
+            <LinearLayout
+                android:id="@+id/tab2_basic_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tab2_tv_bass"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tab2_band_bass"
+                    android:textSize="13sp" />
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_bass"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="48"
+                    android:progress="31" />
+
+                <TextView
+                    android:id="@+id/tab2_tv_mid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/tab2_band_mid"
+                    android:textSize="13sp" />
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_mid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="48"
+                    android:progress="27" />
+
+                <TextView
+                    android:id="@+id/tab2_tv_treble"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/tab2_band_treble"
+                    android:textSize="13sp" />
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_treble"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="48"
+                    android:progress="22" />
+            </LinearLayout>
+
+            <!-- 3b. Che do Nang cao: 5 dai tan + Bass Boost + Virtualizer -->
+            <LinearLayout
+                android:id="@+id/tab2_pro_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tab2_tv_p60"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="60 Hz: +2.5 dB"
+                    android:textSize="12sp" />
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_p60"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="48"
+                    android:progress="29" />
+
+                <TextView
+                    android:id="@+id/tab2_tv_p230"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="230 Hz: -1.5 dB"
+                    android:textSize="12sp" />
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_p230"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="48"
+                    android:progress="21" />
+
+                <TextView
+                    android:id="@+id/tab2_tv_p910"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="910 Hz: +3.0 dB"
+                    android:textSize="12sp" />
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_p910"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="48"
+                    android:progress="30" />
+
+                <TextView
+                    android:id="@+id/tab2_tv_p3k6"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="3.6 kHz: -2.0 dB"
+                    android:textSize="12sp" />
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_p3k6"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="48"
+                    android:progress="20" />
+
+                <TextView
+                    android:id="@+id/tab2_tv_p14k"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="14 kHz: +1.0 dB"
+                    android:textSize="12sp" />
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_p14k"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="48"
+                    android:progress="26" />
+
+                <TextView
+                    android:id="@+id/tab2_tv_bass_boost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/tab2_bass_boost"
+                    android:textSize="12sp" />
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_bass_boost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="100"
+                    android:progress="45" />
+
+                <TextView
+                    android:id="@+id/tab2_tv_virtualizer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/tab2_virtualizer"
+                    android:textSize="12sp" />
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_virtualizer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="100"
+                    android:progress="30" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 4. Hang nguon am "ma" (gan AudioEngine & Session 0 o Luot 2) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/tab2_btn_pick_mp3"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tab2_btn_mp3"
+                android:textSize="12sp" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/tab2_switch_external"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tab2_switch_external"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

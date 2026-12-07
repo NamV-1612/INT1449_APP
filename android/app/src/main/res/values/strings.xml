@@ -10,4 +10,24 @@
     <string name="tab1_placeholder">Tab 1 · Tai nghe (Minh)</string>
     <string name="tab2_placeholder">Tab 2 · Âm thanh EQ (Nam)</string>
     <string name="tab3_placeholder">Tab 3 · Kho lưu &amp; AI (Long)</string>
+
+    <!-- tab2_ (Nam) -->
+    <string name="tab2_mode_active">MÔI TRƯỜNG · TÙY CHỈNH</string>
+    <string name="tab2_mode_original">ĐANG NGHE · ORIGINAL</string>
+    <string name="tab2_default_hp">KZ ZSN Pro X</string>
+    <string name="tab2_btn_ab">Đo gu A/B</string>
+    <string name="tab2_btn_ai">AI &amp; Preset</string>
+    <string name="tab2_curve_stub">[Khung đồ thị EQ — làm ở Lượt 2]</string>
+    <string name="tab2_adjusting_lbl">ĐANG CHỈNH (dB)</string>
+    <string name="tab2_mode_basic">Cơ bản</string>
+    <string name="tab2_mode_pro">Nâng cao</string>
+    <string name="tab2_band_bass">Âm trầm (60–250Hz)</string>
+    <string name="tab2_band_mid">Âm trung (500Hz–2k)</string>
+    <string name="tab2_band_treble">Âm cao (4–8kHz)</string>
+    <string name="tab2_bass_boost">Tăng âm trầm (Bass Boost)</string>
+    <string name="tab2_virtualizer">Âm thanh vòm (Virtualizer)</string>
+    <string name="tab2_btn_mp3">Nhạc máy</string>
+    <string name="tab2_switch_external">Ứng dụng ngoài</string>
+    <string name="tab2_dummy_turn2">Chờ Lượt 2 (AudioEngine / Session 0)</string>
+    <string name="tab2_dummy_turn3">Nút ma — làm ở Lượt 3</string>
 </resources>
