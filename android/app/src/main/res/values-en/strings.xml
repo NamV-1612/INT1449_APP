@@ -10,4 +10,42 @@
     <string name="tab1_placeholder">Tab 1 · Devices (Minh)</string>
     <string name="tab2_placeholder">Tab 2 · Sound EQ (Nam)</string>
     <string name="tab3_placeholder">Tab 3 · Vault &amp; AI (Long)</string>
+
+    <!-- Tab 3: Long, Lượt 2 -->
+    <string name="tab3_sync_label">Sync code</string>
+    <string name="tab3_cloud_pending">Online sync is not set up. You can still save presets on this device.</string>
+    <string name="tab3_code_label">Enter a sync code or share code</string>
+    <string name="tab3_code_hint">Example: NAM-2026</string>
+    <string name="tab3_download">Download</string>
+    <string name="tab3_save_current">+ Save current preset</string>
+    <string name="tab3_current_headphone">Current headphones: %1$s</string>
+    <string name="tab3_default_headphone">No headphones selected</string>
+    <string name="tab3_folder_title">%1$s %2$s (%3$d)</string>
+    <string name="tab3_presets_count">Saved presets (%1$d)</string>
+    <string name="tab3_empty">No presets yet. Tap + Save current preset to create your first preset.</string>
+    <string name="tab3_loading">Loading presets…</string>
+    <string name="tab3_load_failed">Unable to read saved presets. Existing data is preserved; back it up before troubleshooting.</string>
+    <string name="tab3_save_title">Save preset on device</string>
+    <string name="tab3_default_preset_name">New preset</string>
+    <string name="tab3_name_label">Preset name</string>
+    <string name="tab3_name_hint">Enter a name (up to 60 characters)</string>
+    <string name="tab3_name_required">Please enter a preset name</string>
+    <string name="tab3_save">Save preset</string>
+    <string name="tab3_cancel">Cancel</string>
+    <string name="tab3_saved">Preset saved on device</string>
+    <string name="tab3_save_failed">Unable to save the preset. Please try again.</string>
+    <string name="tab3_invalid_settings">The EQ settings are invalid and cannot be saved.</string>
+    <string name="tab3_apply">Apply</string>
+    <string name="tab3_apply_named">Apply %1$s</string>
+    <string name="tab3_applied">Preset applied</string>
+    <string name="tab3_applied_label">Currently applied</string>
+    <string name="tab3_delete">Delete</string>
+    <string name="tab3_delete_named">Delete %1$s</string>
+    <string name="tab3_delete_title">Delete preset?</string>
+    <string name="tab3_delete_message">Delete “%1$s” from this device? Current EQ settings will stay the same.</string>
+    <string name="tab3_deleted">Preset deleted</string>
+    <string name="tab3_mode_basic">Basic EQ</string>
+    <string name="tab3_mode_pro">Advanced EQ</string>
+    <string name="tab3_basic_values">Bass %1$+.1f · Mid %2$+.1f · Treble %3$+.1f dB</string>
+    <string name="tab3_pro_values">5 bands: %1$+.1f / %2$+.1f / %3$+.1f / %4$+.1f / %5$+.1f dB</string>
 </resources>

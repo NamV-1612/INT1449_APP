@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tab3_tv_save_headphone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/tab3_edit_name"
+        android:text="@string/tab3_name_label" />
+
+    <EditText
+        android:id="@+id/tab3_edit_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/tab3_name_hint"
+        android:imeOptions="actionDone"
+        android:inputType="textCapSentences"
+        android:maxLength="60"
+        android:minHeight="48dp"
+        android:singleLine="true" />
+</LinearLayout>
