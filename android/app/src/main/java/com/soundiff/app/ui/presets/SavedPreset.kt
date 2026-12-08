@@ -71,7 +71,8 @@ internal data class SavedPreset(
     val id: String,
     val name: String,
     val createdAt: Long,
-    val settings: PresetSettings
+    val settings: PresetSettings,
+    val cloud: CloudIdentity? = null
 ) {
     val folderKey: String get() = settings.headphone?.id ?: DEFAULT_FOLDER
 
@@ -79,14 +80,16 @@ internal data class SavedPreset(
         id = id,
         name = name,
         headphoneName = settings.headphone?.name ?: defaultHeadphoneName,
-        isCloud = false,
-        shareCode = null,
+        isCloud = cloud != null,
+        shareCode = cloud?.shareCode,
         basicOffsets = settings.basicOffsets.toFloatArray()
     )
 
     fun validate() {
-        require(id.isNotBlank() && name.isNotBlank() && name.length <= MAX_NAME_LENGTH)
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        require(name.isNotBlank() && name.length <= MAX_NAME_LENGTH)
         require(createdAt >= 0)
+        cloud?.validate()
         settings.validate()
     }
 

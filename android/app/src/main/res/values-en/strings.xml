@@ -48,4 +48,37 @@
     <string name="tab3_mode_pro">Advanced EQ</string>
     <string name="tab3_basic_values">Bass %1$+.1f · Mid %2$+.1f · Treble %3$+.1f dB</string>
     <string name="tab3_pro_values">5 bands: %1$+.1f / %2$+.1f / %3$+.1f / %4$+.1f / %5$+.1f dB</string>
+
+    <!-- Tab 3: Cloud, mốc 2.2 -->
+    <string name="tab3_sync_note">Sync without an account</string>
+    <string name="tab3_copy_code">Copy code</string>
+    <string name="tab3_change_sync">Change code</string>
+    <string name="tab3_own_vault">My vault / reconnect</string>
+    <string name="tab3_sync_help">Enter a Sync Code to view the entire vault. Other devices have read access only.</string>
+    <string name="tab3_cloud_toggle">Sync to cloud and create a share code</string>
+    <string name="tab3_share_after_save">When cloud sync is enabled, a share code is created after saving succeeds.</string>
+    <string name="tab3_cloud_save_unavailable">Set up Firebase and connect to My vault to save online. You can still save on this device.</string>
+    <string name="tab3_cloud_connecting">Connecting to cloud…</string>
+    <string name="tab3_cloud_connected">Connected to your vault. Cloud presets sync in real time.</string>
+    <string name="tab3_cloud_read_only">Viewing another device vault. You can apply presets; only the owner can write or delete.</string>
+    <string name="tab3_cloud_cached">Using data saved on this device; server updates have not been confirmed.</string>
+    <string name="tab3_cloud_working">Working…</string>
+    <string name="tab3_cloud_data_error">Unable to update device storage. Existing data is preserved.</string>
+    <string name="tab3_cloud_error">Unable to connect. Check Firebase setup, Anonymous, Rules and network access.</string>
+    <string name="tab3_code_not_found">Code not found. Please check it and try again.</string>
+    <string name="tab3_auth_disabled">Enable Anonymous sign-in in Firebase Authentication.</string>
+    <string name="tab3_network_error">Unable to connect to the server. You can still save presets on this device.</string>
+    <string name="tab3_permission_error">Permission denied. Check Firestore Rules and vault ownership.</string>
+    <string name="tab3_delete_forbidden">Only the device that created this cloud preset may delete it.</string>
+    <string name="tab3_imported">Preset downloaded as a local copy</string>
+    <string name="tab3_invalid_code">Enter a 6-character share code or a valid Sync Code.</string>
+    <string name="tab3_invalid_sync_code">Use 8–40 characters: A–Z, digits and hyphens.</string>
+    <string name="tab3_delete_cloud_message">Delete “%1$s” from the cloud and this device? The share code will also stop working.</string>
+    <string name="tab3_share_title">Preset share code</string>
+    <string name="tab3_share_message">Share code: %1$s\n\nEnter this code on another device to download one preset.</string>
+    <string name="tab3_close">Close</string>
+    <string name="tab3_copied">Code copied</string>
+    <string name="tab3_source_local">Saved on device</string>
+    <string name="tab3_source_cloud">Saved in cloud</string>
+    <string name="tab3_share_short">Code</string>
 </resources>

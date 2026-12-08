@@ -48,4 +48,37 @@
     <string name="tab3_mode_pro">EQ nâng cao</string>
     <string name="tab3_basic_values">Bass %1$+.1f · Mid %2$+.1f · Treble %3$+.1f dB</string>
     <string name="tab3_pro_values">5 dải: %1$+.1f / %2$+.1f / %3$+.1f / %4$+.1f / %5$+.1f dB</string>
+
+    <!-- Tab 3: Cloud, mốc 2.2 -->
+    <string name="tab3_sync_note">Mã đồng bộ không cần tài khoản</string>
+    <string name="tab3_copy_code">Sao chép mã</string>
+    <string name="tab3_change_sync">Đổi mã</string>
+    <string name="tab3_own_vault">Kho của tôi / kết nối lại</string>
+    <string name="tab3_sync_help">Nhập Sync Code để xem toàn bộ kho. Thiết bị khác chỉ có quyền đọc.</string>
+    <string name="tab3_cloud_toggle">Đồng bộ đám mây và tạo mã chia sẻ</string>
+    <string name="tab3_share_after_save">Khi bật đồng bộ, mã chia sẻ được tạo sau khi lưu thành công.</string>
+    <string name="tab3_cloud_save_unavailable">Để lưu cloud, hãy cấu hình Firebase và kết nối Kho của tôi. Bạn vẫn có thể lưu trên máy.</string>
+    <string name="tab3_cloud_connecting">Đang kết nối đồng bộ…</string>
+    <string name="tab3_cloud_connected">Đã kết nối kho của bạn. Các cấu hình cloud được đồng bộ trực tiếp.</string>
+    <string name="tab3_cloud_read_only">Đang xem kho của thiết bị khác. Bạn có thể áp dụng; chỉ chủ kho được ghi/xóa.</string>
+    <string name="tab3_cloud_cached">Đang dùng dữ liệu đã lưu trên máy; chưa xác nhận cập nhật từ máy chủ.</string>
+    <string name="tab3_cloud_working">Đang xử lý…</string>
+    <string name="tab3_cloud_data_error">Không cập nhật được kho máy. Dữ liệu hiện có được giữ nguyên.</string>
+    <string name="tab3_cloud_error">Chưa kết nối được cloud. Kiểm tra cấu hình Firebase, Anonymous, Rules và kết nối mạng.</string>
+    <string name="tab3_code_not_found">Không tìm thấy mã này. Hãy kiểm tra lại mã.</string>
+    <string name="tab3_auth_disabled">Chưa bật đăng nhập Anonymous trong Firebase Authentication.</string>
+    <string name="tab3_network_error">Không kết nối được máy chủ. Bạn vẫn có thể lưu cấu hình trên máy.</string>
+    <string name="tab3_permission_error">Không có quyền thực hiện. Kiểm tra Firestore Rules và quyền chủ kho.</string>
+    <string name="tab3_delete_forbidden">Chỉ thiết bị tạo cấu hình mới có quyền xóa bản cloud.</string>
+    <string name="tab3_imported">Đã tải cấu hình thành bản lưu trên máy</string>
+    <string name="tab3_invalid_code">Nhập mã chia sẻ 6 ký tự chữ/số hoặc Sync Code hợp lệ.</string>
+    <string name="tab3_invalid_sync_code">Sync Code cần 8–40 ký tự gồm chữ A–Z, số và dấu gạch ngang.</string>
+    <string name="tab3_delete_cloud_message">Xóa “%1$s” khỏi cloud và máy? Mã chia sẻ cũng sẽ hết hiệu lực.</string>
+    <string name="tab3_share_title">Mã chia sẻ cấu hình</string>
+    <string name="tab3_share_message">Mã chia sẻ: %1$s\n\nNhập mã này trên thiết bị khác để tải một cấu hình.</string>
+    <string name="tab3_close">Đóng</string>
+    <string name="tab3_copied">Đã sao chép mã</string>
+    <string name="tab3_source_local">Lưu trên máy</string>
+    <string name="tab3_source_cloud">Lưu trên cloud</string>
+    <string name="tab3_share_short">Mã</string>
 </resources>

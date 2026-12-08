@@ -11,7 +11,8 @@ import com.soundiff.app.databinding.ItemPresetFolderBinding
 internal class PresetFoldersAdapter(
     private val onToggle: (String) -> Unit,
     private val onApply: (SavedPreset) -> Unit,
-    private val onDelete: (SavedPreset) -> Unit
+    private val onDelete: (SavedPreset) -> Unit,
+    private val onShare: (SavedPreset) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private sealed interface Row {
@@ -22,10 +23,12 @@ internal class PresetFoldersAdapter(
     private var rows: List<Row> = emptyList()
     private var appliedId: String? = null
     private var busy = false
+    private var uid: String? = null
 
-    fun submit(presets: List<SavedPreset>, expanded: Set<String>, appliedId: String?, busy: Boolean) {
+    fun submit(presets: List<SavedPreset>, expanded: Set<String>, appliedId: String?, busy: Boolean, uid: String?) {
         this.appliedId = appliedId
         this.busy = busy
+        this.uid = uid
         rows = buildList {
             groupPresets(presets).forEach { folder ->
                 val isExpanded = folder.key in expanded
@@ -85,7 +88,11 @@ internal class PresetFoldersAdapter(
             binding.tab3TvApplied.visibility =
                 if (preset.id == appliedId) View.VISIBLE else View.GONE
             binding.tab3BtnApply.isEnabled = !busy
-            binding.tab3BtnDelete.isEnabled = !busy
+            binding.tab3BtnDelete.isEnabled = !busy && (preset.cloud == null || preset.cloud.ownerUid == uid)
+            binding.tab3BtnShare.visibility = if (preset.cloud != null) View.VISIBLE else View.GONE
+            binding.tab3BtnShare.isEnabled = !busy
+            binding.tab3TvSource.setText(if (preset.cloud == null) R.string.tab3_source_local else R.string.tab3_source_cloud)
+            binding.tab3BtnShare.setOnClickListener { onShare(preset) }
             binding.tab3BtnApply.contentDescription =
                 context.getString(R.string.tab3_apply_named, preset.name)
             binding.tab3BtnDelete.contentDescription =
