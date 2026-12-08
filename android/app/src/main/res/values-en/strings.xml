@@ -30,6 +30,8 @@
     <string name="tab2_switch_external">External Apps</string>
     <string name="tab2_btn_play_sample">Play Sample</string>
     <string name="tab2_btn_pause_sample">Pause</string>
+    <string name="tab2_btn_next_sample">Next Track</string>
+    <string name="tab2_speaker_warning">Playing on phone speaker — connect headphones for accurate Auto-EQ</string>
     <string name="tab2_audio_idle">Source: Ready to test audio</string>
     <string name="tab2_audio_playing">Playing: %1$s (Session %2$d)</string>
     <string name="tab2_audio_paused">Paused: %1$s</string>

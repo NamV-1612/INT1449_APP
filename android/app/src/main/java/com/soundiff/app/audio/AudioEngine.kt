@@ -137,6 +137,11 @@ class AudioEngine private constructor(context: Context) {
         }
     }
 
+    /** Chuyen sang bai nhac mau tiep theo trong res/raw/. */
+    fun nextSample() {
+        playSample(currentSampleIndex + 1)
+    }
+
     /** Phat file MP3/FLAC chon tu may thong qua SAF Uri. */
     fun playUri(uri: Uri, displayName: String?) {
         prepareInternalSessionIfNeeded()

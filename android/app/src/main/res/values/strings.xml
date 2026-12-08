@@ -30,6 +30,8 @@
     <string name="tab2_switch_external">Ứng dụng ngoài</string>
     <string name="tab2_btn_play_sample">Nghe thử</string>
     <string name="tab2_btn_pause_sample">Tạm dừng</string>
+    <string name="tab2_btn_next_sample">Đổi bài</string>
+    <string name="tab2_speaker_warning">Đang phát qua loa ngoài — hãy cắm tai nghe để cảm nhận Auto-EQ chuẩn nhất</string>
     <string name="tab2_audio_idle">Nguồn âm: Sẵn sàng nghe thử</string>
     <string name="tab2_audio_playing">Đang phát: %1$s (Session %2$d)</string>
     <string name="tab2_audio_paused">Tạm dừng: %1$s</string>

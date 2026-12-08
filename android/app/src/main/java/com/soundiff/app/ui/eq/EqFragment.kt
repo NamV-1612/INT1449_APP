@@ -20,9 +20,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.soundiff.app.R
 import com.soundiff.app.audio.AudioEngine
+import com.soundiff.app.audio.AudioEngineStatus
 import com.soundiff.app.audio.EqForegroundService
 import com.soundiff.app.audio.EqStateHolder
+import com.soundiff.app.audio.EqUiState
 import com.soundiff.app.databinding.FragmentEqBinding
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class EqFragment : Fragment() {
@@ -33,7 +37,9 @@ class EqFragment : Fragment() {
     private lateinit var audioEngine: AudioEngine
     private var activeBandLabel: String = "60–250Hz"
     private var activeBandDb: Float = 3.5f
+    private var highlightedBands: Set<Int> = setOf(0, 1)
     private var isSyncingExternalSwitch = false
+    private var isSeekingPlayback = false
     private var lastShownBlockedReason: String? = null
 
     private val pickAudioLauncher = registerForActivityResult(
@@ -70,6 +76,7 @@ class EqFragment : Fragment() {
         setupModeButtons()
         setupTurn3DummyButtons()
         setupAudioSourceControls()
+        setupPlaybackSeekBar()
         setupBasicSeekBars()
         setupProSeekBars()
         observeUiAndEngineState()
@@ -85,9 +92,11 @@ class EqFragment : Fragment() {
 
     private fun setupModeButtons() {
         binding.tab2BtnBasic.setOnClickListener {
+            highlightedBands = setOf(0, 1)
             EqStateHolder.update { it.copy(isProMode = false) }
         }
         binding.tab2BtnPro.setOnClickListener {
+            highlightedBands = setOf(0)
             EqStateHolder.update { it.copy(isProMode = true) }
         }
     }
@@ -107,6 +116,11 @@ class EqFragment : Fragment() {
             audioEngine.togglePlayPauseSample()
         }
 
+        binding.tab2BtnNextSample.setOnClickListener {
+            requestAudioPermissionIfNeeded()
+            audioEngine.nextSample()
+        }
+
         binding.tab2BtnPickMp3.setOnClickListener {
             pickAudioLauncher.launch("audio/*")
         }
@@ -122,9 +136,31 @@ class EqFragment : Fragment() {
         }
     }
 
+    private fun setupPlaybackSeekBar() {
+        binding.tab2SeekPlayback.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser) {
+                    val dur = audioEngine.durationMs()
+                    binding.tab2TvPlaybackTime.text = "${formatMs(progress)} / ${formatMs(dur)}"
+                }
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                isSeekingPlayback = true
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                val targetMs = seekBar?.progress ?: 0
+                audioEngine.seekTo(targetMs)
+                isSeekingPlayback = false
+            }
+        })
+    }
+
     private fun setupBasicSeekBars() {
         val seekList = listOf(binding.tab2SeekBass, binding.tab2SeekMid, binding.tab2SeekTreble)
         val labels = listOf("60–250Hz", "500Hz–2k", "4–8kHz")
+        val bandGroups = listOf(setOf(0, 1), setOf(2), setOf(3, 4))
 
         seekList.forEachIndexed { idx, sb ->
             sb.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -133,6 +169,7 @@ class EqFragment : Fragment() {
                     val db = progressToDb(progress)
                     activeBandLabel = labels[idx]
                     activeBandDb = db
+                    highlightedBands = bandGroups[idx]
                     EqStateHolder.update { st ->
                         val next = st.basicOffsets.copyOf()
                         next[idx] = db
@@ -163,6 +200,7 @@ class EqFragment : Fragment() {
                     val db = progressToDb(progress)
                     activeBandLabel = proLabels[idx]
                     activeBandDb = db
+                    highlightedBands = setOf(idx)
                     EqStateHolder.update { st ->
                         val next = st.proOffsets.copyOf()
                         next[idx] = db
@@ -178,6 +216,7 @@ class EqFragment : Fragment() {
         binding.tab2SeekBassBoost.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
+                highlightedBands = setOf(0, 1)
                 EqStateHolder.update { it.copy(bassBoostPercent = progress) }
             }
 
@@ -199,6 +238,8 @@ class EqFragment : Fragment() {
     private fun observeUiAndEngineState() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                audioEngine.refreshOutputDeviceWarning()
+
                 launch {
                     EqStateHolder.state.collect { st ->
                         audioEngine.applyCurrentState()
@@ -218,11 +259,24 @@ class EqFragment : Fragment() {
                         }
                     }
                 }
+                launch {
+                    audioEngine.visualizerLevel.collect { level ->
+                        binding.tab2CurveView.setAudioLevel(level)
+                    }
+                }
+                launch {
+                    while (isActive) {
+                        if (!isSeekingPlayback) {
+                            updatePlaybackProgress()
+                        }
+                        delay(300L)
+                    }
+                }
             }
         }
     }
 
-    private fun renderUiState(st: com.soundiff.app.audio.EqUiState) {
+    private fun renderUiState(st: EqUiState) {
         binding.tab2TvHeadphone.text = st.selectedHeadphone?.name ?: getString(R.string.tab2_default_hp)
         binding.tab2TvStatus.setText(
             if (st.eqEnabled) R.string.tab2_mode_active else R.string.tab2_mode_original
@@ -240,10 +294,17 @@ class EqFragment : Fragment() {
         binding.tab2BtnPlaySample.setText(
             if (st.isPlaying) R.string.tab2_btn_pause_sample else R.string.tab2_btn_play_sample
         )
-        renderAudioStatus(
-            st.isPlaying,
-            st.externalAppsEnabled,
-            audioEngine.status.value
+        renderAudioStatus(st.isPlaying, st.externalAppsEnabled, audioEngine.status.value)
+
+        // Hien canh bao neu dang phat nhac bang loa ngoai (chua cam tai nghe)
+        val showSpeakerWarn = st.speakerWarning && (st.isPlaying || st.externalAppsEnabled)
+        binding.tab2TvSpeakerWarning.visibility = if (showSpeakerWarn) View.VISIBLE else View.GONE
+
+        // Cap nhat do thi duong cong 5 dai tan thuc te
+        binding.tab2CurveView.setCurveData(
+            bands5Db = st.effective5BandsDb(),
+            enabled = st.eqEnabled,
+            highlighted = highlightedBands
         )
 
         // Khi tat cong tac EQ -> mo di & khoa cac SeekBar
@@ -285,7 +346,7 @@ class EqFragment : Fragment() {
     private fun renderAudioStatus(
         isPlaying: Boolean,
         externalOn: Boolean,
-        engineStatus: com.soundiff.app.audio.AudioEngineStatus
+        engineStatus: AudioEngineStatus
     ) {
         val trackTitle = engineStatus.trackTitle
         val sid = engineStatus.activeAudioSessionId
@@ -307,6 +368,30 @@ class EqFragment : Fragment() {
                 getString(R.string.tab2_audio_idle)
         }
         binding.tab2TvAudioStatus.text = statusText
+    }
+
+    private fun updatePlaybackProgress() {
+        val dur = audioEngine.durationMs()
+        val pos = audioEngine.currentPositionMs().coerceIn(0, dur.coerceAtLeast(0))
+        if (dur > 0) {
+            binding.tab2SeekPlayback.isEnabled = true
+            if (binding.tab2SeekPlayback.max != dur) {
+                binding.tab2SeekPlayback.max = dur
+            }
+            binding.tab2SeekPlayback.progress = pos
+            binding.tab2TvPlaybackTime.text = "${formatMs(pos)} / ${formatMs(dur)}"
+        } else {
+            binding.tab2SeekPlayback.isEnabled = false
+            binding.tab2SeekPlayback.progress = 0
+            binding.tab2TvPlaybackTime.text = "00:00 / 00:00"
+        }
+    }
+
+    private fun formatMs(ms: Int): String {
+        val totalSec = (ms / 1000).coerceAtLeast(0)
+        val min = totalSec / 60
+        val sec = totalSec % 60
+        return String.format("%02d:%02d", min, sec)
     }
 
     private fun requestAudioPermissionIfNeeded() {
