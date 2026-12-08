@@ -28,6 +28,20 @@
     <string name="tab2_virtualizer">Âm thanh vòm (Virtualizer)</string>
     <string name="tab2_btn_mp3">Nhạc máy</string>
     <string name="tab2_switch_external">Ứng dụng ngoài</string>
+    <string name="tab2_btn_play_sample">Nghe thử</string>
+    <string name="tab2_btn_pause_sample">Tạm dừng</string>
+    <string name="tab2_audio_idle">Nguồn âm: Sẵn sàng nghe thử</string>
+    <string name="tab2_audio_playing">Đang phát: %1$s (Session %2$d)</string>
+    <string name="tab2_audio_paused">Tạm dừng: %1$s</string>
+    <string name="tab2_audio_session0_on">Session 0 đang bật (%1$d dải) · Bấm Tạm dừng rồi Phát lại bên app ngoài để bắt Session</string>
+    <string name="tab2_audio_external_app">Đang bắt %1$s · Session %2$d (%3$d dải)</string>
+    <string name="tab2_audio_waiting_external">Session 0 bị máy chặn · Đang chờ SoundCloud/Spotify phát nhạc để bắt Session riêng</string>
+    <string name="tab2_session0_blocked">Máy chặn Session 0 toàn cục — hãy bấm Pause rồi Play bên SoundCloud/Spotify để app bắt Session riêng</string>
+    <string name="tab2_no_sample_found">Chưa có nhạc mẫu trong res/raw/</string>
+    <string name="tab2_local_track_fallback">Nhạc từ máy</string>
+    <string name="tab2_notif_channel_name">SOUNDIFF Tinh chỉnh nền</string>
+    <string name="tab2_notif_text">SOUNDIFF đang tinh chỉnh âm thanh nền (Session 0)</string>
+    <string name="tab2_notif_stop">Tắt Session 0</string>
     <string name="tab2_dummy_turn2">Chờ Lượt 2 (AudioEngine / Session 0)</string>
     <string name="tab2_dummy_turn3">Nút ma — làm ở Lượt 3</string>
 </resources>

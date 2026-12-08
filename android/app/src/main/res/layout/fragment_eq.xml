@@ -306,19 +306,40 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- 4. Hang nguon am "ma" (gan AudioEngine & Session 0 o Luot 2) -->
-        <LinearLayout
+        <!-- 4. Trinh phat thu & Nguon am Session 0 (Commit 2.1) -->
+        <TextView
+            android:id="@+id/tab2_tv_audio_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="@string/tab2_audio_idle"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/tab2_btn_play_sample"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:minWidth="0dp"
+                android:text="@string/tab2_btn_play_sample"
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/tab2_btn_pick_mp3"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minWidth="0dp"
                 android:text="@string/tab2_btn_mp3"
                 android:textSize="12sp" />
 

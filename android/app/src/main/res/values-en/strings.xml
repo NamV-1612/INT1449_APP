@@ -28,6 +28,20 @@
     <string name="tab2_virtualizer">Virtualizer</string>
     <string name="tab2_btn_mp3">Local MP3</string>
     <string name="tab2_switch_external">External Apps</string>
+    <string name="tab2_btn_play_sample">Play Sample</string>
+    <string name="tab2_btn_pause_sample">Pause</string>
+    <string name="tab2_audio_idle">Source: Ready to test audio</string>
+    <string name="tab2_audio_playing">Playing: %1$s (Session %2$d)</string>
+    <string name="tab2_audio_paused">Paused: %1$s</string>
+    <string name="tab2_audio_session0_on">Session 0 Active (%1$d bands) · Pause &amp; Play external app to bind its session</string>
+    <string name="tab2_audio_external_app">Hooked %1$s · Session %2$d (%3$d bands)</string>
+    <string name="tab2_audio_waiting_external">Session 0 blocked by OEM · Waiting for SoundCloud/Spotify playback session</string>
+    <string name="tab2_session0_blocked">Device blocks global Session 0 — Pause &amp; Play SoundCloud/Spotify to bind its session</string>
+    <string name="tab2_no_sample_found">No sample audio in res/raw/</string>
+    <string name="tab2_local_track_fallback">Local audio track</string>
+    <string name="tab2_notif_channel_name">SOUNDIFF Background EQ</string>
+    <string name="tab2_notif_text">SOUNDIFF is tuning background audio (Session 0)</string>
+    <string name="tab2_notif_stop">Stop Session 0</string>
     <string name="tab2_dummy_turn2">Pending Turn 2 (AudioEngine / Session 0)</string>
     <string name="tab2_dummy_turn3">Dummy button — Turn 3</string>
 </resources>
