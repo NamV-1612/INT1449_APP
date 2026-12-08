@@ -292,7 +292,7 @@
             android:textSize="11sp" />
     </LinearLayout>
 
-    <!-- 6. RecyclerView trống (sẽ nạp 34 tai nghe ở Lượt 2) -->
+    <!-- 6. Danh sách 34 tai nghe AutoEq -->
     <FrameLayout
         android:id="@+id/tab1_list_container"
         android:layout_width="match_parent"
@@ -306,7 +306,8 @@
             android:id="@+id/tab1_rv_headphones"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipToPadding="false" />
+            android:clipToPadding="false"
+            tools:listitem="@layout/item_headphone" />
 
         <TextView
             android:id="@+id/tab1_tv_empty_list"
@@ -315,9 +316,10 @@
             android:layout_gravity="center"
             android:gravity="center"
             android:padding="16dp"
-            android:text="@string/tab1_empty_list_hint"
+            android:text="@string/tab1_empty_search"
             android:textColor="@color/studio_text_muted"
-            android:textSize="13sp" />
+            android:textSize="13sp"
+            android:visibility="gone" />
     </FrameLayout>
 
 </LinearLayout>

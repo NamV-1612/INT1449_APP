@@ -37,4 +37,14 @@
     <string name="tab1_toast_search">Tìm kiếm: %1$s (sẽ nạp 34 tai nghe ở Lượt 2)</string>
     <string name="tab1_toast_sort">Sắp xếp A–Z (sẽ nạp 34 tai nghe ở Lượt 2)</string>
     <string name="tab1_toast_filter">Bộ lọc: %1$s (sẽ nạp 34 tai nghe ở Lượt 2)</string>
+    <string name="tab1_btn_sort_za">Z–A</string>
+    <string name="tab1_sort_default">Mặc định</string>
+    <string name="tab1_sort_az">Tên A–Z</string>
+    <string name="tab1_sort_za">Tên Z–A</string>
+    <string name="tab1_empty_search">Không tìm thấy tai nghe phù hợp</string>
+    <string name="tab1_item_using">Đang dùng</string>
+    <string name="tab1_item_pick">Chọn</string>
+    <string name="tab1_toast_loaded_hp">Đã nạp Auto-EQ: %1$s</string>
+    <string name="tab1_toast_context_changed">Môi trường nghe: %1$s</string>
+    <string name="tab1_toast_sort_mode">Sắp xếp: %1$s</string>
 </resources>

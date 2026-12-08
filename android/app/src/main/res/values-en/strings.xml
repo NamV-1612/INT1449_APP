@@ -37,4 +37,14 @@
     <string name="tab1_toast_search">Search: %1$s (34 headphones coming in Phase 2)</string>
     <string name="tab1_toast_sort">Sort A–Z (34 headphones coming in Phase 2)</string>
     <string name="tab1_toast_filter">Filter: %1$s (34 headphones coming in Phase 2)</string>
+    <string name="tab1_btn_sort_za">Z–A</string>
+    <string name="tab1_sort_default">Default</string>
+    <string name="tab1_sort_az">Name A–Z</string>
+    <string name="tab1_sort_za">Name Z–A</string>
+    <string name="tab1_empty_search">No matching headphones found</string>
+    <string name="tab1_item_using">Active</string>
+    <string name="tab1_item_pick">Select</string>
+    <string name="tab1_toast_loaded_hp">Loaded Auto-EQ: %1$s</string>
+    <string name="tab1_toast_context_changed">Listening mode: %1$s</string>
+    <string name="tab1_toast_sort_mode">Sort: %1$s</string>
 </resources>
