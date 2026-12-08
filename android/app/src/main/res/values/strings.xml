@@ -10,4 +10,42 @@
     <string name="tab1_placeholder">Tab 1 · Tai nghe (Minh)</string>
     <string name="tab2_placeholder">Tab 2 · Âm thanh EQ (Nam)</string>
     <string name="tab3_placeholder">Tab 3 · Kho lưu &amp; AI (Long)</string>
+
+    <!-- Tab 3: Long, Lượt 2 -->
+    <string name="tab3_sync_label">Mã đồng bộ</string>
+    <string name="tab3_cloud_pending">Chưa thiết lập đồng bộ trực tuyến. Bạn vẫn có thể lưu cấu hình trên máy.</string>
+    <string name="tab3_code_label">Nhập mã đồng bộ hoặc mã chia sẻ</string>
+    <string name="tab3_code_hint">Ví dụ: NAM-2026</string>
+    <string name="tab3_download">Tải về</string>
+    <string name="tab3_save_current">+ Lưu cấu hình hiện tại</string>
+    <string name="tab3_current_headphone">Tai nghe hiện tại: %1$s</string>
+    <string name="tab3_default_headphone">Chưa chọn tai nghe</string>
+    <string name="tab3_folder_title">%1$s %2$s (%3$d)</string>
+    <string name="tab3_presets_count">Cấu hình đã lưu (%1$d)</string>
+    <string name="tab3_empty">Chưa có cấu hình. Bấm + Lưu cấu hình hiện tại để tạo cấu hình đầu tiên.</string>
+    <string name="tab3_loading">Đang đọc kho lưu…</string>
+    <string name="tab3_load_failed">Không đọc được kho lưu. Dữ liệu cũ được giữ nguyên; hãy sao lưu trước khi xử lý.</string>
+    <string name="tab3_save_title">Lưu cấu hình trên máy</string>
+    <string name="tab3_default_preset_name">Cấu hình mới</string>
+    <string name="tab3_name_label">Tên cấu hình</string>
+    <string name="tab3_name_hint">Nhập tên (tối đa 60 ký tự)</string>
+    <string name="tab3_name_required">Vui lòng nhập tên cấu hình</string>
+    <string name="tab3_save">Lưu cấu hình</string>
+    <string name="tab3_cancel">Hủy</string>
+    <string name="tab3_saved">Đã lưu cấu hình trên máy</string>
+    <string name="tab3_save_failed">Không lưu được cấu hình. Hãy thử lại.</string>
+    <string name="tab3_invalid_settings">Thông số EQ không hợp lệ nên chưa thể lưu.</string>
+    <string name="tab3_apply">Áp dụng</string>
+    <string name="tab3_apply_named">Áp dụng %1$s</string>
+    <string name="tab3_applied">Đã áp dụng cấu hình</string>
+    <string name="tab3_applied_label">Đang áp dụng</string>
+    <string name="tab3_delete">Xóa</string>
+    <string name="tab3_delete_named">Xóa %1$s</string>
+    <string name="tab3_delete_title">Xóa cấu hình?</string>
+    <string name="tab3_delete_message">Xóa “%1$s” khỏi máy? Thao tác này không đổi thông số EQ đang nghe.</string>
+    <string name="tab3_deleted">Đã xóa cấu hình</string>
+    <string name="tab3_mode_basic">EQ cơ bản</string>
+    <string name="tab3_mode_pro">EQ nâng cao</string>
+    <string name="tab3_basic_values">Bass %1$+.1f · Mid %2$+.1f · Treble %3$+.1f dB</string>
+    <string name="tab3_pro_values">5 dải: %1$+.1f / %2$+.1f / %3$+.1f / %4$+.1f / %5$+.1f dB</string>
 </resources>
