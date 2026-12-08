@@ -27,4 +27,17 @@
         android:maxLength="60"
         android:minHeight="48dp"
         android:singleLine="true" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/tab3_switch_cloud"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:minHeight="48dp"
+        android:text="@string/tab3_cloud_toggle" />
+
+    <TextView
+        android:id="@+id/tab3_tv_cloud_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 </LinearLayout>

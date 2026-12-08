@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function validSync(code) {
+      return code.matches('[A-Z0-9-]{8,40}');
+    }
+    function validShare(code) {
+      return code.matches('[A-Z0-9]{6}');
+    }
+    function ownsVault(code) {
+      return signedIn() &&
+        get(/databases/$(database)/documents/vaults/$(code)).data.ownerUid == request.auth.uid;
+    }
+    function validPreset(data) {
+      return data.keys().hasAll(['ownerUid', 'shareCode', 'payload']) &&
+        data.keys().hasOnly(['ownerUid', 'shareCode', 'payload']) &&
+        data.ownerUid == request.auth.uid &&
+        data.shareCode is string && validShare(data.shareCode) &&
+        data.payload is string && data.payload.size() > 0 && data.payload.size() <= 32000;
+    }
+
+    // Ai biết Sync Code có thể đọc kho, nhưng chỉ ownerUid được ghi/xóa.
+    // Không cho liệt kê các kho hoặc liệt kê toàn bộ mã chia sẻ.
+    match /vaults/{code} {
+      allow get: if signedIn() && validSync(code);
+      allow list: if false;
+      allow create: if signedIn() && validSync(code) &&
+        request.resource.data.keys().hasAll(['ownerUid', 'schemaVersion']) &&
+        request.resource.data.keys().hasOnly(['ownerUid', 'schemaVersion']) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.schemaVersion == 1;
+      allow update, delete: if false;
+
+      match /presets/{presetId} {
+        allow read: if signedIn() && validSync(code) &&
+          exists(/databases/$(database)/documents/vaults/$(code));
+        allow create: if ownsVault(code) && validPreset(request.resource.data);
+        allow update: if false;
+        allow delete: if ownsVault(code) && resource.data.ownerUid == request.auth.uid;
+      }
+    }
+    match /shares/{code} {
+      // Cho get cả mã chưa tồn tại để transaction kiểm tra trùng mã.
+      allow get: if signedIn() && validShare(code);
+      allow list: if false;
+      allow create: if signedIn() && validShare(code) &&
+        validPreset(request.resource.data) && request.resource.data.shareCode == code;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}

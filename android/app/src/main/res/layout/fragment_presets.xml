@@ -39,6 +39,40 @@
             android:textSize="24sp"
             android:textStyle="bold" />
 
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/tab3_sync_note" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/tab3_btn_copy_sync"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:text="@string/tab3_copy_code" />
+
+            <Button
+                android:id="@+id/tab3_btn_change_sync"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:text="@string/tab3_change_sync" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/tab3_btn_own_vault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/tab3_own_vault" />
+
         <TextView
             android:id="@+id/tab3_tv_status"
             android:layout_width="match_parent"
