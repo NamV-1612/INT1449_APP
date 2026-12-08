@@ -2,7 +2,9 @@ package com.soundiff.app.ui.device
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,6 +13,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -26,12 +29,13 @@ import com.soundiff.app.data.HeadphoneRepository
 import com.soundiff.app.data.HeadphoneSort
 import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.databinding.FragmentDeviceBinding
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * Tab 1 (Device) — Commit 2.1: loads 34 AutoEq profiles from assets/autoeq_headphones.json,
- * supports live search, type filtering, A–Z/Z–A sort, SharedPreferences persistence, and EqStateHolder sync.
- * Photo picker (GetContent) and ORIGINAL-mode profile locking will be added in Commit 2.2.
+ * Tab 1 (Device) — Lượt 2 complete: loads 34 AutoEq profiles, supports search/filter/sort,
+ * SharedPreferences persistence, GetContent photo picker, and AUTO-EQ <-> ORIGINAL profile lock.
  */
 class DeviceFragment : Fragment() {
 
@@ -44,6 +48,28 @@ class DeviceFragment : Fragment() {
     private var currentSort: HeadphoneSort = HeadphoneSort.DEFAULT
     private var currentQuery: String = ""
     private var activeToast: Toast? = null
+    private var isUpdatingSwitchUi = false
+    private var renderedPhotoHeadphoneId: String? = null
+
+    private val photoPickerLauncher =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            if (uri == null) return@registerForActivityResult
+            val activeHeadphone = EqStateHolder.state.value.selectedHeadphone ?: return@registerForActivityResult
+            val appCtx = requireContext().applicationContext
+            viewLifecycleOwner.lifecycleScope.launch {
+                val savedFile = withContext(Dispatchers.IO) {
+                    HeadphoneRepository.saveCustomPhoto(appCtx, activeHeadphone.id, uri)
+                }
+                if (_binding == null) return@launch
+                if (savedFile != null) {
+                    renderedPhotoHeadphoneId = null
+                    renderHeadphonePhoto(activeHeadphone)
+                    showToast(getString(R.string.tab1_toast_photo_updated, activeHeadphone.name))
+                } else {
+                    showToast(getString(R.string.tab1_toast_photo_error))
+                }
+            }
+        }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentDeviceBinding.inflate(inflater, container, false)
@@ -52,6 +78,7 @@ class DeviceFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.tab1IvPhoto.clipToOutline = true
         restoreUiFilterState(savedInstanceState)
         setupHeadphoneList()
         loadInitialHeadphoneState()
@@ -65,11 +92,16 @@ class DeviceFragment : Fragment() {
         currentQuery = binding.tab1EtSearch.text?.toString().orEmpty()
         refreshHeadphoneList()
 
-        // Placeholder EQ switch for Commit 2.1; full ORIGINAL lock & EqStateHolder wiring comes in Commit 2.2.
+        // Sync switch without firing listener during restoration, then attach real EqStateHolder listener.
         binding.tab1SwitchEq.setOnCheckedChangeListener(null)
-        updateEqStatusLabel(binding.tab1SwitchEq.isChecked)
+        val currentState = EqStateHolder.state.value
+        binding.tab1SwitchEq.isChecked = currentState.eqEnabled
+        updateEqModeUi(currentState.eqEnabled, currentState.context)
+
         binding.tab1SwitchEq.setOnCheckedChangeListener { _, isChecked ->
-            updateEqStatusLabel(isChecked)
+            if (isUpdatingSwitchUi) return@setOnCheckedChangeListener
+            HeadphoneRepository.saveEqEnabled(requireContext(), isChecked)
+            EqStateHolder.update { it.copy(eqEnabled = isChecked) }
             val msgRes = if (isChecked) R.string.tab1_toast_eq_on else R.string.tab1_toast_eq_off
             showToast(getString(msgRes))
         }
@@ -111,17 +143,24 @@ class DeviceFragment : Fragment() {
             }
             ?: allHeadphones.firstOrNull()
 
-        val listeningContext = if (currentState.headphones.isNotEmpty()) {
+        val hasInitializedRepo = currentState.headphones.isNotEmpty()
+        val listeningContext = if (hasInitializedRepo) {
             currentState.context
         } else {
             HeadphoneRepository.getSavedContext(ctx)
+        }
+        val eqEnabled = if (hasInitializedRepo) {
+            currentState.eqEnabled
+        } else {
+            HeadphoneRepository.getSavedEqEnabled(ctx)
         }
 
         EqStateHolder.update {
             it.copy(
                 headphones = allHeadphones,
                 selectedHeadphone = selected,
-                context = listeningContext
+                context = listeningContext,
+                eqEnabled = eqEnabled
             )
         }
 
@@ -131,20 +170,29 @@ class DeviceFragment : Fragment() {
 
         updateFilterButtonStyles()
         updateSortButtonUi()
-        updateProfileButtonStyles(listeningContext)
+        updateEqModeUi(eqEnabled, listeningContext)
+        renderHeadphonePhoto(selected)
         refreshHeadphoneList()
     }
 
     private fun setupControls() {
-        // Photo picker remains a placeholder until Commit 2.2.
         val photoClickListener = View.OnClickListener {
-            showToast(getString(R.string.tab1_toast_photo))
+            photoPickerLauncher.launch("image/*")
         }
         binding.tab1IvPhoto.setOnClickListener(photoClickListener)
         binding.tab1BtnPickPhoto.setOnClickListener(photoClickListener)
 
+        binding.tab1BtnResetPhoto.setOnClickListener {
+            val activeHeadphone = EqStateHolder.state.value.selectedHeadphone ?: return@setOnClickListener
+            HeadphoneRepository.clearCustomPhoto(requireContext(), activeHeadphone.id)
+            renderedPhotoHeadphoneId = null
+            renderHeadphonePhoto(activeHeadphone)
+            showToast(getString(R.string.tab1_toast_photo_reset))
+        }
+
         profileButtons().forEach { (button, contextMode, labelRes) ->
             button.setOnClickListener {
+                if (!EqStateHolder.state.value.eqEnabled) return@setOnClickListener
                 HeadphoneRepository.saveListeningContext(requireContext(), contextMode)
                 EqStateHolder.update { it.copy(context = contextMode) }
                 showToast(getString(R.string.tab1_toast_context_changed, getString(labelRes)))
@@ -203,7 +251,17 @@ class DeviceFragment : Fragment() {
                     binding.tab1TvHeadphoneName.text =
                         selected?.name ?: getString(R.string.tab1_headphone_placeholder)
                     headphoneAdapter.updateSelectedId(selected?.id)
-                    updateProfileButtonStyles(state.context)
+
+                    if (renderedPhotoHeadphoneId != selected?.id) {
+                        renderHeadphonePhoto(selected)
+                    }
+
+                    if (binding.tab1SwitchEq.isChecked != state.eqEnabled) {
+                        isUpdatingSwitchUi = true
+                        binding.tab1SwitchEq.isChecked = state.eqEnabled
+                        isUpdatingSwitchUi = false
+                    }
+                    updateEqModeUi(state.eqEnabled, state.context)
                 }
             }
         }
@@ -213,6 +271,37 @@ class DeviceFragment : Fragment() {
         HeadphoneRepository.saveSelectedHeadphoneId(requireContext(), headphone.id)
         EqStateHolder.update { it.copy(selectedHeadphone = headphone) }
         showToast(getString(R.string.tab1_toast_loaded_hp, headphone.name))
+    }
+
+    private fun renderHeadphonePhoto(headphone: HeadphoneProfile?) {
+        renderedPhotoHeadphoneId = headphone?.id
+        if (headphone == null) {
+            binding.tab1IvPhoto.setImageResource(R.drawable.hp_iem)
+            binding.tab1BtnResetPhoto.visibility = View.GONE
+            return
+        }
+
+        val ctx = requireContext()
+        val customFile = HeadphoneRepository.getCustomPhotoFile(ctx, headphone.id)
+        if (customFile.exists() && customFile.length() > 0L) {
+            binding.tab1BtnResetPhoto.visibility = View.VISIBLE
+            val targetId = headphone.id
+            viewLifecycleOwner.lifecycleScope.launch {
+                val bitmap = withContext(Dispatchers.IO) {
+                    BitmapFactory.decodeFile(customFile.absolutePath)
+                }
+                if (_binding == null || renderedPhotoHeadphoneId != targetId) return@launch
+                if (bitmap != null) {
+                    binding.tab1IvPhoto.setImageBitmap(bitmap)
+                } else {
+                    binding.tab1IvPhoto.setImageResource(HeadphoneRepository.defaultDrawableForType(headphone.type))
+                    binding.tab1BtnResetPhoto.visibility = View.GONE
+                }
+            }
+        } else {
+            binding.tab1IvPhoto.setImageResource(HeadphoneRepository.defaultDrawableForType(headphone.type))
+            binding.tab1BtnResetPhoto.visibility = View.GONE
+        }
     }
 
     private fun refreshHeadphoneList() {
@@ -227,9 +316,33 @@ class DeviceFragment : Fragment() {
         binding.tab1TvEmptyList.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
     }
 
-    private fun updateProfileButtonStyles(activeContext: ListeningContext) {
+    private fun updateEqModeUi(eqEnabled: Boolean, activeContext: ListeningContext) {
+        val statusRes = if (eqEnabled) R.string.tab1_status_auto_eq else R.string.tab1_status_original
+        binding.tab1TvStatus.setText(statusRes)
+        binding.tab1TvEnvLabel.alpha = if (eqEnabled) 1f else 0.6f
+        binding.tab1ProfileRow.alpha = if (eqEnabled) 1f else 0.45f
+
+        val ctx = requireContext()
+        val accent = ContextCompat.getColor(ctx, R.color.studio_accent)
+        val white = ContextCompat.getColor(ctx, R.color.white)
+        val textPrimary = ContextCompat.getColor(ctx, R.color.studio_text)
+        val textMuted = ContextCompat.getColor(ctx, R.color.studio_text_muted)
+        val lockedTrack = ContextCompat.getColor(ctx, R.color.studio_track)
+
         profileButtons().forEach { (button, contextMode, _) ->
-            styleToggleButton(button, contextMode == activeContext)
+            button.isEnabled = eqEnabled
+            val isSelected = contextMode == activeContext
+            val bgColor = when {
+                !eqEnabled && isSelected -> lockedTrack
+                eqEnabled && isSelected -> accent
+                else -> Color.TRANSPARENT
+            }
+            val textColor = when {
+                !eqEnabled -> textMuted
+                isSelected -> white
+                else -> textPrimary
+            }
+            applyButtonStyle(button, bgColor, textColor)
         }
     }
 
@@ -261,6 +374,10 @@ class DeviceFragment : Fragment() {
         } else {
             ContextCompat.getColor(ctx, R.color.studio_text)
         }
+        applyButtonStyle(button, bgColor, textColor)
+    }
+
+    private fun applyButtonStyle(button: Button, bgColor: Int, textColor: Int) {
         button.backgroundTintList = ColorStateList.valueOf(bgColor)
         button.setTextColor(textColor)
     }
@@ -279,11 +396,6 @@ class DeviceFragment : Fragment() {
         binding.tab1BtnFilterOverear to HeadphoneFilter.OVER_EAR
     )
 
-    private fun updateEqStatusLabel(isEqEnabled: Boolean) {
-        val statusRes = if (isEqEnabled) R.string.tab1_status_auto_eq else R.string.tab1_status_original
-        binding.tab1TvStatus.setText(statusRes)
-    }
-
     private fun hideKeyboard(view: View) {
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
         imm?.hideSoftInputFromWindow(view.windowToken, 0)
@@ -301,6 +413,7 @@ class DeviceFragment : Fragment() {
         super.onDestroyView()
         activeToast?.cancel()
         activeToast = null
+        renderedPhotoHeadphoneId = null
         _binding = null
     }
 
