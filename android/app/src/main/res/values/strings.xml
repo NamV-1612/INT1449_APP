@@ -18,6 +18,7 @@
     <string name="tab1_switch_eq">EQ</string>
     <string name="tab1_photo_desc">Khung ảnh tai nghe</string>
     <string name="tab1_btn_pick_photo">Đổi ảnh</string>
+    <string name="tab1_btn_reset_photo">Ảnh mặc định</string>
     <string name="tab1_env_label">MÔI TRƯỜNG NGHE</string>
     <string name="tab1_profile_custom">Tùy chỉnh</string>
     <string name="tab1_profile_night">Ban đêm</string>
@@ -30,9 +31,11 @@
     <string name="tab1_filter_tws">TWS</string>
     <string name="tab1_filter_overear">Chụp tai</string>
     <string name="tab1_empty_list_hint">Danh sách tai nghe trống (sẽ nạp 34 mẫu ở Lượt 2)</string>
-    <string name="tab1_toast_eq_on">Đã bật Auto-EQ (giả lập)</string>
-    <string name="tab1_toast_eq_off">Đang nghe Original / Tắt EQ (giả lập)</string>
-    <string name="tab1_toast_photo">Chọn ảnh tai nghe (chưa cài đặt ở Lượt 1)</string>
+    <string name="tab1_toast_eq_on">Đã bật Auto-EQ</string>
+    <string name="tab1_toast_eq_off">Đang nghe Original (đã khóa Profile)</string>
+    <string name="tab1_toast_photo_updated">Đã cập nhật ảnh cho %1$s</string>
+    <string name="tab1_toast_photo_reset">Đã khôi phục ảnh mặc định</string>
+    <string name="tab1_toast_photo_error">Không thể đọc ảnh đã chọn</string>
     <string name="tab1_toast_profile">Đã chọn Profile: %1$s (chưa nối EQ)</string>
     <string name="tab1_toast_search">Tìm kiếm: %1$s (sẽ nạp 34 tai nghe ở Lượt 2)</string>
     <string name="tab1_toast_sort">Sắp xếp A–Z (sẽ nạp 34 tai nghe ở Lượt 2)</string>
