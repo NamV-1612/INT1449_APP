@@ -65,7 +65,7 @@
     <string name="tab3_cloud_working">Đang xử lý…</string>
     <string name="tab3_cloud_data_error">Không cập nhật được kho máy. Dữ liệu hiện có được giữ nguyên.</string>
     <string name="tab3_cloud_error">Chưa kết nối được cloud. Kiểm tra cấu hình Firebase, Anonymous, Rules và kết nối mạng.</string>
-    <string name="tab3_code_not_found">Không tìm thấy mã này. Hãy kiểm tra lại mã.</string>
+    <string name="tab3_code_not_found">Mã không tồn tại hoặc đã hết hiệu lực. Hãy kiểm tra lại mã.</string>
     <string name="tab3_auth_disabled">Chưa bật đăng nhập Anonymous trong Firebase Authentication.</string>
     <string name="tab3_network_error">Không kết nối được máy chủ. Bạn vẫn có thể lưu cấu hình trên máy.</string>
     <string name="tab3_permission_error">Không có quyền thực hiện. Kiểm tra Firestore Rules và quyền chủ kho.</string>
@@ -81,4 +81,11 @@
     <string name="tab3_source_local">Lưu trên máy</string>
     <string name="tab3_source_cloud">Lưu trên cloud</string>
     <string name="tab3_share_short">Mã</string>
+
+    <!-- Tab 3: sửa mã cá nhân, Lượt 2.5 -->
+    <string name="tab3_save_sync">Lưu mã</string>
+    <string name="tab3_own_sync_help">Đặt mã đồng bộ riêng (8–40 ký tự A–Z, số hoặc dấu gạch ngang). Mã cũ hết hiệu lực; cấu hình và Share Code được giữ nguyên.</string>
+    <string name="tab3_own_sync_taken">Mã này đã thuộc thiết bị khác. Hãy chọn mã khác; mã cá nhân hiện tại vẫn được giữ nguyên.</string>
+    <string name="tab3_own_sync_saved">Đã lưu mã đồng bộ riêng của bạn</string>
+    <string name="tab3_sync_revoked">Mã đồng bộ này đã hết hiệu lực. Hãy nhập mã mới do chủ kho cung cấp.</string>
 </resources>

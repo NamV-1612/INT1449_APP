@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require("@firebase/rules-unit-testing");
-const { doc, collection, setDoc, getDoc, getDocs, deleteDoc, writeBatch, onSnapshot } = require("firebase/firestore");
+const { doc, collection, setDoc, getDoc, getDocs, deleteDoc, writeBatch, onSnapshot, getDocFromServer, getDocsFromServer, updateDoc, deleteField } = require("firebase/firestore");
 
 const code = "SYNC-ABCDEFGH12345678";
 const shared = "ABC123";
@@ -135,4 +135,230 @@ test("guest realtime listener receives owner additions and deletions", async () 
     if (pending) clearTimeout(pending.timer);
     stop();
   }
+});
+
+const customCode = "LONG-2026";
+const aliasRef = (db, name = customCode) => doc(db, "syncCodes", name);
+const aliasData = { ownerUid: "owner", vaultId: code };
+
+test("owner sets a custom code without moving presets or changing Share Code", async () => {
+  await activateCustom(customCode);
+  await assertSucceeds(guestGrant(customCode));
+  const alias = await assertSucceeds(getDoc(aliasRef(guest)));
+  assert.equal(alias.data().vaultId, code);
+  const presets = await assertSucceeds(getDocs(collection(guest, "vaults", alias.data().vaultId, "presets")));
+  assert.equal(presets.size, 1);
+  assert.equal(presets.docs[0].data().payload, payload);
+  assert.equal((await getDoc(shareRef(guest))).data().shareCode, shared);
+  assert.equal((await getDoc(presetRef(guest))).exists(), true);
+});
+test("an existing own custom code can be recognized again without writing it", async () => {
+  await setDoc(aliasRef(owner), aliasData);
+  const alias = await assertSucceeds(getDoc(aliasRef(owner)));
+  assert.equal(alias.data().ownerUid, "owner");
+  assert.equal((await getDoc(doc(owner, "vaults", alias.data().vaultId))).data().ownerUid, "owner");
+});
+test("unused valid custom codes can be checked for reservation", async () => {
+  assert.equal((await assertSucceeds(getDoc(aliasRef(owner)))).exists(), false);
+});
+test("a first personal vault can be created directly with a custom code", async () => {
+  await assertSucceeds(setDoc(doc(owner, "vaults", customCode), { ownerUid: "owner", schemaVersion: 1 }));
+  assert.equal((await getDoc(doc(owner, "vaults", customCode))).data().ownerUid, "owner");
+});
+test("guest cannot claim a custom code that points to another owner vault", async () => {
+  await assertFails(setDoc(aliasRef(guest), { ownerUid: "guest", vaultId: code }));
+});
+test("caller cannot forge ownerUid while registering a personal code", async () => {
+  await assertFails(setDoc(aliasRef(guest), aliasData));
+});
+test("a code already used by a foreign legacy vault cannot be reserved as an alias", async () => {
+  await setDoc(doc(guest, "vaults", customCode), { ownerUid: "guest", schemaVersion: 1 });
+  await assertFails(setDoc(aliasRef(owner), aliasData));
+  assert.equal((await getDoc(doc(owner, "vaults", customCode))).data().ownerUid, "guest");
+});
+test("a legacy vault cannot shadow a code that has already been reserved", async () => {
+  await setDoc(aliasRef(owner), aliasData);
+  await assertFails(setDoc(doc(guest, "vaults", customCode), { ownerUid: "guest", schemaVersion: 1 }));
+  assert.equal((await getDoc(aliasRef(guest))).data().ownerUid, "owner");
+});
+test("registered personal codes cannot be overwritten or retargeted", async () => {
+  await setDoc(aliasRef(owner), aliasData);
+  await setDoc(doc(owner, "vaults", "OTHER-2026"), { ownerUid: "owner", schemaVersion: 1 });
+  await assertFails(setDoc(aliasRef(owner), { ownerUid: "owner", vaultId: "OTHER-2026" }));
+  await assertFails(setDoc(aliasRef(guest), { ownerUid: "guest", vaultId: code }));
+  assert.equal((await getDoc(aliasRef(owner))).data().vaultId, code);
+});
+test("personal codes cannot be enumerated or read without authentication", async () => {
+  await setDoc(aliasRef(owner), aliasData);
+  await assertFails(getDocs(collection(owner, "syncCodes")));
+  const anonymous = env.unauthenticatedContext().firestore();
+  await assertFails(getDoc(aliasRef(anonymous)));
+});
+test("malformed custom codes and unsupported metadata are rejected", async () => {
+  await assertFails(setDoc(aliasRef(owner, "ABC123"), aliasData));
+  await assertFails(setDoc(aliasRef(owner), { ...aliasData, extra: true }));
+  await assertFails(setDoc(aliasRef(owner), { ownerUid: "owner", vaultId: "../bad" }));
+});
+test("simultaneous claims by two owners cannot overwrite each other", async () => {
+  const guestVault = "GUEST-2026";
+  await setDoc(doc(guest, "vaults", guestVault), { ownerUid: "guest", schemaVersion: 1 });
+  const results = await Promise.allSettled([
+    setDoc(aliasRef(owner), aliasData),
+    setDoc(aliasRef(guest), { ownerUid: "guest", vaultId: guestVault })
+  ]);
+  assert.equal(results.filter(result => result.status === "fulfilled").length, 1);
+  const rejected = results.find(result => result.status === "rejected");
+  assert.equal(rejected.reason.code, "permission-denied");
+  const alias = (await getDocFromServer(aliasRef(owner))).data();
+  assert.ok((alias.ownerUid === "owner" && alias.vaultId === code) ||
+    (alias.ownerUid === "guest" && alias.vaultId === guestVault));
+});
+
+async function activateCustom(name, vaultId = code) {
+  const batch = writeBatch(owner);
+  const alias = doc(owner, "syncCodes", name);
+  if (!(await getDoc(alias)).exists()) batch.set(alias, { ownerUid: "owner", vaultId });
+  batch.update(doc(owner, "vaults", vaultId), { activeSyncCode: name });
+  await assertSucceeds(batch.commit());
+}
+function guestGrant(name, vaultId = code) {
+  return setDoc(doc(guest, "vaults", vaultId, "readers", "guest"), { syncCode: name });
+}
+
+test("rotation revokes the original legacy code even when the vault ID is known", async () => {
+  await activateCustom(customCode);
+  await assertFails(getDocFromServer(doc(guest, "vaults", code)));
+  await assertFails(getDocsFromServer(collection(guest, "vaults", code, "presets")));
+  await assertFails(guestGrant(code));
+  assert.equal((await getDocFromServer(shareRef(guest))).data().payload, payload);
+  assert.equal((await getDocFromServer(presetRef(owner))).data().payload, payload);
+});
+test("only the new active code grants read access to a personalized vault", async () => {
+  await activateCustom(customCode);
+  await assertSucceeds(guestGrant(customCode));
+  const snapshot = await assertSucceeds(getDocsFromServer(collection(guest, "vaults", code, "presets")));
+  assert.equal(snapshot.size, 1);
+  assert.equal(snapshot.docs[0].data().payload, payload);
+  await assertFails(deleteDoc(presetRef(guest)));
+});
+test("changing the code invalidates existing grants and prevents learning the new code", async () => {
+  await activateCustom(customCode);
+  await guestGrant(customCode);
+  await activateCustom("LONG-NEW-2026");
+  await assertFails(getDocFromServer(doc(guest, "vaults", code)));
+  await assertFails(getDocsFromServer(collection(guest, "vaults", code, "presets")));
+  await assertFails(guestGrant(customCode));
+  await assertSucceeds(guestGrant("LONG-NEW-2026"));
+  assert.equal((await getDocsFromServer(collection(guest, "vaults", code, "presets"))).size, 1);
+});
+test("retired personal codes stay reserved to their original owner", async () => {
+  await activateCustom(customCode);
+  await activateCustom("LONG-NEW-2026");
+  await setDoc(doc(guest, "vaults", "GUEST-2026"), { ownerUid: "guest", schemaVersion: 1 });
+  await assertFails(setDoc(aliasRef(guest), { ownerUid: "guest", vaultId: "GUEST-2026" }));
+  await assertFails(guestGrant(customCode));
+});
+test("the same owner can reactivate an old personal code and revoke the newer one", async () => {
+  await activateCustom(customCode);
+  await activateCustom("LONG-NEW-2026");
+  await activateCustom(customCode);
+  await assertSucceeds(guestGrant(customCode));
+  await assertFails(guestGrant("LONG-NEW-2026"));
+  assert.equal((await getDocsFromServer(collection(guest, "vaults", code, "presets"))).size, 1);
+});
+test("a custom first vault and its active code can be created atomically", async () => {
+  const batch = writeBatch(owner);
+  batch.set(doc(owner, "vaults", customCode), {
+    ownerUid: "owner", schemaVersion: 1, activeSyncCode: customCode
+  });
+  batch.set(aliasRef(owner), { ownerUid: "owner", vaultId: customCode });
+  await assertSucceeds(batch.commit());
+  await assertSucceeds(guestGrant(customCode, customCode));
+  assert.equal((await getDocFromServer(doc(guest, "vaults", customCode))).data().ownerUid, "owner");
+});
+test("guest cannot grant access to another UID or forge reader metadata", async () => {
+  await activateCustom(customCode);
+  await assertFails(setDoc(doc(guest, "vaults", code, "readers", "someone-else"),
+    { syncCode: customCode }));
+  await assertFails(setDoc(doc(guest, "vaults", code, "readers", "guest"),
+    { syncCode: customCode, ownerUid: "guest" }));
+});
+test("owner cannot activate an unknown or foreign code", async () => {
+  await assertFails(updateDoc(doc(owner, "vaults", code), { activeSyncCode: "UNKNOWN-2026" }));
+  await setDoc(doc(guest, "vaults", "GUEST-2026"), { ownerUid: "guest", schemaVersion: 1 });
+  await setDoc(doc(guest, "syncCodes", "FOREIGN-2026"), { ownerUid: "guest", vaultId: "GUEST-2026" });
+  await assertFails(updateDoc(doc(owner, "vaults", code), { activeSyncCode: "FOREIGN-2026" }));
+});
+test("personalized vaults cannot be reverted to legacy public reads by deleting the marker", async () => {
+  await activateCustom(customCode);
+  await assertFails(updateDoc(doc(owner, "vaults", code), { activeSyncCode: deleteField() }));
+  await assertFails(getDocsFromServer(collection(guest, "vaults", code, "presets")));
+});
+test("claiming another own vault can revoke the previous vault without deleting its data", async () => {
+  await activateCustom(customCode);
+  const reclaimed = "RECLAIM-2026";
+  await setDoc(doc(owner, "vaults", reclaimed), { ownerUid: "owner", schemaVersion: 1 });
+  const batch = writeBatch(owner);
+  batch.set(doc(owner, "syncCodes", reclaimed), { ownerUid: "owner", vaultId: reclaimed });
+  batch.update(doc(owner, "vaults", reclaimed), { activeSyncCode: reclaimed });
+  batch.update(doc(owner, "vaults", code), { activeSyncCode: null });
+  await assertSucceeds(batch.commit());
+  await assertFails(guestGrant(customCode));
+  await assertSucceeds(guestGrant(reclaimed, reclaimed));
+  assert.equal((await getDocFromServer(presetRef(owner))).data().payload, payload);
+});
+test("an already connected guest listener is revoked when the owner rotates the code", async () => {
+  await activateCustom(customCode);
+  await guestGrant(customCode);
+  let resolveQuery;
+  let resolveRoot;
+  let rejectQuery;
+  let rejectRoot;
+  let resolveRevoked;
+  let connected = false;
+  const initialQuery = new Promise((resolve, reject) => { resolveQuery = resolve; rejectQuery = reject; });
+  const initialRoot = new Promise((resolve, reject) => { resolveRoot = resolve; rejectRoot = reject; });
+  const revoked = new Promise(resolve => { resolveRevoked = resolve; });
+  const failed = error => {
+    if (!connected) {
+      rejectQuery(error);
+      rejectRoot(error);
+    } else {
+      resolveRevoked(error.code);
+    }
+  };
+  const initialTimeout = setTimeout(() => failed(new Error("Initial listener timed out")), 8000);
+  const stopQuery = onSnapshot(collection(guest, "vaults", code, "presets"), snapshot => {
+    if (!snapshot.metadata.fromCache) resolveQuery(snapshot.size);
+  }, failed);
+  // Cùng cơ chế với repository Android: theo dõi cả root và các preset.
+  const stopRoot = onSnapshot(doc(guest, "vaults", code), snapshot => {
+    if (!snapshot.metadata.fromCache) resolveRoot(snapshot.exists());
+  }, failed);
+  let timeout;
+  try {
+    const initial = await Promise.all([initialQuery, initialRoot]);
+    clearTimeout(initialTimeout);
+    assert.deepEqual(initial, [1, true]);
+    connected = true;
+    await activateCustom("LONG-NEW-2026");
+    const result = await Promise.race([
+      revoked,
+      new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error("Listener was not revoked")), 8000); })
+    ]);
+    assert.equal(result, "permission-denied");
+  } finally {
+    clearTimeout(initialTimeout);
+    if (timeout) clearTimeout(timeout);
+    stopRoot();
+    stopQuery();
+  }
+});
+
+test("only the owner can recover the current code after an interrupted local save", async () => {
+  await activateCustom(customCode);
+  await activateCustom("LONG-NEW-2026");
+  const root = await assertSucceeds(getDocFromServer(doc(owner, "vaults", code)));
+  assert.equal(root.data().activeSyncCode, "LONG-NEW-2026");
+  await assertFails(getDocFromServer(doc(guest, "vaults", code)));
 });

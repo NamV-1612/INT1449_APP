@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:labelFor="@id/tab3_edit_sync_code"
-        android:text="@string/tab3_sync_help" />
+        android:text="@string/tab3_own_sync_help" />
 
     <EditText
         android:id="@+id/tab3_edit_sync_code"

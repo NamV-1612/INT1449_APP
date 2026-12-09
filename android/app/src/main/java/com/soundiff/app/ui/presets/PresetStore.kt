@@ -36,6 +36,12 @@ internal class PresetStore(context: Context) {
         return VaultCodes(own, active)
     }
 
+    fun setOwnCode(code: String) {
+        require(CloudCodes.isSync(code))
+        // Ghi hai khóa cùng một lần để lần mở app sau trở về đúng mã cá nhân mới.
+        check(preferences.edit().putString("own_sync_code", code)
+            .putString("active_sync_code", code).commit())
+    }
     fun setActiveCode(code: String) {
         require(CloudCodes.isSync(code))
         check(preferences.edit().putString("active_sync_code", code).commit())
