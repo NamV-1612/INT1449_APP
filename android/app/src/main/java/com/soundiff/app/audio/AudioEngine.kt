@@ -13,11 +13,14 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.BassBoost
+import android.media.audiofx.DynamicsProcessing
 import android.media.audiofx.Equalizer
 import android.media.audiofx.Virtualizer
 import android.media.audiofx.Visualizer
 import android.net.Uri
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import com.soundiff.app.R
 import kotlinx.coroutines.CoroutineScope
@@ -49,7 +52,7 @@ data class AudioEngineStatus(
 /**
  * Loi xu ly am thanh cua SOUNDIFF:
  * - Phat nhac mau trong res/raw/ hoac MP3 chon tu may qua MediaPlayer.
- * - Gan Equalizer + BassBoost + Virtualizer + Visualizer (an toan quyen RECORD_AUDIO).
+ * - Gan DynamicsProcessing (API 28+, du phong Equalizer cho API 26-27) + BassBoost + Virtualizer + Visualizer (an toan quyen RECORD_AUDIO).
  * - Ho tro Huong 1 (Global Session 0) de tinh chinh am thanh cho Spotify/YouTube qua EqForegroundService.
  */
 class AudioEngine private constructor(context: Context) {
@@ -67,6 +70,7 @@ class AudioEngine private constructor(context: Context) {
     private val engineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var mediaPlayer: MediaPlayer? = null
+    private var dynamicsProcessing: DynamicsProcessing? = null
     private var equalizer: Equalizer? = null
     private var bassBoost: BassBoost? = null
     private var virtualizer: Virtualizer? = null
@@ -231,7 +235,7 @@ class AudioEngine private constructor(context: Context) {
                 session0BlockedReason = blockedMsg,
                 activeAudioSessionId = if (ok) 0 else -1,
                 externalPackageName = null,
-                equalizerBandCount = equalizer?.numberOfBands?.toInt() ?: 0
+                equalizerBandCount = activeEqBandCount()
             )
             return ok
         } else {
@@ -247,7 +251,7 @@ class AudioEngine private constructor(context: Context) {
                 session0BlockedReason = null,
                 activeAudioSessionId = internalSession,
                 externalPackageName = null,
-                equalizerBandCount = equalizer?.numberOfBands?.toInt() ?: 0
+                equalizerBandCount = activeEqBandCount()
             )
             return true
         }
@@ -267,7 +271,7 @@ class AudioEngine private constructor(context: Context) {
                 session0BlockedReason = null,
                 activeAudioSessionId = sessionId,
                 externalPackageName = packageName,
-                equalizerBandCount = equalizer?.numberOfBands?.toInt() ?: 0
+                equalizerBandCount = activeEqBandCount()
             )
         }
     }
@@ -282,34 +286,27 @@ class AudioEngine private constructor(context: Context) {
             session0BlockedReason = if (!ok) appContext.getString(R.string.tab2_session0_blocked) else null,
             activeAudioSessionId = if (ok) 0 else -1,
             externalPackageName = null,
-            equalizerBandCount = equalizer?.numberOfBands?.toInt() ?: 0
+            equalizerBandCount = activeEqBandCount()
         )
     }
 
     /**
-     * Doc trang thai moi nhat tu EqStateHolder va nap xuong phan cung DSP.
-     * Don vi cua Equalizer trong Android la millibel (1 dB = 100 mB).
+     * Doc trang thai moi nhat tu EqStateHolder va nap xuong phan cung DSP:
+     * - API 28+ (Android 9+): DynamicsProcessing (PostEq 5 dai + Limiter chong meo).
+     * - API 26-27 (Android 8) hoac may chan DP: Equalizer (don vi millibel, 1 dB = 100 mB).
      */
     fun applyCurrentState() {
         val state = EqStateHolder.state.value
         val target5Db = state.effective5BandsDb()
 
-        equalizer?.let { eq ->
-            try {
-                eq.enabled = state.eqEnabled
-                val range = eq.bandLevelRange
-                val minMb = range[0].toInt()
-                val maxMb = range[1].toInt()
-                val numBands = eq.numberOfBands.toInt()
-                for (i in 0 until numBands) {
-                    val centerHz = (eq.getCenterFreq(i.toShort()) / 1000f).coerceAtLeast(20f)
-                    val db = interpolate5BandDb(centerHz, target5Db)
-                    val targetMb = (db * 100f).roundToInt().coerceIn(minMb, maxMb).toShort()
-                    eq.setBandLevel(i.toShort(), targetMb)
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "Equalizer apply failed: ${e.message}")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            dynamicsProcessing?.let { dp ->
+                applyDynamicsProcessing(dp, state, target5Db)
             }
+        }
+
+        equalizer?.let { eq ->
+            applyLegacyEqualizer(eq, state, target5Db)
         }
 
         bassBoost?.let { bb ->
@@ -414,14 +411,14 @@ class AudioEngine private constructor(context: Context) {
             session0BlockedReason = null,
             activeAudioSessionId = mp.audioSessionId,
             externalPackageName = null,
-            equalizerBandCount = equalizer?.numberOfBands?.toInt() ?: 0
+            equalizerBandCount = activeEqBandCount()
         )
     }
 
     private fun resumeInternalPlayback() {
         val mp = mediaPlayer ?: return
         prepareInternalSessionIfNeeded()
-        if (_status.value.activeAudioSessionId != mp.audioSessionId || equalizer == null) {
+        if (_status.value.activeAudioSessionId != mp.audioSessionId || !hasActiveEqEffect()) {
             attachEffects(mp.audioSessionId)
         }
         startPreparedPlayback(mp, currentTrackLabel.ifEmpty { sampleTracks.firstOrNull()?.title ?: "" })
@@ -442,12 +439,11 @@ class AudioEngine private constructor(context: Context) {
     private fun attachEffects(sessionId: Int, allowVisualizer: Boolean = sessionId > 0): Boolean {
         releaseEffects()
         var eqOk = false
-        try {
-            equalizer = Equalizer(EFFECT_PRIORITY, sessionId).apply { enabled = true }
-            eqOk = true
-        } catch (e: Exception) {
-            Log.w(TAG, "Equalizer init failed for session $sessionId: ${e.message}")
-            equalizer = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            eqOk = attachDynamicsProcessingSafely(sessionId)
+        }
+        if (!eqOk) {
+            eqOk = attachLegacyEqualizerSafely(sessionId)
         }
 
         try {
@@ -516,6 +512,10 @@ class AudioEngine private constructor(context: Context) {
         visualizer = null
         _visualizerLevel.value = 0f
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            releaseDynamicsProcessing()
+        }
+
         try {
             equalizer?.release()
         } catch (_: Exception) {
@@ -533,6 +533,122 @@ class AudioEngine private constructor(context: Context) {
         } catch (_: Exception) {
         }
         virtualizer = null
+    }
+
+    private fun hasActiveEqEffect(): Boolean = dynamicsProcessing != null || equalizer != null
+
+    private fun activeEqBandCount(): Int = when {
+        dynamicsProcessing != null -> DP_BAND_COUNT
+        equalizer != null -> equalizer?.numberOfBands?.toInt() ?: 0
+        else -> 0
+    }
+
+    @RequiresApi(Build.VERSION_CODES.P)
+    private fun attachDynamicsProcessingSafely(sessionId: Int): Boolean {
+        return try {
+            val postEq = DynamicsProcessing.Eq(true, true, DP_BAND_COUNT).apply {
+                for (i in 0 until DP_BAND_COUNT) {
+                    setBand(i, DynamicsProcessing.EqBand(true, DP_CUTOFFS_HZ[i], 0f))
+                }
+            }
+            val limiter = DynamicsProcessing.Limiter(
+                true,
+                true,
+                0,
+                1.0f,
+                60.0f,
+                4.0f,
+                -1.0f,
+                0.0f
+            )
+            val config = DynamicsProcessing.Config.Builder(
+                DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
+                DP_CHANNEL_COUNT,
+                false,
+                0,
+                false,
+                0,
+                true,
+                DP_BAND_COUNT,
+                true
+            )
+                .setPostEqAllChannelsTo(postEq)
+                .setLimiterAllChannelsTo(limiter)
+                .build()
+
+            dynamicsProcessing = DynamicsProcessing(EFFECT_PRIORITY, sessionId, config).apply {
+                enabled = true
+            }
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "DynamicsProcessing init failed for session $sessionId: ${e.message}")
+            releaseDynamicsProcessing()
+            false
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.P)
+    private fun applyDynamicsProcessing(
+        dp: DynamicsProcessing,
+        state: EqUiState,
+        target5Db: FloatArray
+    ) {
+        try {
+            dp.enabled = state.eqEnabled
+            if (!state.eqEnabled) return
+            for (i in 0 until DP_BAND_COUNT) {
+                val gainDb = target5Db[i].coerceIn(-12f, 12f)
+                dp.setPostEqBandAllChannelsTo(
+                    i,
+                    DynamicsProcessing.EqBand(true, DP_CUTOFFS_HZ[i], gainDb)
+                )
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "DynamicsProcessing apply failed: ${e.message}")
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.P)
+    private fun releaseDynamicsProcessing() {
+        try {
+            dynamicsProcessing?.enabled = false
+            dynamicsProcessing?.release()
+        } catch (_: Exception) {
+        }
+        dynamicsProcessing = null
+    }
+
+    private fun attachLegacyEqualizerSafely(sessionId: Int): Boolean {
+        return try {
+            equalizer = Equalizer(EFFECT_PRIORITY, sessionId).apply { enabled = true }
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "Equalizer init failed for session $sessionId: ${e.message}")
+            equalizer = null
+            false
+        }
+    }
+
+    private fun applyLegacyEqualizer(
+        eq: Equalizer,
+        state: EqUiState,
+        target5Db: FloatArray
+    ) {
+        try {
+            eq.enabled = state.eqEnabled
+            val range = eq.bandLevelRange
+            val minMb = range[0].toInt()
+            val maxMb = range[1].toInt()
+            val numBands = eq.numberOfBands.toInt()
+            for (i in 0 until numBands) {
+                val centerHz = (eq.getCenterFreq(i.toShort()) / 1000f).coerceAtLeast(20f)
+                val db = interpolate5BandDb(centerHz, target5Db)
+                val targetMb = (db * 100f).roundToInt().coerceIn(minMb, maxMb).toShort()
+                eq.setBandLevel(i.toShort(), targetMb)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Equalizer apply failed: ${e.message}")
+        }
     }
 
     private fun releaseMediaPlayerOnly() {
@@ -630,7 +746,10 @@ class AudioEngine private constructor(context: Context) {
     companion object {
         private const val TAG = "SoundiffAudioEngine"
         private const val EFFECT_PRIORITY = 1000
+        private const val DP_BAND_COUNT = 5
+        private const val DP_CHANNEL_COUNT = 2
         private val REF_FREQS_HZ = floatArrayOf(60f, 230f, 910f, 3600f, 14000f)
+        private val DP_CUTOFFS_HZ = floatArrayOf(120f, 460f, 1800f, 7100f, 20000f)
 
         @Volatile
         private var instance: AudioEngine? = null

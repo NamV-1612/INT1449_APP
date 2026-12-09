@@ -50,7 +50,7 @@ smart-auto-eq/
         │   └── PresetCatalog.kt              # [Long] Bộ 8 Preset có sẵn kiểu Wavelet (Flat, Bass, Vocal, V-Shape, Acoustic...)
         ├── audio/                            # [Nam — Tách riêng hoàn toàn khỏi UI]
         │   ├── EqStateHolder.kt              # [Chung] StateFlow trung tâm giữ trạng thái bật/tắt, Profile, 3/5-band, Preset
-        │   ├── AudioEngine.kt                # [Nam] MediaPlayer + Equalizer + BassBoost + Virtualizer + Visualizer + attachGlobalSession(enable)
+        │   ├── AudioEngine.kt                # [Nam] MediaPlayer + DynamicsProcessing (API 28+) / Equalizer (API 26–27) + BassBoost + Virtualizer + Visualizer + attachGlobalSession(enable)
         │   └── EqForegroundService.kt        # [Nam] ForegroundService giữ audioSessionId = 0 chạy bền khi mở Spotify/YouTube
         └── ui/
             ├── device/
@@ -71,9 +71,9 @@ smart-auto-eq/
 
 1. **`data/Models.kt` & `audio/EqStateHolder.kt`:** Là cầu nối duy nhất giữa 3 thành viên. Mọi thao tác từ Tab 1 (`Minh`), Tab 2 / A-B (`Nam`), hoặc Tab 3 / `AI & Preset` (`Long`) đều cập nhật vào `EqStateHolder` rồi gọi `audioEngine.applyCurrentState()`.
 2. **Cách chạy Hướng 1 (`Session 0`) chuẩn trong `audio/` (`Nam` phụ trách):**
-   - Khi phát nhạc ngay trong app: `AudioEngine` gắn `Equalizer(0, mediaPlayer.audioSessionId)`, `BassBoost`, `Virtualizer` — đảm bảo 100% thiết bị chạy ổn khi demo bảo vệ.
-   - Khi người dùng gạt bật **"Áp dụng cho ứng dụng ngoài"**: `EqFragment` tự tạm dừng nhạc mẫu nội bộ và khởi chạy **`EqForegroundService`** -> gọi `audioEngine.attachGlobalSession(true)` để gắn `Equalizer(0, 0)` (`audioSessionId = 0`), hiển thị Notification *"SOUNDIFF đang tinh chỉnh âm thanh nền"* để Android không kill khi chuyển sang Spotify / YouTube / Game.
-   - *(Nâng cấp về sau: chỉ cần thay ruột `attachEffects()` trong `audio/` sang `DynamicsProcessing` hoặc bắt Session riêng — các phần UI của Minh và Long giữ nguyên 100%.)*
+   - Trong `attachEffects()`, `AudioEngine` tự chọn bộ xử lý theo phiên bản Android: **Android 9+ (API 28+) dùng `DynamicsProcessing` (5 dải Post-EQ + Limiter chống méo)**, còn **Android 8 (API 26–27) — hoặc máy chặn `DynamicsProcessing` — tự giữ/dự phòng `Equalizer`** cùng `BassBoost` và `Virtualizer`. Các màn hình UI của Minh và Long giữ nguyên 100%.
+   - Khi phát nhạc ngay trong app: `AudioEngine` gắn hiệu ứng trên `mediaPlayer.audioSessionId` + `Visualizer` (nếu có quyền `RECORD_AUDIO`) — đảm bảo 100% thiết bị chạy ổn khi demo bảo vệ.
+   - Khi người dùng gạt bật **"Áp dụng cho ứng dụng ngoài"**: `EqFragment` tự tạm dừng nhạc mẫu nội bộ và khởi chạy **`EqForegroundService`** -> gọi `audioEngine.attachGlobalSession(true)` để gắn `DynamicsProcessing`/`Equalizer` lên `audioSessionId = 0`, đồng thời lắng nghe `OPEN_AUDIO_EFFECT_CONTROL_SESSION` để bắt trực tiếp `sessionId` riêng của Spotify / SoundCloud / Zing MP3, hiển thị Notification *"SOUNDIFF đang tinh chỉnh âm thanh nền"* để Android không kill.
 
 ---
 
@@ -89,7 +89,7 @@ smart-auto-eq/
 
 ### Thành viên 2 — **Nam (`TV2`)** | Nhánh `feat/audio-nam`
 - **Lõi âm thanh (`audio/`):**
-  - `AudioEngine.kt` & `EqForegroundService.kt` + `AndroidManifest.xml`: `MediaPlayer` phát 3–4 bài `res/raw/` + chọn MP3 từ máy (`GetContent("audio/*")`), `Equalizer` + `BassBoost` + `Virtualizer` + `Visualizer` (xin quyền `RECORD_AUDIO`), phát hiện loa ngoài/rút tai nghe (`ACTION_AUDIO_BECOMING_NOISY`), và **Global `Session 0` trong `EqForegroundService`**.
+  - `AudioEngine.kt` & `EqForegroundService.kt` + `AndroidManifest.xml`: `MediaPlayer` phát 3–4 bài `res/raw/` + chọn MP3 từ máy (`GetContent("audio/*")`), `DynamicsProcessing` (API 28+) / `Equalizer` (API 26–27) + `BassBoost` + `Virtualizer` + `Visualizer` (xin quyền `RECORD_AUDIO`), phát hiện loa ngoài/rút tai nghe (`ACTION_AUDIO_BECOMING_NOISY`), và **Global `Session 0` + bắt Session app ngoài trong `EqForegroundService`**.
 - **Tab 2 & Đo A/B (`ui/eq/` + `ui/soundtest/`):**
   - `EqFragment.kt`, `EqCurveView.kt`, `fragment_eq.xml`: Công tắc `AUTO-EQ ↔ ORIGINAL` đồng bộ Tab 1 (mờ & khóa khi tắt), Cơ bản (3 cần căn giữa) ↔ Nâng cao (5 cột dọc + BassBoost + Virtualizer), Ngăn kéo Trình phát + Seekbar + Công tắc Session 0.
   - `SoundTestActivity.kt` + `activity_sound_test.xml`: Trắc nghiệm Đo gu A/B 5 bước (`1/5..5/5`, thẻ chữ `A`/`B`, 1 nút Play/Pause, tinh chỉnh `-1.0/+1.0 dB` nối thẳng `AudioEngine`) -> ghi kết quả vào `EqStateHolder`.

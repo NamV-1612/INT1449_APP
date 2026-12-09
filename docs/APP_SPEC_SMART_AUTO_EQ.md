@@ -2,7 +2,7 @@
 
 **Tên ứng dụng:** **SOUNDIFF** (*Smart Auto-EQ*) — Ứng dụng Tối ưu Âm thanh Cá nhân hóa cho Tai nghe Giá rẻ  
 **Môn học:** Phát triển Ứng dụng cho các Thiết bị Di động (INT1449)  
-**Nền tảng:** Android Native (Kotlin, XML + ViewBinding, minSdk 26 / khuyến nghị nâng cấp AudioFX API 28+)  
+**Nền tảng:** Android Native (Kotlin, XML + ViewBinding, minSdk 26 — API 26–27 dùng `Equalizer`, API 28+ dùng `DynamicsProcessing`)  
 **Giao diện mẫu (Figma Import):** [soundiff-figma-board.html](../ui-mockup/soundiff-figma-board.html) (16 Frames Light & Dark) · [soundiff-interactive.html](../ui-mockup/soundiff-interactive.html) (Bản bấm thử tương tác)
 
 ---
@@ -101,7 +101,7 @@
 ## 4. Kiến trúc Công nghệ Tóm tắt
 
 - **Frontend Mobile:** Kotlin, Android SDK, XML + ViewBinding, `BottomNavigationView`, `RecyclerView`.
-- **Xử lý Âm thanh:** `MediaPlayer` (1 instance giữ `audioSessionId`), `Equalizer` (Phase 1) / `DynamicsProcessing` (Phase 2, API 28+), `BassBoost`, `Virtualizer`, `Visualizer`, `AudioManager`.
+- **Xử lý Âm thanh:** `MediaPlayer` (1 instance giữ `audioSessionId`), `DynamicsProcessing` (API 28+ / Android 9+, 5 dải Post-EQ + Limiter chống méo) tự động dự phòng `Equalizer` cho Android 8 (API 26–27) hoặc thiết bị không hỗ trợ, `BassBoost`, `Virtualizer`, `Visualizer`, `AudioManager`.
 - **Backend & Cloud:** Firebase Cloud Firestore (`headphones`, `cloud_presets`), Firebase Anonymous Authentication.
 - **Lưu trữ Local:** `SharedPreferences` + JSON (`Gson`).
 - **AI Advisor:** Gemini API (HTTP REST + Structured JSON) + Rule-based Keyword Fallback offline.
