@@ -20,9 +20,14 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.soundiff.app.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.launch
 import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -49,9 +54,17 @@ data class AudioEngineStatus(
  */
 class AudioEngine private constructor(context: Context) {
 
+    private data class DspSignature(
+        val eqEnabled: Boolean,
+        val bands5Db: List<Float>,
+        val bassBoostPercent: Int,
+        val virtualizerPercent: Int
+    )
+
     private val appContext: Context = context.applicationContext
     private val audioManager: AudioManager =
         appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val engineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var mediaPlayer: MediaPlayer? = null
     private var equalizer: Equalizer? = null
@@ -86,6 +99,24 @@ class AudioEngine private constructor(context: Context) {
         when (focusChange) {
             AudioManager.AUDIOFOCUS_LOSS,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> pauseInternalPlayback()
+        }
+    }
+
+    init {
+        // Tu dong nap DSP moi khi EqStateHolder doi tu bat ky Tab nao (Tab 1 / Tab 2 / Tab 3 / A-B)
+        engineScope.launch {
+            EqStateHolder.state
+                .distinctUntilChangedBy { st ->
+                    DspSignature(
+                        eqEnabled = st.eqEnabled,
+                        bands5Db = st.effective5BandsDb().toList(),
+                        bassBoostPercent = st.bassBoostPercent,
+                        virtualizerPercent = st.virtualizerPercent
+                    )
+                }
+                .collect {
+                    applyCurrentState()
+                }
         }
     }
 

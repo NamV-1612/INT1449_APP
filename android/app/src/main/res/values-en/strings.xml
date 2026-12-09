@@ -46,4 +46,9 @@
     <string name="tab2_notif_stop">Stop Session 0</string>
     <string name="tab2_dummy_turn2">Pending Turn 2 (AudioEngine / Session 0)</string>
     <string name="tab2_dummy_turn3">Dummy button — Turn 3</string>
+    <string name="tab2_mode_context_fmt">MODE · %1$s</string>
+    <string name="tab2_ctx_custom">CUSTOM</string>
+    <string name="tab2_ctx_night">NIGHT</string>
+    <string name="tab2_ctx_street">STREET</string>
+    <string name="tab2_ctx_fps">FPS</string>
 </resources>

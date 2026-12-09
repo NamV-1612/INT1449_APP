@@ -46,4 +46,9 @@
     <string name="tab2_notif_stop">Tắt Session 0</string>
     <string name="tab2_dummy_turn2">Chờ Lượt 2 (AudioEngine / Session 0)</string>
     <string name="tab2_dummy_turn3">Nút ma — làm ở Lượt 3</string>
+    <string name="tab2_mode_context_fmt">MÔI TRƯỜNG · %1$s</string>
+    <string name="tab2_ctx_custom">TÙY CHỈNH</string>
+    <string name="tab2_ctx_night">BAN ĐÊM</string>
+    <string name="tab2_ctx_street">NGOÀI PHỐ</string>
+    <string name="tab2_ctx_fps">FPS</string>
 </resources>

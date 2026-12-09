@@ -17,12 +17,6 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.soundiff.app.MainActivity
 import com.soundiff.app.R
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 
 /**
  * ForegroundService giu bo EQ cho ung dung ngoai:
@@ -32,8 +26,6 @@ import kotlinx.coroutines.launch
  */
 class EqForegroundService : Service() {
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var stateObserveJob: Job? = null
     private var receiverRegistered = false
 
     private val externalSessionReceiver = object : BroadcastReceiver() {
@@ -78,17 +70,7 @@ class EqForegroundService : Service() {
 
         val engine = AudioEngine.getInstance(this)
         engine.attachGlobalSession(true)
-        startObservingEqState(engine)
         return START_STICKY
-    }
-
-    private fun startObservingEqState(engine: AudioEngine) {
-        if (stateObserveJob?.isActive == true) return
-        stateObserveJob = serviceScope.launch {
-            EqStateHolder.state.collect {
-                engine.applyCurrentState()
-            }
-        }
     }
 
     private fun registerExternalSessionReceiver() {
@@ -116,17 +98,14 @@ class EqForegroundService : Service() {
     }
 
     private fun stopSelfAndRelease() {
-        stateObserveJob?.cancel()
         AudioEngine.getInstance(this).attachGlobalSession(false)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     override fun onDestroy() {
-        stateObserveJob?.cancel()
         unregisterExternalSessionReceiver()
         AudioEngine.getInstance(this).attachGlobalSession(false)
-        serviceScope.cancel()
         super.onDestroy()
     }
 

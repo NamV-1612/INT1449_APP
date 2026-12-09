@@ -24,6 +24,7 @@ import com.soundiff.app.audio.AudioEngineStatus
 import com.soundiff.app.audio.EqForegroundService
 import com.soundiff.app.audio.EqStateHolder
 import com.soundiff.app.audio.EqUiState
+import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.databinding.FragmentEqBinding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -242,7 +243,6 @@ class EqFragment : Fragment() {
 
                 launch {
                     EqStateHolder.state.collect { st ->
-                        audioEngine.applyCurrentState()
                         renderUiState(st)
                     }
                 }
@@ -278,9 +278,17 @@ class EqFragment : Fragment() {
 
     private fun renderUiState(st: EqUiState) {
         binding.tab2TvHeadphone.text = st.selectedHeadphone?.name ?: getString(R.string.tab2_default_hp)
-        binding.tab2TvStatus.setText(
-            if (st.eqEnabled) R.string.tab2_mode_active else R.string.tab2_mode_original
-        )
+        if (st.eqEnabled) {
+            val ctxRes = when (st.context) {
+                ListeningContext.CUSTOM -> R.string.tab2_ctx_custom
+                ListeningContext.NIGHT -> R.string.tab2_ctx_night
+                ListeningContext.STREET -> R.string.tab2_ctx_street
+                ListeningContext.FPS -> R.string.tab2_ctx_fps
+            }
+            binding.tab2TvStatus.text = getString(R.string.tab2_mode_context_fmt, getString(ctxRes))
+        } else {
+            binding.tab2TvStatus.setText(R.string.tab2_mode_original)
+        }
         if (binding.tab2SwitchMasterEq.isChecked != st.eqEnabled) {
             binding.tab2SwitchMasterEq.isChecked = st.eqEnabled
         }
@@ -323,7 +331,20 @@ class EqFragment : Fragment() {
         binding.tab2BtnBasic.alpha = if (!st.isProMode) 1.0f else 0.6f
         binding.tab2BtnPro.alpha = if (st.isProMode) 1.0f else 0.6f
 
-        binding.tab2TvBigDb.text = String.format("%+.1f dB (%s)", activeBandDb, activeBandLabel)
+        val (displayDb, displayLabel) = if (st.isProMode) {
+            val idx = (highlightedBands.firstOrNull() ?: 0).coerceIn(0, 4)
+            val labels = listOf("60 Hz", "230 Hz", "910 Hz", "3.6 kHz", "14 kHz")
+            st.proOffsets[idx] to labels[idx]
+        } else {
+            when {
+                2 in highlightedBands -> st.basicOffsets[1] to "500Hz–2k"
+                3 in highlightedBands || 4 in highlightedBands -> st.basicOffsets[2] to "4–8kHz"
+                else -> st.basicOffsets[0] to "60–250Hz"
+            }
+        }
+        activeBandDb = displayDb
+        activeBandLabel = displayLabel
+        binding.tab2TvBigDb.text = String.format("%+.1f dB (%s)", displayDb, displayLabel)
 
         // Cap nhat 3 thanh Co ban
         updateBandRow(binding.tab2TvBass, binding.tab2SeekBass, getString(R.string.tab2_band_bass), st.basicOffsets[0])
