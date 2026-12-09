@@ -23,6 +23,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.soundiff.app.R
 import com.soundiff.app.audio.EqStateHolder
+import com.soundiff.app.audio.EqUiState
 import com.soundiff.app.data.HeadphoneFilter
 import com.soundiff.app.data.HeadphoneProfile
 import com.soundiff.app.data.HeadphoneRepository
@@ -30,12 +31,14 @@ import com.soundiff.app.data.HeadphoneSort
 import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.databinding.FragmentDeviceBinding
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Tab 1 (Device) — Lượt 2 complete: loads 34 AutoEq profiles, supports search/filter/sort,
- * SharedPreferences persistence, GetContent photo picker, and AUTO-EQ <-> ORIGINAL profile lock.
+ * Tab 1 (Device) — Lượt 2.5: loads 34 AutoEq profiles, supports search/filter/sort,
+ * SharedPreferences persistence (including updates from Tab 2/Tab 3), GetContent photo picker,
+ * and AUTO-EQ <-> ORIGINAL profile lock.
  */
 class DeviceFragment : Fragment() {
 
@@ -50,6 +53,7 @@ class DeviceFragment : Fragment() {
     private var activeToast: Toast? = null
     private var isUpdatingSwitchUi = false
     private var renderedPhotoHeadphoneId: String? = null
+    private var statePersistJob: Job? = null
 
     private val photoPickerLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -244,6 +248,18 @@ class DeviceFragment : Fragment() {
     }
 
     private fun observeEqState() {
+        // Persist cross-tab updates (Tab 2 EQ switch, Tab 3 Apply Preset) even while Tab 1 is offscreen.
+        if (statePersistJob == null) {
+            val appCtx = requireContext().applicationContext
+            statePersistJob = lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.CREATED) {
+                    EqStateHolder.state.collect { state ->
+                        persistChangedEqState(appCtx, state)
+                    }
+                }
+            }
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 EqStateHolder.state.collect { state ->
@@ -264,6 +280,20 @@ class DeviceFragment : Fragment() {
                     updateEqModeUi(state.eqEnabled, state.context)
                 }
             }
+        }
+    }
+
+    private fun persistChangedEqState(appCtx: Context, state: EqUiState) {
+        state.selectedHeadphone?.let { hp ->
+            if (HeadphoneRepository.getSavedHeadphoneId(appCtx) != hp.id) {
+                HeadphoneRepository.saveSelectedHeadphoneId(appCtx, hp.id)
+            }
+        }
+        if (HeadphoneRepository.getSavedContext(appCtx) != state.context) {
+            HeadphoneRepository.saveListeningContext(appCtx, state.context)
+        }
+        if (HeadphoneRepository.getSavedEqEnabled(appCtx) != state.eqEnabled) {
+            HeadphoneRepository.saveEqEnabled(appCtx, state.eqEnabled)
         }
     }
 
