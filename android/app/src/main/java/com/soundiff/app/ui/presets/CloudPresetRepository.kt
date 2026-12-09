@@ -7,6 +7,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.MetadataChanges
+import com.google.firebase.firestore.Source
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
@@ -14,6 +15,10 @@ import kotlinx.coroutines.tasks.await
 internal data class CloudVaultSnapshot(val presets: List<SavedPreset>, val fromCache: Boolean)
 internal class VaultNotFoundException : Exception()
 internal class ShareNotFoundException : Exception()
+internal class SyncCodeTakenException : Exception()
+internal data class CloudVaultConnection(
+    val ownerUid: String, val vaultId: String, val activeCode: String? = null
+)
 
 internal class CloudPresetRepository private constructor(
     private val auth: FirebaseAuth,
@@ -24,26 +29,155 @@ internal class CloudPresetRepository private constructor(
     suspend fun signIn(): String =
         auth.currentUser?.uid ?: auth.signInAnonymously().await().user!!.uid
 
-    suspend fun openVault(code: String, create: Boolean): String {
+    suspend fun openVault(code: String, create: Boolean): CloudVaultConnection {
         require(CloudCodes.isSync(code))
         val owner = checkNotNull(uid)
-        return database.runTransaction { transaction ->
-            val reference = database.collection("vaults").document(code)
-            val snapshot = transaction.get(reference)
-            if (!snapshot.exists()) {
-                if (!create) throw VaultNotFoundException()
-                transaction.set(reference, mapOf("ownerUid" to owner, "schemaVersion" to 1))
-                owner
-            } else {
-                val existingOwner = checkNotNull(snapshot.getString("ownerUid"))
-                if (create && existingOwner != owner) throw permissionDenied()
-                existingOwner
+        try {
+            val aliasRef = database.collection("syncCodes").document(code)
+            val alias = aliasRef.get(Source.SERVER).await()
+            if (alias.exists()) {
+                val target = aliasConnection(alias)
+                if (create && target.ownerUid != owner) throw SyncCodeTakenException()
+                if (target.ownerUid != owner) {
+                    // Chỉ cấp đọc khi mã nhập vẫn là mã đang hoạt động của kho.
+                    database.collection("vaults").document(target.vaultId)
+                        .collection("readers").document(owner)
+                        .set(mapOf("syncCode" to code)).await()
+                }
+                val root = database.collection("vaults").document(target.vaultId)
+                    .get(Source.SERVER).await()
+                val connection = readConnection(root, code, recoverOwnCode = create)
+                require(connection.ownerUid == target.ownerUid)
+                return connection
             }
+            if (!create) {
+                val root = database.collection("vaults").document(code).get(Source.SERVER).await()
+                return readConnection(root, code)
+            }
+            return database.runTransaction { transaction ->
+                val latestAlias = transaction.get(aliasRef)
+                if (latestAlias.exists()) {
+                    val target = aliasConnection(latestAlias)
+                    if (target.ownerUid != owner) throw SyncCodeTakenException()
+                    val root = transaction.get(database.collection("vaults").document(target.vaultId))
+                    val connection = readConnection(root, code, recoverOwnCode = create)
+                    require(connection.ownerUid == owner)
+                    return@runTransaction connection
+                }
+                val reference = database.collection("vaults").document(code)
+                val snapshot = transaction.get(reference)
+                if (snapshot.exists()) {
+                    val connection = readConnection(snapshot, code, recoverOwnCode = true)
+                    if (connection.ownerUid != owner) throw SyncCodeTakenException()
+                    connection
+                } else {
+                    transaction.set(reference, mapOf("ownerUid" to owner, "schemaVersion" to 1))
+                    CloudVaultConnection(owner, code)
+                }
+            }.await()
+        } catch (error: FirebaseFirestoreException) {
+            // Mã cũ không được dùng để xin lại quyền đọc hoặc dò mã mới của kho.
+            if (!create && error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                throw VaultNotFoundException()
+            }
+            throw error
+        }
+    }
+
+    /**
+     * Đặt tên truy cập mới trên cùng kho, thu hồi mã cũ ở server.
+     * Không chép/xóa preset hoặc thay đổi Share Code.
+     */
+    suspend fun customizeOwnCode(currentCode: String, requestedCode: String): CloudVaultConnection {
+        require(CloudCodes.isSync(currentCode) && CloudCodes.isSync(requestedCode))
+        val owner = checkNotNull(uid)
+        return database.runTransaction { transaction ->
+            val aliases = database.collection("syncCodes")
+            val requestedAlias = transaction.get(aliases.document(requestedCode))
+            val requestedRoot = if (requestedAlias.exists()) {
+                val target = aliasConnection(requestedAlias)
+                if (target.ownerUid != owner) throw SyncCodeTakenException()
+                transaction.get(database.collection("vaults").document(target.vaultId))
+            } else {
+                try {
+                    transaction.get(database.collection("vaults").document(requestedCode))
+                } catch (error: FirebaseFirestoreException) {
+                    if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                        throw SyncCodeTakenException()
+                    }
+                    throw error
+                }
+            }
+            val requested = if (requestedRoot.exists()) readConnection(requestedRoot) else null
+            if (requested != null && requested.ownerUid != owner) throw SyncCodeTakenException()
+
+            val currentAlias = transaction.get(aliases.document(currentCode))
+            val currentRoot = if (currentAlias.exists()) {
+                val target = aliasConnection(currentAlias)
+                if (target.ownerUid != owner) throw SyncCodeTakenException()
+                transaction.get(database.collection("vaults").document(target.vaultId))
+            } else {
+                transaction.get(database.collection("vaults").document(currentCode))
+            }
+            val current = if (currentRoot.exists()) readConnection(currentRoot) else null
+            if (current != null && current.ownerUid != owner) throw SyncCodeTakenException()
+            val target = requested ?: current ?: CloudVaultConnection(owner, requestedCode)
+            val targetReference = database.collection("vaults").document(target.vaultId)
+            val newAliases = linkedMapOf<String, String>()
+            if (!requestedAlias.exists()) newAliases[requestedCode] = target.vaultId
+            if (current != null && !currentAlias.exists()) newAliases[currentCode] = current.vaultId
+
+            // Tất cả lượt đọc đều hoàn tất trước khi ghi trong transaction.
+            for ((name, vaultId) in newAliases) {
+                transaction.set(aliases.document(name), mapOf("ownerUid" to owner, "vaultId" to vaultId))
+            }
+            if (requested == null && current == null) {
+                transaction.set(targetReference, mapOf(
+                    "ownerUid" to owner, "schemaVersion" to 1, "activeSyncCode" to requestedCode
+                ))
+            } else {
+                transaction.update(targetReference, "activeSyncCode", requestedCode)
+            }
+            if (current != null && current.vaultId != target.vaultId) {
+                // Nhận lại một kho khác cùng UID: mã của kho riêng trước đó cũng hết hiệu lực.
+                transaction.update(database.collection("vaults").document(current.vaultId),
+                    mapOf<String, Any?>("activeSyncCode" to null))
+            }
+            target.copy(activeCode = requestedCode)
         }.await()
     }
 
+    private fun aliasConnection(alias: DocumentSnapshot): CloudVaultConnection {
+        val vaultId = checkNotNull(alias.getString("vaultId"))
+        require(CloudCodes.isSync(vaultId))
+        return CloudVaultConnection(checkNotNull(alias.getString("ownerUid")), vaultId)
+    }
+
+    private fun readConnection(
+        snapshot: DocumentSnapshot, expectedCode: String? = null, recoverOwnCode: Boolean = false
+    ): CloudVaultConnection {
+        if (!snapshot.exists()) throw VaultNotFoundException()
+        val ownerUid = checkNotNull(snapshot.getString("ownerUid"))
+        val activeCode = snapshot.getString("activeSyncCode")
+        if (expectedCode != null && snapshot.contains("activeSyncCode") && activeCode != expectedCode) {
+            // App bị đóng sau commit cloud nhưng trước khi ghi preferences: chủ kho lấy lại mã hiện hành.
+            val canRecover = recoverOwnCode && ownerUid == uid && activeCode != null && CloudCodes.isSync(activeCode)
+            if (!canRecover) throw VaultNotFoundException()
+        }
+        return CloudVaultConnection(ownerUid, snapshot.id, activeCode)
+    }
+
     fun watch(code: String) = callbackFlow {
-        val registration = database.collection("vaults").document(code).collection("presets")
+        val root = database.collection("vaults").document(code)
+        // Theo dõi cả metadata kho để nhận thu hồi mã ngay, không chờ preset thay đổi.
+        val rootRegistration = root.addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                close(error)
+            } else if (snapshot != null && !snapshot.exists() && !snapshot.metadata.isFromCache) {
+                close(VaultNotFoundException())
+            }
+        }
+        val registration = root.collection("presets")
             .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
                 if (error != null) {
                     close(error)
@@ -57,7 +191,10 @@ internal class CloudPresetRepository private constructor(
                     }
                 }
             }
-        awaitClose { registration.remove() }
+        awaitClose {
+            rootRegistration.remove()
+            registration.remove()
+        }
     }
 
     suspend fun save(code: String, preset: SavedPreset): SavedPreset {

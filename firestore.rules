@@ -10,9 +10,25 @@ service cloud.firestore {
     function validShare(code) {
       return code.matches('[A-Z0-9]{6}');
     }
-    function ownsVault(code) {
+    function ownsVault(vaultId) {
       return signedIn() &&
-        get(/databases/$(database)/documents/vaults/$(code)).data.ownerUid == request.auth.uid;
+        get(/databases/$(database)/documents/vaults/$(vaultId)).data.ownerUid == request.auth.uid;
+    }
+    function legacyVault(data) {
+      return !('activeSyncCode' in data);
+    }
+    function currentReadGrant(vaultId, data) {
+      return 'activeSyncCode' in data && data.activeSyncCode is string &&
+        exists(/databases/$(database)/documents/vaults/$(vaultId)/readers/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/vaults/$(vaultId)/readers/$(request.auth.uid)).data.syncCode == data.activeSyncCode &&
+        exists(/databases/$(database)/documents/syncCodes/$(data.activeSyncCode)) &&
+        get(/databases/$(database)/documents/syncCodes/$(data.activeSyncCode)).data.vaultId == vaultId;
+    }
+    function canReadVault(vaultId) {
+      let root = get(/databases/$(database)/documents/vaults/$(vaultId));
+      return signedIn() && root != null &&
+        (root.data.ownerUid == request.auth.uid || legacyVault(root.data) ||
+          currentReadGrant(vaultId, root.data));
     }
     function validPreset(data) {
       return data.keys().hasAll(['ownerUid', 'shareCode', 'payload']) &&
@@ -21,29 +37,81 @@ service cloud.firestore {
         data.shareCode is string && validShare(data.shareCode) &&
         data.payload is string && data.payload.size() > 0 && data.payload.size() <= 32000;
     }
+    function validNewSyncCode(code, data) {
+      return data.keys().hasAll(['ownerUid', 'vaultId']) &&
+        data.keys().hasOnly(['ownerUid', 'vaultId']) &&
+        data.ownerUid == request.auth.uid &&
+        data.vaultId is string && validSync(data.vaultId) &&
+        existsAfter(/databases/$(database)/documents/vaults/$(data.vaultId)) &&
+        getAfter(/databases/$(database)/documents/vaults/$(data.vaultId)).data.ownerUid == request.auth.uid &&
+        (!existsAfter(/databases/$(database)/documents/vaults/$(code)) ||
+          (data.vaultId == code &&
+            getAfter(/databases/$(database)/documents/vaults/$(code)).data.ownerUid == request.auth.uid));
+    }
+    function activeCodeBelongsToVault(vaultId, data) {
+      return 'activeSyncCode' in data && data.activeSyncCode is string &&
+        validSync(data.activeSyncCode) &&
+        existsAfter(/databases/$(database)/documents/syncCodes/$(data.activeSyncCode)) &&
+        getAfter(/databases/$(database)/documents/syncCodes/$(data.activeSyncCode)).data.vaultId == vaultId &&
+        getAfter(/databases/$(database)/documents/syncCodes/$(data.activeSyncCode)).data.ownerUid == request.auth.uid;
+    }
+    function availableVaultName(vaultId) {
+      return !existsAfter(/databases/$(database)/documents/syncCodes/$(vaultId)) ||
+        (getAfter(/databases/$(database)/documents/syncCodes/$(vaultId)).data.ownerUid == request.auth.uid &&
+          getAfter(/databases/$(database)/documents/syncCodes/$(vaultId)).data.vaultId == vaultId);
+    }
+    function validReader(vaultId, data) {
+      let root = get(/databases/$(database)/documents/vaults/$(vaultId));
+      return root != null && data.keys().hasAll(['syncCode']) &&
+        data.keys().hasOnly(['syncCode']) && data.syncCode is string && validSync(data.syncCode) &&
+        'activeSyncCode' in root.data && root.data.activeSyncCode == data.syncCode &&
+        exists(/databases/$(database)/documents/syncCodes/$(data.syncCode)) &&
+        get(/databases/$(database)/documents/syncCodes/$(data.syncCode)).data.vaultId == vaultId &&
+        get(/databases/$(database)/documents/syncCodes/$(data.syncCode)).data.ownerUid == root.data.ownerUid;
+    }
 
-    // Ai biết Sync Code có thể đọc kho, nhưng chỉ ownerUid được ghi/xóa.
-    // Không cho liệt kê các kho hoặc liệt kê toàn bộ mã chia sẻ.
-    match /vaults/{code} {
+    // Mã đã từng đặt được giữ chỗ cho chủ cũ; chỉ activeSyncCode cấp quyền đọc.
+    match /syncCodes/{code} {
       allow get: if signedIn() && validSync(code);
       allow list: if false;
-      allow create: if signedIn() && validSync(code) &&
-        request.resource.data.keys().hasAll(['ownerUid', 'schemaVersion']) &&
-        request.resource.data.keys().hasOnly(['ownerUid', 'schemaVersion']) &&
-        request.resource.data.ownerUid == request.auth.uid &&
-        request.resource.data.schemaVersion == 1;
+      allow create: if signedIn() && validSync(code) && validNewSyncCode(code, request.resource.data);
       allow update, delete: if false;
+    }
 
+    match /vaults/{vaultId} {
+      allow get: if signedIn() && validSync(vaultId) &&
+        (!exists(/databases/$(database)/documents/vaults/$(vaultId)) || canReadVault(vaultId));
+      allow list: if false;
+      allow create: if signedIn() && validSync(vaultId) &&
+        request.resource.data.keys().hasAll(['ownerUid', 'schemaVersion']) &&
+        request.resource.data.keys().hasOnly(['ownerUid', 'schemaVersion', 'activeSyncCode']) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.schemaVersion == 1 && availableVaultName(vaultId) &&
+        ((!existsAfter(/databases/$(database)/documents/syncCodes/$(vaultId)) &&
+            legacyVault(request.resource.data)) ||
+          activeCodeBelongsToVault(vaultId, request.resource.data));
+      allow update: if ownsVault(vaultId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activeSyncCode']) &&
+        'activeSyncCode' in request.resource.data &&
+        (request.resource.data.activeSyncCode == null ||
+          activeCodeBelongsToVault(vaultId, request.resource.data));
+      allow delete: if false;
+
+      match /readers/{readerUid} {
+        allow get: if signedIn() && (readerUid == request.auth.uid || ownsVault(vaultId));
+        allow list: if false;
+        allow create, update: if signedIn() && readerUid == request.auth.uid &&
+          validReader(vaultId, request.resource.data);
+        allow delete: if signedIn() && (readerUid == request.auth.uid || ownsVault(vaultId));
+      }
       match /presets/{presetId} {
-        allow read: if signedIn() && validSync(code) &&
-          exists(/databases/$(database)/documents/vaults/$(code));
-        allow create: if ownsVault(code) && validPreset(request.resource.data);
+        allow read: if canReadVault(vaultId);
+        allow create: if ownsVault(vaultId) && validPreset(request.resource.data);
         allow update: if false;
-        allow delete: if ownsVault(code) && resource.data.ownerUid == request.auth.uid;
+        allow delete: if ownsVault(vaultId) && resource.data.ownerUid == request.auth.uid;
       }
     }
     match /shares/{code} {
-      // Cho get cả mã chưa tồn tại để transaction kiểm tra trùng mã.
       allow get: if signedIn() && validShare(code);
       allow list: if false;
       allow create: if signedIn() && validShare(code) &&

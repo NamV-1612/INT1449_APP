@@ -34,6 +34,7 @@ internal data class VaultUiState(
     val syncCode: String = "",
     val ownCode: String = "",
     val uid: String? = null,
+    val vaultId: String? = null,
     val writable: Boolean = false,
     val status: Int = R.string.tab3_loading
 )
@@ -103,7 +104,7 @@ internal class PresetVaultViewModel(application: Application) : AndroidViewModel
                 notice(R.string.tab3_cloud_read_only)
                 return@operation
             }
-            cloud.save(state.value.syncCode, preset)
+            cloud.save(checkNotNull(state.value.vaultId), preset)
         } else preset
         mutateRecords { current -> current.filterNot { it.id == result.id } + result }
         mutableState.update { it.copy(expanded = it.expanded + result.folderKey) }
@@ -145,9 +146,25 @@ internal class PresetVaultViewModel(application: Application) : AndroidViewModel
 
     fun useOwnVault() = connect(own = true)
 
-    fun switchSyncCode(input: String) {
+    fun customizeOwnSyncCode(input: String) {
         val code = CloudCodes.normalize(input)
-        if (CloudCodes.isSync(code)) connect(code) else notice(R.string.tab3_invalid_sync_code)
+        if (!CloudCodes.isSync(code)) {
+            notice(R.string.tab3_invalid_sync_code)
+            return
+        }
+        operation {
+            val repository = cloud ?: run {
+                notice(R.string.tab3_cloud_pending)
+                return@operation
+            }
+            val uid = repository.signIn()
+            val codes = withContext(Dispatchers.IO) { store.bindOwner(uid) }
+            val connection = repository.customizeOwnCode(codes.own, code)
+            // Chỉ đổi mã trên máy sau khi máy chủ xác nhận mã thuộc UID này.
+            withContext(Dispatchers.IO) { store.setOwnCode(code) }
+            activate(repository, code, code, uid, connection)
+            notice(R.string.tab3_own_sync_saved)
+        }
     }
 
     private fun connect(requested: String? = null, own: Boolean = false) = operation {
@@ -159,25 +176,52 @@ internal class PresetVaultViewModel(application: Application) : AndroidViewModel
         val uid = repository.signIn()
         val codes = withContext(Dispatchers.IO) { store.bindOwner(uid) }
         val code = if (own) codes.own else requested ?: codes.active
-        val ownerUid = repository.openVault(code, create = code == codes.own)
-        withContext(Dispatchers.IO) { store.setActiveCode(code) }
+        val isOwnCode = code == codes.own
+        val connection = repository.openVault(code, create = isOwnCode)
+        val actualCode = if (isOwnCode) connection.activeCode ?: code else code
+        withContext(Dispatchers.IO) {
+            if (isOwnCode && actualCode != codes.own) store.setOwnCode(actualCode)
+            else store.setActiveCode(actualCode)
+        }
+        activate(repository, actualCode, if (isOwnCode) actualCode else codes.own, uid, connection)
+    }
+
+    private fun activate(
+        repository: CloudPresetRepository, code: String, ownCode: String,
+        uid: String, connection: CloudVaultConnection
+    ) {
+        val ownerUid = connection.ownerUid
         mutableState.update {
-            it.copy(uid = uid, ownCode = codes.own, syncCode = code,
+            it.copy(uid = uid, ownCode = ownCode, syncCode = code, vaultId = connection.vaultId,
                 writable = ownerUid == uid,
                 status = if (ownerUid == uid) R.string.tab3_cloud_connected else R.string.tab3_cloud_read_only)
         }
         publishPresets()
         watchJob?.cancel()
         watchJob = viewModelScope.launch {
-            repository.watch(code).catch { error ->
+            repository.watch(connection.vaultId).catch { error ->
                 Log.w("PresetVault", "Cloud listener failed", error)
-                mutableState.update { it.copy(writable = false, status = errorMessage(error)) }
+                val revoked = connection.ownerUid != uid &&
+                    (error is VaultNotFoundException ||
+                        (error is FirebaseFirestoreException &&
+                            error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED))
+                if (revoked) {
+                    try {
+                        // Thu hồi cache của kho chỉ đọc; không xóa các bản Share Code đã tải độc lập.
+                        mutateRecords { list -> list.filterNot { it.cloud?.vaultCode == connection.vaultId } }
+                    } catch (localError: Exception) {
+                        if (localError is CancellationException) throw localError
+                        Log.w("PresetVault", "Cannot clear revoked vault cache", localError)
+                    }
+                }
+                mutableState.update { it.copy(writable = false, status =
+                    if (revoked) R.string.tab3_sync_revoked else errorMessage(error)) }
             }.collect { snapshot ->
                 if (snapshot.fromCache) {
                     mutableState.update { it.copy(status = R.string.tab3_cloud_cached) }
                 } else {
                     try {
-                        mutateRecords { replaceCloudVault(it, code, snapshot.presets) }
+                        mutateRecords { replaceCloudVault(it, connection.vaultId, snapshot.presets) }
                         mutableState.update { it.copy(status = if (ownerUid == uid)
                             R.string.tab3_cloud_connected else R.string.tab3_cloud_read_only) }
                     } catch (error: Exception) {
@@ -236,6 +280,8 @@ internal class PresetVaultViewModel(application: Application) : AndroidViewModel
     private fun errorMessage(error: Throwable): Int {
         val causes = generateSequence(error) { it.cause }.take(8).toList()
         return when {
+            causes.any { it is SyncCodeTakenException } ->
+                R.string.tab3_own_sync_taken
             causes.any { it is VaultNotFoundException || it is ShareNotFoundException } ->
                 R.string.tab3_code_not_found
             causes.any { it is FirebaseAuthException && it.errorCode == "ERROR_OPERATION_NOT_ALLOWED" } ->

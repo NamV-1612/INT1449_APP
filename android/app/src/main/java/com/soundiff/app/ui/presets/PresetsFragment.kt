@@ -117,13 +117,13 @@ class PresetsFragment : Fragment() {
     private fun showSyncDialog() {
         if (dialog?.isShowing == true) return
         val form = DialogSyncCodeBinding.inflate(layoutInflater)
-        form.tab3EditSyncCode.setText(vault.state.value.syncCode)
+        form.tab3EditSyncCode.setText(vault.state.value.ownCode)
         form.tab3EditSyncCode.selectAll()
         dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.tab3_change_sync)
             .setView(form.root)
             .setNegativeButton(R.string.tab3_cancel, null)
-            .setPositiveButton(R.string.tab3_download, null)
+            .setPositiveButton(R.string.tab3_save_sync, null)
             .create().also { syncDialog ->
                 syncDialog.setOnShowListener {
                     syncDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -132,7 +132,7 @@ class PresetsFragment : Fragment() {
                             form.tab3EditSyncCode.error = getString(R.string.tab3_invalid_sync_code)
                         } else {
                             syncDialog.dismiss()
-                            vault.switchSyncCode(code)
+                            vault.customizeOwnSyncCode(code)
                         }
                     }
                 }
