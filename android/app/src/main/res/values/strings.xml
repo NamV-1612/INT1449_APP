@@ -10,4 +10,44 @@
     <string name="tab1_placeholder">Tab 1 · Tai nghe (Minh)</string>
     <string name="tab2_placeholder">Tab 2 · Âm thanh EQ (Nam)</string>
     <string name="tab3_placeholder">Tab 3 · Kho lưu &amp; AI (Long)</string>
+
+    <!-- Tab 1: Tai nghe (Minh) -->
+    <string name="tab1_status_auto_eq">ĐÃ KẾT NỐI · AUTO-EQ</string>
+    <string name="tab1_status_original">ĐÃ KẾT NỐI · ORIGINAL</string>
+    <string name="tab1_headphone_placeholder">KZ ZSN Pro X</string>
+    <string name="tab1_switch_eq">EQ</string>
+    <string name="tab1_photo_desc">Khung ảnh tai nghe</string>
+    <string name="tab1_btn_pick_photo">Đổi ảnh</string>
+    <string name="tab1_btn_reset_photo">Ảnh mặc định</string>
+    <string name="tab1_env_label">MÔI TRƯỜNG NGHE</string>
+    <string name="tab1_profile_custom">Tùy chỉnh</string>
+    <string name="tab1_profile_night">Ban đêm</string>
+    <string name="tab1_profile_street">Ngoài phố</string>
+    <string name="tab1_profile_fps">FPS</string>
+    <string name="tab1_search_hint">Tìm tai nghe...</string>
+    <string name="tab1_btn_sort_az">A–Z</string>
+    <string name="tab1_filter_all">Tất cả</string>
+    <string name="tab1_filter_iem">Nhét tai</string>
+    <string name="tab1_filter_tws">TWS</string>
+    <string name="tab1_filter_overear">Chụp tai</string>
+    <string name="tab1_empty_list_hint">Danh sách tai nghe trống (sẽ nạp 34 mẫu ở Lượt 2)</string>
+    <string name="tab1_toast_eq_on">Đã bật Auto-EQ</string>
+    <string name="tab1_toast_eq_off">Đang nghe Original (đã khóa Profile)</string>
+    <string name="tab1_toast_photo_updated">Đã cập nhật ảnh cho %1$s</string>
+    <string name="tab1_toast_photo_reset">Đã khôi phục ảnh mặc định</string>
+    <string name="tab1_toast_photo_error">Không thể đọc ảnh đã chọn</string>
+    <string name="tab1_toast_profile">Đã chọn Profile: %1$s (chưa nối EQ)</string>
+    <string name="tab1_toast_search">Tìm kiếm: %1$s (sẽ nạp 34 tai nghe ở Lượt 2)</string>
+    <string name="tab1_toast_sort">Sắp xếp A–Z (sẽ nạp 34 tai nghe ở Lượt 2)</string>
+    <string name="tab1_toast_filter">Bộ lọc: %1$s (sẽ nạp 34 tai nghe ở Lượt 2)</string>
+    <string name="tab1_btn_sort_za">Z–A</string>
+    <string name="tab1_sort_default">Mặc định</string>
+    <string name="tab1_sort_az">Tên A–Z</string>
+    <string name="tab1_sort_za">Tên Z–A</string>
+    <string name="tab1_empty_search">Không tìm thấy tai nghe phù hợp</string>
+    <string name="tab1_item_using">Đang dùng</string>
+    <string name="tab1_item_pick">Chọn</string>
+    <string name="tab1_toast_loaded_hp">Đã nạp Auto-EQ: %1$s</string>
+    <string name="tab1_toast_context_changed">Môi trường nghe: %1$s</string>
+    <string name="tab1_toast_sort_mode">Sắp xếp: %1$s</string>
 </resources>
