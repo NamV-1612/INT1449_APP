@@ -53,13 +53,13 @@ smart-auto-eq/
 │   └── soundiff-figma-board.html           # Bảng tổng hợp màn hình
 └── android/app/src/main/java/com/soundiff/app/
     ├── MainActivity.kt                     # [Minh] Điều hướng BottomNav / ViewPager2 3 Tab
-    ├── data/                               # [Chung] Models, HeadphoneRepository [Minh], PresetCatalog [Long]
+    ├── data/                               # [Chung] Models, HeadphoneRepository & AiPromptContext [Minh], PresetCatalog [Long]
     ├── audio/                              # [Nam] EqStateHolder, AudioEngine (Session 0), EqForegroundService
     └── ui/
         ├── device/                         # [Minh] Tab 1: DeviceFragment
         ├── eq/                             # [Nam] Tab 2: EqFragment & EqCurveView
         ├── soundtest/                      # [Nam] Đo gu A/B 5 bước: SoundTestActivity
-        └── presets/                        # [Long] Tab 3 & AI & Preset: PresetsFragment & AiEqAdvisor
+        └── presets/                        # [Long & Minh] Tab 3 & AI & Preset: PresetsFragment, AiPresetDialog, AiEqAdvisor, GeminiEqClient
 ```
 
 ---
@@ -94,6 +94,6 @@ smart-auto-eq/
   - [Phân chia công việc code (CODE_DIVISION.md)](docs/CODE_DIVISION.md)
   - [Quy trình làm việc nhóm (CONTRIBUTING.md)](CONTRIBUTING.md)
 - **Thành viên Nhóm (3 người):**
-  - **Minh (TV1)** — Khung App, Tab 1 (`ui/device/` + `HeadphoneRepository`) & Báo cáo/Slide
+  - **Minh (TV1)** — Khung App, Tab 1 (`ui/device/`, `HeadphoneRepository`), Ngữ cảnh & UI `AI & Preset` (`AiPromptContext`, nâng cấp `AiPresetDialog`) & Báo cáo/Slide
   - **Nam (TV2)** — Lõi Audio (`audio/` Session 0), Tab 2 (`ui/eq/`) & Đo gu A/B (`ui/soundtest/`)
-  - **Long (TV3)** — Tab 3 Cloud (`ui/presets/`) & Sheet `AI & Preset` (`PresetCatalog` + `AiEqAdvisor`)
+  - **Long (TV3)** — Tab 3 Cloud (`ui/presets/`) & Lõi `AI & Preset` (`PresetCatalog`, `AiEqAdvisor`, `GeminiEqClient`)

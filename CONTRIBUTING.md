@@ -14,9 +14,9 @@ Tài liệu này quy định quy tắc làm việc trên GitHub cho nhóm **3 th
 ## 2. Quy tắc Đặt tên Nhánh & Luồng Git (Branch Naming & Git Workflow)
 Nhóm sử dụng **1 nhánh chính** và **3 nhánh tính năng cố định**:
 - `main`: Chứa code ổn định, luôn build và chạy được trên máy thật.
-- `feat/ui-minh`: Nhánh của **Minh (TV1)** (`MainActivity`, Theme/Song ngữ, `ui/device/`, `HeadphoneRepository`, Báo cáo/Slide).
+- `feat/ui-minh`: Nhánh của **Minh (TV1)** (`MainActivity`, Theme/Song ngữ, `ui/device/`, `HeadphoneRepository`, `AiPromptContext` & UI `AiPresetDialog`, Báo cáo/Slide).
 - `feat/audio-nam`: Nhánh của **Nam (TV2)** (`audio/` Session 0, `ui/eq/`, `ui/soundtest/`).
-- `feat/cloud-long`: Nhánh của **Long (TV3)** (`ui/presets/`, `data/PresetCatalog.kt`, `AiEqAdvisor.kt`).
+- `feat/cloud-long`: Nhánh của **Long (TV3)** (`ui/presets/`, `data/PresetCatalog.kt`, `AiEqAdvisor.kt`, `GeminiEqClient.kt`).
 
 **Luồng thao tác hằng ngày:**
 ```bash
@@ -43,9 +43,9 @@ Viết ngắn gọn bằng tiếng Anh hoặc tiếng Việt không dấu theo c
 
 ## 4. Tiêu chuẩn Code & Ranh giới File (Coding Standards)
 - **Đúng thư mục & phạm vi:**
-  - **Minh (TV1)** phụ trách `MainActivity.kt`, `res/values*`, `ui/device/`, `HeadphoneRepository.kt` (`activity_main.xml`, `fragment_device.xml`, `item_headphone.xml`) và Báo cáo/Slide.
+  - **Minh (TV1)** phụ trách `MainActivity.kt`, `res/values*`, `ui/device/`, `HeadphoneRepository.kt`, `data/AiPromptContext.kt` (`activity_main.xml`, `fragment_device.xml`, `item_headphone.xml`, nâng cấp UI `dialog_ai_preset.xml`/`AiPresetDialog.kt` ở Lượt 3.2) và Báo cáo/Slide.
   - **Nam (TV2)** phụ trách `audio/` (`AudioEngine.kt`, `EqForegroundService.kt`), `ui/eq/` và `ui/soundtest/` (`fragment_eq.xml`, `EqFragment.kt`, `EqCurveView.kt`, `activity_sound_test.xml`, `SoundTestActivity.kt`).
-  - **Long (TV3)** phụ trách `ui/presets/`, `data/PresetCatalog.kt` (`fragment_presets.xml`, `dialog_save_sync.xml`, `dialog_ai_preset.xml`, `AiEqAdvisor.kt`).
+  - **Long (TV3)** phụ trách `ui/presets/`, `data/PresetCatalog.kt` (`fragment_presets.xml`, `dialog_save_sync.xml`, khung `dialog_ai_preset.xml`/`AiPresetDialog.kt` Lượt 3.1, `AiEqAdvisor.kt`, `GeminiEqClient.kt`).
 - **Bảo vệ file giao ước (`data/Models.kt`, `audio/EqStateHolder.kt`):** Không tự ý đổi tên trường hoặc chữ ký hàm khi chưa thống nhất với 2 bạn còn lại.
 - **ViewBinding bắt buộc:** Không dùng `findViewById`; đặt `android:id` rõ ràng theo chức năng (ví dụ: `switchMasterEq`, `rvHeadphones`, `sliderBassBoost`).
 - **Viết code phẳng, dễ đọc:** Khi nhờ AI hỗ trợ sinh code, luôn kiểm tra lại để loại bỏ các lớp trừu tượng dư thừa — đảm bảo người sở hữu module hiểu từng dòng.
