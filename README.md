@@ -29,7 +29,7 @@
 ## Công nghệ sử dụng
 
 - **Ngôn ngữ & UI:** Kotlin, Android SDK, XML + ViewBinding, Material Components.
-- **Xử lý âm thanh:** `MediaPlayer`, `Equalizer` / `DynamicsProcessing` (API 28+), `BassBoost`, `Virtualizer`, `Visualizer`, `AudioManager`.
+- **Xử lý âm thanh:** `MediaPlayer`, `DynamicsProcessing` (API 28+) / `Equalizer` (API 26–27), `BassBoost`, `Virtualizer`, `Visualizer`, `AudioManager`.
 - **Cloud & Auth:** Firebase Cloud Firestore, Firebase Anonymous Authentication.
 - **AI Advisor:** Gemini API (Structured JSON) + Rule-based Keyword Fallback offline.
 - **Dữ liệu tham chiếu:** [jaakkopasanen/AutoEq](https://github.com/jaakkopasanen/AutoEq) (`10-band FixedBandEQ`).
