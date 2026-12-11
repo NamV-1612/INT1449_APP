@@ -169,4 +169,54 @@
     <string name="tab3_own_sync_taken">This code belongs to another device. Choose another code; your current personal code is unchanged.</string>
     <string name="tab3_own_sync_saved">Your personal Sync Code has been saved</string>
     <string name="tab3_sync_revoked">This Sync Code has expired. Enter the new code provided by the vault owner.</string>
+
+    <!-- tab2_ SoundTest A/B (Nam, Turn 3.1) -->
+    <string name="tab2_ab_back_arrow">←</string>
+    <string name="tab2_ab_title">5-Step A/B Sound Test</string>
+    <string name="tab2_ab_hint">Listen and tap A or B that sounds better to your ears (or fine-tune B).</string>
+    <string name="tab2_ab_play">Play</string>
+    <string name="tab2_ab_pause">Pause</string>
+    <string name="tab2_ab_sample_a_tag">SAMPLE A</string>
+    <string name="tab2_ab_sample_b_tag">SAMPLE B</string>
+    <string name="tab2_ab_active_tag">SELECTED</string>
+    <string name="tab2_ab_previewing_fmt">Previewing Sample %1$s (%2$s dB)</string>
+    <string name="tab2_ab_preview_paused">Tap Play or pick card A/B to audition live</string>
+    <string name="tab2_ab_minus_1db">-1.0 dB · Softer</string>
+    <string name="tab2_ab_plus_1db">+1.0 dB · Stronger</string>
+    <string name="tab2_ab_delta_label">STEP OFFSET</string>
+    <string name="tab2_ab_cancel">Cancel</string>
+    <string name="tab2_ab_prev">Previous</string>
+    <string name="tab2_ab_next">Next</string>
+    <string name="tab2_ab_apply">Apply</string>
+    <string name="tab2_ab_applied_toast">Applied 5-step A/B preference to EQ!</string>
+
+    <string name="tab2_ab_step1_title">1. Sub-Bass Punch (60Hz)</string>
+    <string name="tab2_ab_step1_track">Neon Pulse Drop · 60Hz Sub-Bass</string>
+    <string name="tab2_ab_step1_a">Tight Natural Bass</string>
+    <string name="tab2_ab_step1_b">Deep Punchy Bass</string>
+    <string name="tab2_ab_step1_freq">60Hz</string>
+
+    <string name="tab2_ab_step2_title">2. Vocals &amp; Warmth (910Hz)</string>
+    <string name="tab2_ab_step2_track">Saigon Bolero Vocal · 910Hz Mid</string>
+    <string name="tab2_ab_step2_a">Balanced Neutral</string>
+    <string name="tab2_ab_step2_b">Forward Warm Vocal</string>
+    <string name="tab2_ab_step2_freq">910Hz</string>
+
+    <string name="tab2_ab_step3_title">3. Crispness &amp; Detail (3.6kHz)</string>
+    <string name="tab2_ab_step3_track">Midnight Acoustic · 3.6kHz Treble</string>
+    <string name="tab2_ab_step3_a">Smooth Fatigue-Free</string>
+    <string name="tab2_ab_step3_b">Crisp Airy Detail</string>
+    <string name="tab2_ab_step3_freq">3.6kHz</string>
+
+    <string name="tab2_ab_step4_title">4. Soundstage &amp; Air (14kHz)</string>
+    <string name="tab2_ab_step4_track">Live Studio Session · 14kHz Air</string>
+    <string name="tab2_ab_step4_a">Focused Intimate</string>
+    <string name="tab2_ab_step4_b">Wide Spacious Stage</string>
+    <string name="tab2_ab_step4_freq">14kHz + Virtualizer</string>
+
+    <string name="tab2_ab_step5_title">5. Overall Balance (V-Shape)</string>
+    <string name="tab2_ab_step5_track">All-Rounder Groove · Full V-Shape</string>
+    <string name="tab2_ab_step5_a">Flat Studio Reference</string>
+    <string name="tab2_ab_step5_b">Lively Engaging Curve</string>
+    <string name="tab2_ab_step5_freq">V-Shape (60Hz + 14kHz)</string>
 </resources>

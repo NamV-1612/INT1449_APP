@@ -172,6 +172,13 @@ class AudioEngine private constructor(context: Context) {
         }
     }
 
+    /** Tam dung nhac mau noi bo neu dang phat (dung khi dong man hinh do gu A/B). */
+    fun pauseIfPlaying() {
+        if (mediaPlayer?.isPlaying == true) {
+            pauseInternalPlayback()
+        }
+    }
+
     /** Chuyen sang bai nhac mau tiep theo trong res/raw/. */
     fun nextSample() {
         playSample(currentSampleIndex + 1)
