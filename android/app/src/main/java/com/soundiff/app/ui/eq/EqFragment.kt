@@ -20,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.soundiff.app.R
 import com.soundiff.app.audio.AudioEngine
+import com.soundiff.app.ui.presets.AiPresetDialog
 import com.soundiff.app.audio.AudioEngineStatus
 import com.soundiff.app.audio.EqForegroundService
 import com.soundiff.app.audio.EqStateHolder
@@ -107,7 +108,7 @@ class EqFragment : Fragment() {
             Toast.makeText(requireContext(), R.string.tab2_dummy_turn3, Toast.LENGTH_SHORT).show()
         }
         binding.tab2BtnAiPreset.setOnClickListener {
-            Toast.makeText(requireContext(), R.string.tab2_dummy_turn3, Toast.LENGTH_SHORT).show()
+            AiPresetDialog().show(parentFragmentManager, "ai_preset")
         }
     }
 
