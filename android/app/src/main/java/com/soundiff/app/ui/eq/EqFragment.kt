@@ -1,6 +1,7 @@
 package com.soundiff.app.ui.eq
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -26,6 +27,7 @@ import com.soundiff.app.audio.EqStateHolder
 import com.soundiff.app.audio.EqUiState
 import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.databinding.FragmentEqBinding
+import com.soundiff.app.ui.soundtest.SoundTestActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -104,7 +106,7 @@ class EqFragment : Fragment() {
 
     private fun setupTurn3DummyButtons() {
         binding.tab2BtnAbTest.setOnClickListener {
-            Toast.makeText(requireContext(), R.string.tab2_dummy_turn3, Toast.LENGTH_SHORT).show()
+            startActivity(Intent(requireContext(), SoundTestActivity::class.java))
         }
         binding.tab2BtnAiPreset.setOnClickListener {
             Toast.makeText(requireContext(), R.string.tab2_dummy_turn3, Toast.LENGTH_SHORT).show()
