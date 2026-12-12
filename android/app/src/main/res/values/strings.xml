@@ -169,4 +169,67 @@
     <string name="tab3_own_sync_taken">Mã này đã thuộc thiết bị khác. Hãy chọn mã khác; mã cá nhân hiện tại vẫn được giữ nguyên.</string>
     <string name="tab3_own_sync_saved">Đã lưu mã đồng bộ riêng của bạn</string>
     <string name="tab3_sync_revoked">Mã đồng bộ này đã hết hiệu lực. Hãy nhập mã mới do chủ kho cung cấp.</string>
+
+    <!-- Tab 1 / AI & Preset: ngữ cảnh & chip gợi ý (Minh, Lượt 3.1) -->
+    <string name="tab1_ai_default_headphone">tai nghe hiện tại</string>
+
+    <string name="tab1_ai_custom_iem_label">Giảm chói treble</string>
+    <string name="tab1_ai_custom_iem_query">Giảm chói gắt dải cao cho IEM %1$s nhưng vẫn giữ giọng hát rõ ràng và chi tiết</string>
+    <string name="tab1_ai_custom_tws_label">Thoáng &amp; chi tiết</string>
+    <string name="tab1_ai_custom_tws_query">Mở rộng độ thoáng dải cao và làm gọn âm trầm cho TWS %1$s</string>
+    <string name="tab1_ai_custom_overear_label">Âm trường rộng</string>
+    <string name="tab1_ai_custom_overear_query">Mở rộng âm trường và kéo nhẹ giọng hát cho chụp tai %1$s</string>
+    <string name="tab1_ai_custom_general_label">Cân bằng tự nhiên</string>
+    <string name="tab1_ai_custom_general_query">Cân bằng 5 dải tự nhiên để %1$s nghe đa thể loại hài hòa</string>
+    <string name="tab1_ai_custom_bass_label">Bass lực gọn</string>
+    <string name="tab1_ai_custom_bass_query">Tăng bass sâu có kiểm soát cho %1$s, không lấn giọng hát và không gây ù</string>
+    <string name="tab1_ai_custom_vocal_label">Rõ giọng Vocal</string>
+    <string name="tab1_ai_custom_vocal_query">Đẩy nhẹ âm trung cho giọng hát mượt và nổi khối hơn khi nghe acoustic, ballad</string>
+    <string name="tab1_ai_custom_fix_label">Sửa EQ đỡ ù</string>
+    <string name="tab1_ai_custom_fix_query">Sửa EQ hiện tại của %1$s cho đỡ ù dải trầm và nghe cân bằng hơn</string>
+
+    <string name="tab1_ai_night_iem_label">Dịu tai IEM</string>
+    <string name="tab1_ai_night_iem_query">Giảm nhẹ dải cao 3.6k–14k Hz để đeo IEM %1$s nghe đêm lâu không mỏi tai</string>
+    <string name="tab1_ai_night_tws_label">Nghe đêm TWS ấm</string>
+    <string name="tab1_ai_night_tws_query">Làm ấm dải trung trầm và giảm gắt cho TWS %1$s khi nghe âm lượng nhỏ ban đêm</string>
+    <string name="tab1_ai_night_overear_label">Chụp tai êm đêm</string>
+    <string name="tab1_ai_night_overear_query">Giảm độ nặng sub-bass và làm mượt treble trên chụp tai %1$s để nghe thư giãn ban đêm</string>
+    <string name="tab1_ai_night_general_label">Nghe đêm êm tai</string>
+    <string name="tab1_ai_night_general_query">Cân chỉnh êm tai, giảm mệt thính giác khi nghe %1$s vào ban đêm</string>
+    <string name="tab1_ai_night_warm_label">Giữ bass âm lượng nhỏ</string>
+    <string name="tab1_ai_night_warm_query">Giữ độ ấm nhẹ ở âm lượng nhỏ ban đêm mà không dội bass gây mệt</string>
+    <string name="tab1_ai_night_lofi_label">Acoustic / Lo-fi</string>
+    <string name="tab1_ai_night_lofi_query">Tối ưu âm sắc mộc mạc, êm dịu cho acoustic, jazz và lo-fi trước khi ngủ</string>
+    <string name="tab1_ai_night_peaks_label">Giảm chói đêm</string>
+    <string name="tab1_ai_night_peaks_query">Hạ bớt dải cao chói gắt để tập trung đọc sách hoặc làm việc ban đêm</string>
+
+    <string name="tab1_ai_street_iem_label">Chống ồn xe IEM</string>
+    <string name="tab1_ai_street_iem_query">Bù nhẹ sub-bass để IEM %1$s giữ nhịp điệu rõ giữa tiếng gió và xe cộ</string>
+    <string name="tab1_ai_street_tws_label">TWS rõ ngoài phố</string>
+    <string name="tab1_ai_street_tws_query">Tăng lực bass và độ rõ vocal cho TWS %1$s khi đi ngoài đường ồn</string>
+    <string name="tab1_ai_street_overear_label">Chụp tai ngoài phố</string>
+    <string name="tab1_ai_street_overear_query">Tăng bass nền vừa phải và làm rõ dải trung cho chụp tai %1$s khi di chuyển</string>
+    <string name="tab1_ai_street_general_label">Bù ồn ngoài phố</string>
+    <string name="tab1_ai_street_general_query">Tăng nhẹ sub-bass và giọng hát để %1$s rõ nhịp khi di chuyển ngoài phố</string>
+    <string name="tab1_ai_street_energy_label">EDM / Gym sôi động</string>
+    <string name="tab1_ai_street_energy_query">Đẩy V-Shape nhẹ giàu năng lượng cho EDM, pop và tập luyện ngoài trời</string>
+    <string name="tab1_ai_street_podcast_label">Rõ podcast / thoại</string>
+    <string name="tab1_ai_street_podcast_query">Nhấn rõ âm trung 910Hz–3.6kHz để nghe podcast và giọng nói ngoài đường không bị lấn</string>
+    <string name="tab1_ai_street_wind_label">Chống gió rít</string>
+    <string name="tab1_ai_street_wind_query">Kiểm soát dải cao 14kHz tránh rít gió mà vẫn giữ nhạc chắc nhịp</string>
+
+    <string name="tab1_ai_fps_iem_label">IEM định hướng FPS</string>
+    <string name="tab1_ai_fps_iem_query">Hạ bass ù và nhấn chi tiết 3.6kHz giúp IEM %1$s định vị hướng bước chân chính xác</string>
+    <string name="tab1_ai_fps_tws_label">TWS tách tiếng FPS</string>
+    <string name="tab1_ai_fps_tws_query">Làm gọn âm trầm và nâng dải trung-cao cho TWS %1$s nghe rõ tiếng nạp đạn, bước chân</string>
+    <string name="tab1_ai_fps_overear_label">Chụp tai sân khấu FPS</string>
+    <string name="tab1_ai_fps_overear_query">Giảm bass dày và mở dải 3.6k–14kHz giúp chụp tai %1$s tách lớp không gian game</string>
+    <string name="tab1_ai_fps_general_label">FPS chuẩn bước chân</string>
+    <string name="tab1_ai_fps_general_query">Cân chỉnh giảm bass dư và tăng dải mid-treble cho %1$s khi chơi FPS</string>
+    <string name="tab1_ai_fps_footsteps_label">Rõ bước chân</string>
+    <string name="tab1_ai_fps_footsteps_query">Hạ 60–230Hz tránh tiếng nổ lấn át, tăng mạnh 910Hz–3.6kHz nghe rõ bước chân</string>
+    <string name="tab1_ai_fps_boom_label">Giảm tiếng nổ</string>
+    <string name="tab1_ai_fps_boom_query">Kiểm soát sub-bass khi bắn súng, ném bom để không bị ù tai trong combat</string>
+    <string name="tab1_ai_fps_comms_label">Voice chat rõ</string>
+    <string name="tab1_ai_fps_comms_query">Ưu tiên dải trung giọng đồng đội rõ nét kết hợp chi tiết định hướng</string>
 </resources>
