@@ -169,6 +169,120 @@
     <string name="tab3_own_sync_taken">This code belongs to another device. Choose another code; your current personal code is unchanged.</string>
     <string name="tab3_own_sync_saved">Your personal Sync Code has been saved</string>
     <string name="tab3_sync_revoked">This Sync Code has expired. Enter the new code provided by the vault owner.</string>
+
+    <!-- Tab 1 / AI & Preset: adaptive context & quick prompt chips (Minh, Turn 3.1) -->
+    <string name="tab1_ai_default_headphone">current headphones</string>
+
+    <string name="tab1_ai_custom_iem_label">Tame Bright Treble</string>
+    <string name="tab1_ai_custom_iem_query">Tame harsh upper treble on IEM %1$s while keeping vocals clear and detailed</string>
+    <string name="tab1_ai_custom_tws_label">Open &amp; Detailed</string>
+    <string name="tab1_ai_custom_tws_query">Open up treble air and tighten muddy mid-bass for TWS %1$s</string>
+    <string name="tab1_ai_custom_overear_label">Wide Soundstage</string>
+    <string name="tab1_ai_custom_overear_query">Widen the soundstage and bring vocals slightly forward on over-ear %1$s</string>
+    <string name="tab1_ai_custom_general_label">Natural Balance</string>
+    <string name="tab1_ai_custom_general_query">Balance all 5 bands naturally so %1$s handles any genre smoothly</string>
+    <string name="tab1_ai_custom_bass_label">Tight Punchy Bass</string>
+    <string name="tab1_ai_custom_bass_query">Boost deep sub-bass on %1$s with tight control without clouding vocals</string>
+    <string name="tab1_ai_custom_vocal_label">Clear Vocals</string>
+    <string name="tab1_ai_custom_vocal_query">Lift midrange warmth for smooth, forward vocals on acoustic and ballad tracks</string>
+    <string name="tab1_ai_custom_fix_label">Fix Muddy EQ</string>
+    <string name="tab1_ai_custom_fix_query">Refine current EQ on %1$s to reduce low-end mud and improve balance</string>
+
+    <string name="tab1_ai_night_iem_label">Soft IEM Night</string>
+    <string name="tab1_ai_night_iem_query">Smooth 3.6k–14k Hz peaks so IEM %1$s stays fatigue-free late at night</string>
+    <string name="tab1_ai_night_tws_label">Warm TWS Night</string>
+    <string name="tab1_ai_night_tws_query">Warm up low-mids and soften treble on TWS %1$s for low-volume night listening</string>
+    <string name="tab1_ai_night_overear_label">Gentle Over-Ear</string>
+    <string name="tab1_ai_night_overear_query">Ease heavy sub-bass and smooth treble on over-ear %1$s for relaxing late nights</string>
+    <string name="tab1_ai_night_general_label">Fatigue-Free Night</string>
+    <string name="tab1_ai_night_general_query">Smooth, fatigue-free tuning on %1$s for quiet late-night sessions</string>
+    <string name="tab1_ai_night_warm_label">Low-Vol Warmth</string>
+    <string name="tab1_ai_night_warm_query">Keep gentle bass warmth at low night volume without boomy fatigue</string>
+    <string name="tab1_ai_night_lofi_label">Acoustic &amp; Lo-fi</string>
+    <string name="tab1_ai_night_lofi_query">Tune warm, soothing tone for acoustic, jazz, and lo-fi before sleep</string>
+    <string name="tab1_ai_night_peaks_label">No Harsh Peaks</string>
+    <string name="tab1_ai_night_peaks_query">Roll off sharp high frequencies for calm night focus or reading</string>
+
+    <string name="tab1_ai_street_iem_label">Street IEM Cut</string>
+    <string name="tab1_ai_street_iem_query">Add sub-bass weight so IEM %1$s stays punchy over wind and traffic noise</string>
+    <string name="tab1_ai_street_tws_label">Street TWS Clarity</string>
+    <string name="tab1_ai_street_tws_query">Boost bass impact and vocal presence on TWS %1$s in noisy streets</string>
+    <string name="tab1_ai_street_overear_label">Outdoor Over-Ear</string>
+    <string name="tab1_ai_street_overear_query">Lift foundation bass and midrange clarity on over-ear %1$s while commuting</string>
+    <string name="tab1_ai_street_general_label">Street Noise Comp</string>
+    <string name="tab1_ai_street_general_query">Lift sub-bass and vocals so %1$s cuts through outdoor noise</string>
+    <string name="tab1_ai_street_energy_label">EDM &amp; Workout</string>
+    <string name="tab1_ai_street_energy_query">Energetic mild V-shape boost for EDM, pop, and outdoor workouts</string>
+    <string name="tab1_ai_street_podcast_label">Clear Podcasts</string>
+    <string name="tab1_ai_street_podcast_query">Emphasize 910Hz–3.6kHz speech clarity for podcasts on busy streets</string>
+    <string name="tab1_ai_street_wind_label">Tame Wind Hiss</string>
+    <string name="tab1_ai_street_wind_query">Control 14kHz wind harshness while keeping outdoor beats tight</string>
+
+    <string name="tab1_ai_fps_iem_label">FPS IEM Imaging</string>
+    <string name="tab1_ai_fps_iem_query">Cut booming bass and lift 3.6kHz cues on IEM %1$s for pinpoint footstep direction</string>
+    <string name="tab1_ai_fps_tws_label">FPS TWS Clarity</string>
+    <string name="tab1_ai_fps_tws_query">Tighten low-end and boost upper-mids on TWS %1$s for clear reload and footstep cues</string>
+    <string name="tab1_ai_fps_overear_label">FPS Over-Ear Stage</string>
+    <string name="tab1_ai_fps_overear_query">Trim thick bass and open 3.6k–14kHz air on over-ear %1$s for wider gaming stage</string>
+    <string name="tab1_ai_fps_general_label">FPS Footstep Tune</string>
+    <string name="tab1_ai_fps_general_query">Trim excess bass and elevate mid-treble cues on %1$s for FPS gaming</string>
+    <string name="tab1_ai_fps_footsteps_label">Boost Footsteps</string>
+    <string name="tab1_ai_fps_footsteps_query">Lower 60–230Hz explosions and boost 910Hz–3.6kHz for crisp footsteps</string>
+    <string name="tab1_ai_fps_boom_label">Tame Explosions</string>
+    <string name="tab1_ai_fps_boom_query">Control sub-bass rumble from gunfire and grenades to prevent ear masking</string>
+    <string name="tab1_ai_fps_comms_label">Clear Team Comms</string>
+    <string name="tab1_ai_fps_comms_query">Prioritize crisp teammate voice comms alongside directional spatial cues</string>
+
+    <!-- tab2_ SoundTest A/B (Nam, Turn 3.1) -->
+    <string name="tab2_ab_back_arrow">←</string>
+    <string name="tab2_ab_title">5-Step A/B Sound Test</string>
+    <string name="tab2_ab_hint">Listen and tap A or B that sounds better to your ears (or fine-tune B).</string>
+    <string name="tab2_ab_play">Play</string>
+    <string name="tab2_ab_pause">Pause</string>
+    <string name="tab2_ab_sample_a_tag">SAMPLE A</string>
+    <string name="tab2_ab_sample_b_tag">SAMPLE B</string>
+    <string name="tab2_ab_active_tag">SELECTED</string>
+    <string name="tab2_ab_previewing_fmt">Previewing Sample %1$s (%2$s dB)</string>
+    <string name="tab2_ab_preview_paused">Tap Play or pick card A/B to audition live</string>
+    <string name="tab2_ab_minus_1db">-1.0 dB · Softer</string>
+    <string name="tab2_ab_plus_1db">+1.0 dB · Stronger</string>
+    <string name="tab2_ab_delta_label">STEP OFFSET</string>
+    <string name="tab2_ab_cancel">Cancel</string>
+    <string name="tab2_ab_prev">Previous</string>
+    <string name="tab2_ab_next">Next</string>
+    <string name="tab2_ab_apply">Apply</string>
+    <string name="tab2_ab_applied_toast">Applied 5-step A/B preference to EQ!</string>
+
+    <string name="tab2_ab_step1_title">1. Sub-Bass Punch (60Hz)</string>
+    <string name="tab2_ab_step1_track">Neon Pulse Drop · 60Hz Sub-Bass</string>
+    <string name="tab2_ab_step1_a">Tight Natural Bass</string>
+    <string name="tab2_ab_step1_b">Deep Punchy Bass</string>
+    <string name="tab2_ab_step1_freq">60Hz</string>
+
+    <string name="tab2_ab_step2_title">2. Vocals &amp; Warmth (910Hz)</string>
+    <string name="tab2_ab_step2_track">Saigon Bolero Vocal · 910Hz Mid</string>
+    <string name="tab2_ab_step2_a">Balanced Neutral</string>
+    <string name="tab2_ab_step2_b">Forward Warm Vocal</string>
+    <string name="tab2_ab_step2_freq">910Hz</string>
+
+    <string name="tab2_ab_step3_title">3. Crispness &amp; Detail (3.6kHz)</string>
+    <string name="tab2_ab_step3_track">Midnight Acoustic · 3.6kHz Treble</string>
+    <string name="tab2_ab_step3_a">Smooth Fatigue-Free</string>
+    <string name="tab2_ab_step3_b">Crisp Airy Detail</string>
+    <string name="tab2_ab_step3_freq">3.6kHz</string>
+
+    <string name="tab2_ab_step4_title">4. Soundstage &amp; Air (14kHz)</string>
+    <string name="tab2_ab_step4_track">Live Studio Session · 14kHz Air</string>
+    <string name="tab2_ab_step4_a">Focused Intimate</string>
+    <string name="tab2_ab_step4_b">Wide Spacious Stage</string>
+    <string name="tab2_ab_step4_freq">14kHz + Virtualizer</string>
+
+    <string name="tab2_ab_step5_title">5. Overall Balance (V-Shape)</string>
+    <string name="tab2_ab_step5_track">All-Rounder Groove · Full V-Shape</string>
+    <string name="tab2_ab_step5_a">Flat Studio Reference</string>
+    <string name="tab2_ab_step5_b">Lively Engaging Curve</string>
+    <string name="tab2_ab_step5_freq">V-Shape (60Hz + 14kHz)</string>
+
     <!-- Tab 3 owner: AI & Preset, Turn 3.1 offline -->
     <string name="tab3_ai_title">AI &amp; Preset</string>
     <string name="tab3_ai_offline_badge">Offline suggestions · No internet needed</string>

@@ -169,6 +169,120 @@
     <string name="tab3_own_sync_taken">Mã này đã thuộc thiết bị khác. Hãy chọn mã khác; mã cá nhân hiện tại vẫn được giữ nguyên.</string>
     <string name="tab3_own_sync_saved">Đã lưu mã đồng bộ riêng của bạn</string>
     <string name="tab3_sync_revoked">Mã đồng bộ này đã hết hiệu lực. Hãy nhập mã mới do chủ kho cung cấp.</string>
+
+    <!-- Tab 1 / AI & Preset: ngữ cảnh & chip gợi ý (Minh, Lượt 3.1) -->
+    <string name="tab1_ai_default_headphone">tai nghe hiện tại</string>
+
+    <string name="tab1_ai_custom_iem_label">Giảm chói treble</string>
+    <string name="tab1_ai_custom_iem_query">Giảm chói gắt dải cao cho IEM %1$s nhưng vẫn giữ giọng hát rõ ràng và chi tiết</string>
+    <string name="tab1_ai_custom_tws_label">Thoáng &amp; chi tiết</string>
+    <string name="tab1_ai_custom_tws_query">Mở rộng độ thoáng dải cao và làm gọn âm trầm cho TWS %1$s</string>
+    <string name="tab1_ai_custom_overear_label">Âm trường rộng</string>
+    <string name="tab1_ai_custom_overear_query">Mở rộng âm trường và kéo nhẹ giọng hát cho chụp tai %1$s</string>
+    <string name="tab1_ai_custom_general_label">Cân bằng tự nhiên</string>
+    <string name="tab1_ai_custom_general_query">Cân bằng 5 dải tự nhiên để %1$s nghe đa thể loại hài hòa</string>
+    <string name="tab1_ai_custom_bass_label">Bass lực gọn</string>
+    <string name="tab1_ai_custom_bass_query">Tăng bass sâu có kiểm soát cho %1$s, không lấn giọng hát và không gây ù</string>
+    <string name="tab1_ai_custom_vocal_label">Rõ giọng Vocal</string>
+    <string name="tab1_ai_custom_vocal_query">Đẩy nhẹ âm trung cho giọng hát mượt và nổi khối hơn khi nghe acoustic, ballad</string>
+    <string name="tab1_ai_custom_fix_label">Sửa EQ đỡ ù</string>
+    <string name="tab1_ai_custom_fix_query">Sửa EQ hiện tại của %1$s cho đỡ ù dải trầm và nghe cân bằng hơn</string>
+
+    <string name="tab1_ai_night_iem_label">Dịu tai IEM</string>
+    <string name="tab1_ai_night_iem_query">Giảm nhẹ dải cao 3.6k–14k Hz để đeo IEM %1$s nghe đêm lâu không mỏi tai</string>
+    <string name="tab1_ai_night_tws_label">Nghe đêm TWS ấm</string>
+    <string name="tab1_ai_night_tws_query">Làm ấm dải trung trầm và giảm gắt cho TWS %1$s khi nghe âm lượng nhỏ ban đêm</string>
+    <string name="tab1_ai_night_overear_label">Chụp tai êm đêm</string>
+    <string name="tab1_ai_night_overear_query">Giảm độ nặng sub-bass và làm mượt treble trên chụp tai %1$s để nghe thư giãn ban đêm</string>
+    <string name="tab1_ai_night_general_label">Nghe đêm êm tai</string>
+    <string name="tab1_ai_night_general_query">Cân chỉnh êm tai, giảm mệt thính giác khi nghe %1$s vào ban đêm</string>
+    <string name="tab1_ai_night_warm_label">Giữ bass âm lượng nhỏ</string>
+    <string name="tab1_ai_night_warm_query">Giữ độ ấm nhẹ ở âm lượng nhỏ ban đêm mà không dội bass gây mệt</string>
+    <string name="tab1_ai_night_lofi_label">Acoustic / Lo-fi</string>
+    <string name="tab1_ai_night_lofi_query">Tối ưu âm sắc mộc mạc, êm dịu cho acoustic, jazz và lo-fi trước khi ngủ</string>
+    <string name="tab1_ai_night_peaks_label">Giảm chói đêm</string>
+    <string name="tab1_ai_night_peaks_query">Hạ bớt dải cao chói gắt để tập trung đọc sách hoặc làm việc ban đêm</string>
+
+    <string name="tab1_ai_street_iem_label">Chống ồn xe IEM</string>
+    <string name="tab1_ai_street_iem_query">Bù nhẹ sub-bass để IEM %1$s giữ nhịp điệu rõ giữa tiếng gió và xe cộ</string>
+    <string name="tab1_ai_street_tws_label">TWS rõ ngoài phố</string>
+    <string name="tab1_ai_street_tws_query">Tăng lực bass và độ rõ vocal cho TWS %1$s khi đi ngoài đường ồn</string>
+    <string name="tab1_ai_street_overear_label">Chụp tai ngoài phố</string>
+    <string name="tab1_ai_street_overear_query">Tăng bass nền vừa phải và làm rõ dải trung cho chụp tai %1$s khi di chuyển</string>
+    <string name="tab1_ai_street_general_label">Bù ồn ngoài phố</string>
+    <string name="tab1_ai_street_general_query">Tăng nhẹ sub-bass và giọng hát để %1$s rõ nhịp khi di chuyển ngoài phố</string>
+    <string name="tab1_ai_street_energy_label">EDM / Gym sôi động</string>
+    <string name="tab1_ai_street_energy_query">Đẩy V-Shape nhẹ giàu năng lượng cho EDM, pop và tập luyện ngoài trời</string>
+    <string name="tab1_ai_street_podcast_label">Rõ podcast / thoại</string>
+    <string name="tab1_ai_street_podcast_query">Nhấn rõ âm trung 910Hz–3.6kHz để nghe podcast và giọng nói ngoài đường không bị lấn</string>
+    <string name="tab1_ai_street_wind_label">Chống gió rít</string>
+    <string name="tab1_ai_street_wind_query">Kiểm soát dải cao 14kHz tránh rít gió mà vẫn giữ nhạc chắc nhịp</string>
+
+    <string name="tab1_ai_fps_iem_label">IEM định hướng FPS</string>
+    <string name="tab1_ai_fps_iem_query">Hạ bass ù và nhấn chi tiết 3.6kHz giúp IEM %1$s định vị hướng bước chân chính xác</string>
+    <string name="tab1_ai_fps_tws_label">TWS tách tiếng FPS</string>
+    <string name="tab1_ai_fps_tws_query">Làm gọn âm trầm và nâng dải trung-cao cho TWS %1$s nghe rõ tiếng nạp đạn, bước chân</string>
+    <string name="tab1_ai_fps_overear_label">Chụp tai sân khấu FPS</string>
+    <string name="tab1_ai_fps_overear_query">Giảm bass dày và mở dải 3.6k–14kHz giúp chụp tai %1$s tách lớp không gian game</string>
+    <string name="tab1_ai_fps_general_label">FPS chuẩn bước chân</string>
+    <string name="tab1_ai_fps_general_query">Cân chỉnh giảm bass dư và tăng dải mid-treble cho %1$s khi chơi FPS</string>
+    <string name="tab1_ai_fps_footsteps_label">Rõ bước chân</string>
+    <string name="tab1_ai_fps_footsteps_query">Hạ 60–230Hz tránh tiếng nổ lấn át, tăng mạnh 910Hz–3.6kHz nghe rõ bước chân</string>
+    <string name="tab1_ai_fps_boom_label">Giảm tiếng nổ</string>
+    <string name="tab1_ai_fps_boom_query">Kiểm soát sub-bass khi bắn súng, ném bom để không bị ù tai trong combat</string>
+    <string name="tab1_ai_fps_comms_label">Voice chat rõ</string>
+    <string name="tab1_ai_fps_comms_query">Ưu tiên dải trung giọng đồng đội rõ nét kết hợp chi tiết định hướng</string>
+
+    <!-- tab2_ SoundTest A/B (Nam, Lượt 3.1) -->
+    <string name="tab2_ab_back_arrow">←</string>
+    <string name="tab2_ab_title">Đo gu A/B 5 bước</string>
+    <string name="tab2_ab_hint">Nghe thử đoạn nhạc và chạm chọn A hoặc B hợp tai hơn (hoặc tinh chỉnh mức B).</string>
+    <string name="tab2_ab_play">Nghe thử</string>
+    <string name="tab2_ab_pause">Tạm dừng</string>
+    <string name="tab2_ab_sample_a_tag">MẪU A</string>
+    <string name="tab2_ab_sample_b_tag">MẪU B</string>
+    <string name="tab2_ab_active_tag">ĐANG CHỌN</string>
+    <string name="tab2_ab_previewing_fmt">Đang nghe thử Mẫu %1$s (%2$s dB)</string>
+    <string name="tab2_ab_preview_paused">Bấm Nghe thử hoặc chạm thẻ A/B để nghe trực tiếp</string>
+    <string name="tab2_ab_minus_1db">-1.0 dB · Nhẹ hơn</string>
+    <string name="tab2_ab_plus_1db">+1.0 dB · Mạnh hơn</string>
+    <string name="tab2_ab_delta_label">MỨC CHÊNH BƯỚC NÀY</string>
+    <string name="tab2_ab_cancel">Hủy</string>
+    <string name="tab2_ab_prev">Bước trước</string>
+    <string name="tab2_ab_next">Tiếp theo</string>
+    <string name="tab2_ab_apply">Áp dụng</string>
+    <string name="tab2_ab_applied_toast">Đã cộng dồn gu nghe A/B vào bộ EQ!</string>
+
+    <string name="tab2_ab_step1_title">1. Lực Âm Trầm (60Hz)</string>
+    <string name="tab2_ab_step1_track">Neon Pulse Drop · 60Hz Âm trầm</string>
+    <string name="tab2_ab_step1_a">Bass Gọn Tự Nhiên</string>
+    <string name="tab2_ab_step1_b">Bass Sâu Có Lực</string>
+    <string name="tab2_ab_step1_freq">60Hz</string>
+
+    <string name="tab2_ab_step2_title">2. Giọng Hát &amp; Độ Ấm (910Hz)</string>
+    <string name="tab2_ab_step2_track">Saigon Bolero Vocal · 910Hz Âm trung</string>
+    <string name="tab2_ab_step2_a">Trung Tính Cân Bằng</string>
+    <string name="tab2_ab_step2_b">Giọng Nổi &amp; Ấm Áp</string>
+    <string name="tab2_ab_step2_freq">910Hz</string>
+
+    <string name="tab2_ab_step3_title">3. Độ Sáng &amp; Chi Tiết (3.6kHz)</string>
+    <string name="tab2_ab_step3_track">Midnight Acoustic · 3.6kHz Âm cao</string>
+    <string name="tab2_ab_step3_a">Mượt Mà Đỡ Mệt Tai</string>
+    <string name="tab2_ab_step3_b">Sáng Rõ Tách Lớp</string>
+    <string name="tab2_ab_step3_freq">3.6kHz</string>
+
+    <string name="tab2_ab_step4_title">4. Không Gian &amp; Độ Thoáng (14kHz)</string>
+    <string name="tab2_ab_step4_track">Live Studio Session · 14kHz Độ thoáng</string>
+    <string name="tab2_ab_step4_a">Tập Trung Gọn Gàng</string>
+    <string name="tab2_ab_step4_b">Thoáng Rộng Sân Khấu</string>
+    <string name="tab2_ab_step4_freq">14kHz + Virtualizer</string>
+
+    <string name="tab2_ab_step5_title">5. Gu Cân Bằng Tổng Thể (V-Shape)</string>
+    <string name="tab2_ab_step5_track">All-Rounder Groove · V-Shape Tổng thể</string>
+    <string name="tab2_ab_step5_a">Phẳng Chuẩn Kiểm Âm</string>
+    <string name="tab2_ab_step5_b">Sôi Động Giàu Năng Lượng</string>
+    <string name="tab2_ab_step5_freq">V-Shape (60Hz + 14kHz)</string>
+
     <!-- Tab 3 owner: AI & Preset, Turn 3.1 offline -->
     <string name="tab3_ai_title">AI &amp; Preset</string>
     <string name="tab3_ai_offline_badge">Gợi ý offline · Không cần mạng</string>
