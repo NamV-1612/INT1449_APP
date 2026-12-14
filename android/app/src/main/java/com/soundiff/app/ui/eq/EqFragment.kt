@@ -174,11 +174,7 @@ class EqFragment : Fragment() {
                     activeBandLabel = labels[idx]
                     activeBandDb = db
                     highlightedBands = bandGroups[idx]
-                    EqStateHolder.update { st ->
-                        val next = st.basicOffsets.copyOf()
-                        next[idx] = db
-                        st.copy(basicOffsets = next)
-                    }
+                    EqStateHolder.update { st -> st.withBasicBand(idx, db) }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
@@ -205,11 +201,7 @@ class EqFragment : Fragment() {
                     activeBandLabel = proLabels[idx]
                     activeBandDb = db
                     highlightedBands = setOf(idx)
-                    EqStateHolder.update { st ->
-                        val next = st.proOffsets.copyOf()
-                        next[idx] = db
-                        st.copy(proOffsets = next)
-                    }
+                    EqStateHolder.update { st -> st.withProBand(idx, db) }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}

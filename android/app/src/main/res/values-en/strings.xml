@@ -233,10 +233,10 @@
     <string name="tab1_ai_fps_comms_label">Clear Team Comms</string>
     <string name="tab1_ai_fps_comms_query">Prioritize crisp teammate voice comms alongside directional spatial cues</string>
 
-    <!-- tab2_ SoundTest A/B (Nam, Turn 3.1) -->
+    <!-- tab2_ SoundTest A/B (Nam, Turn 3.1 + 10-step upgrade) -->
     <string name="tab2_ab_back_arrow">←</string>
-    <string name="tab2_ab_title">5-Step A/B Sound Test</string>
-    <string name="tab2_ab_hint">Listen and tap A or B that sounds better to your ears (or fine-tune B).</string>
+    <string name="tab2_ab_title">10-Step A/B Sound Test</string>
+    <string name="tab2_ab_hint">Audition on an isolated player and pick A or B (-12 to +12 dB range).</string>
     <string name="tab2_ab_play">Play</string>
     <string name="tab2_ab_pause">Pause</string>
     <string name="tab2_ab_sample_a_tag">SAMPLE A</string>
@@ -246,42 +246,73 @@
     <string name="tab2_ab_preview_paused">Tap Play or pick card A/B to audition live</string>
     <string name="tab2_ab_minus_1db">-1.0 dB · Softer</string>
     <string name="tab2_ab_plus_1db">+1.0 dB · Stronger</string>
-    <string name="tab2_ab_delta_label">STEP OFFSET</string>
+    <string name="tab2_ab_delta_label">SAMPLE B LEVEL (-12..+12 dB)</string>
+    <string name="tab2_ab_summary_fmt">Tab 2 Preview: 60Hz %1$+.1f · 230Hz %2$+.1f · 910Hz %3$+.1f · 3.6k %4$+.1f · 14k %5$+.1f dB</string>
     <string name="tab2_ab_cancel">Cancel</string>
     <string name="tab2_ab_prev">Previous</string>
     <string name="tab2_ab_next">Next</string>
-    <string name="tab2_ab_apply">Apply</string>
-    <string name="tab2_ab_applied_toast">Applied 5-step A/B preference to EQ!</string>
+    <string name="tab2_ab_apply">Apply (Overwrite Tab 2)</string>
+    <string name="tab2_ab_applied_toast">Applied 10-step A/B profile synced to Basic &amp; Pro EQ!</string>
 
-    <string name="tab2_ab_step1_title">1. Sub-Bass Punch (60Hz)</string>
-    <string name="tab2_ab_step1_track">Neon Pulse Drop · 60Hz Sub-Bass</string>
-    <string name="tab2_ab_step1_a">Tight Natural Bass</string>
-    <string name="tab2_ab_step1_b">Deep Punchy Bass</string>
+    <string name="tab2_ab_step1_title">1. Sub-Bass Rumble (60Hz)</string>
+    <string name="tab2_ab_step1_track">Sub-Bass Deep Drop · 60Hz</string>
+    <string name="tab2_ab_step1_a">Tight Clean Bass</string>
+    <string name="tab2_ab_step1_b">Deep Powerful Sub</string>
     <string name="tab2_ab_step1_freq">60Hz</string>
 
-    <string name="tab2_ab_step2_title">2. Vocals &amp; Warmth (910Hz)</string>
-    <string name="tab2_ab_step2_track">Saigon Bolero Vocal · 910Hz Mid</string>
-    <string name="tab2_ab_step2_a">Balanced Neutral</string>
-    <string name="tab2_ab_step2_b">Forward Warm Vocal</string>
-    <string name="tab2_ab_step2_freq">910Hz</string>
+    <string name="tab2_ab_step2_title">2. Mid-Bass Punch (230Hz)</string>
+    <string name="tab2_ab_step2_track">Kick &amp; Bass Punch · 230Hz + Boost</string>
+    <string name="tab2_ab_step2_a">Light &amp; Mud-Free</string>
+    <string name="tab2_ab_step2_b">Heavy Punchy Kick</string>
+    <string name="tab2_ab_step2_freq">230Hz + BassBoost</string>
 
-    <string name="tab2_ab_step3_title">3. Crispness &amp; Detail (3.6kHz)</string>
-    <string name="tab2_ab_step3_track">Midnight Acoustic · 3.6kHz Treble</string>
-    <string name="tab2_ab_step3_a">Smooth Fatigue-Free</string>
-    <string name="tab2_ab_step3_b">Crisp Airy Detail</string>
-    <string name="tab2_ab_step3_freq">3.6kHz</string>
+    <string name="tab2_ab_step3_title">3. Warmth &amp; Body (230–500Hz)</string>
+    <string name="tab2_ab_step3_track">Acoustic Body Chord · 230–500Hz</string>
+    <string name="tab2_ab_step3_a">Lean &amp; Airy</string>
+    <string name="tab2_ab_step3_b">Warm Full Body</string>
+    <string name="tab2_ab_step3_freq">230Hz Warmth</string>
 
-    <string name="tab2_ab_step4_title">4. Soundstage &amp; Air (14kHz)</string>
-    <string name="tab2_ab_step4_track">Live Studio Session · 14kHz Air</string>
-    <string name="tab2_ab_step4_a">Focused Intimate</string>
-    <string name="tab2_ab_step4_b">Wide Spacious Stage</string>
-    <string name="tab2_ab_step4_freq">14kHz + Virtualizer</string>
+    <string name="tab2_ab_step4_title">4. Vocal Presence (910Hz)</string>
+    <string name="tab2_ab_step4_track">Bolero &amp; Vocal Mid · 910Hz</string>
+    <string name="tab2_ab_step4_a">Laid-Back Blend</string>
+    <string name="tab2_ab_step4_b">Forward Clear Voice</string>
+    <string name="tab2_ab_step4_freq">910Hz Vocal</string>
 
-    <string name="tab2_ab_step5_title">5. Overall Balance (V-Shape)</string>
-    <string name="tab2_ab_step5_track">All-Rounder Groove · Full V-Shape</string>
-    <string name="tab2_ab_step5_a">Flat Studio Reference</string>
-    <string name="tab2_ab_step5_b">Lively Engaging Curve</string>
-    <string name="tab2_ab_step5_freq">V-Shape (60Hz + 14kHz)</string>
+    <string name="tab2_ab_step5_title">5. Instrument Clarity (3.6kHz)</string>
+    <string name="tab2_ab_step5_track">Crisp Pluck &amp; Guitar · 3.6kHz</string>
+    <string name="tab2_ab_step5_a">Smooth Fatigue-Free</string>
+    <string name="tab2_ab_step5_b">Crisp Layered Detail</string>
+    <string name="tab2_ab_step5_freq">3.6kHz Presence</string>
+
+    <string name="tab2_ab_step6_title">6. Sibilance Control (6–8kHz)</string>
+    <string name="tab2_ab_step6_track">Hi-Hat &amp; Sibilance Test · 3.6k–14k</string>
+    <string name="tab2_ab_step6_a">Soft Anti-Harsh</string>
+    <string name="tab2_ab_step6_b">Sharp Bright Bite</string>
+    <string name="tab2_ab_step6_freq">De-Ess Balance</string>
+
+    <string name="tab2_ab_step7_title">7. Air &amp; Sparkle (14kHz)</string>
+    <string name="tab2_ab_step7_track">Studio Air Shimmer · 14kHz</string>
+    <string name="tab2_ab_step7_a">Focused &amp; Direct</string>
+    <string name="tab2_ab_step7_b">Open Airy Sparkle</string>
+    <string name="tab2_ab_step7_freq">14kHz Air</string>
+
+    <string name="tab2_ab_step8_title">8. Soundstage Width (3D)</string>
+    <string name="tab2_ab_step8_track">Stereo Stage Width · Virtualizer</string>
+    <string name="tab2_ab_step8_a">Centered Intimate</string>
+    <string name="tab2_ab_step8_b">Wide 3D Soundstage</string>
+    <string name="tab2_ab_step8_freq">Virtualizer + Air</string>
+
+    <string name="tab2_ab_step9_title">9. Dynamic V-Shape Energy</string>
+    <string name="tab2_ab_step9_track">All-Rounder Groove · V-Shape</string>
+    <string name="tab2_ab_step9_a">Flat Studio Reference</string>
+    <string name="tab2_ab_step9_b">Lively Engaging Curve</string>
+    <string name="tab2_ab_step9_freq">60Hz + 14kHz</string>
+
+    <string name="tab2_ab_step10_title">10. Overall Warm vs Bright Tilt</string>
+    <string name="tab2_ab_step10_track">Full-Band Balance · Tilt EQ</string>
+    <string name="tab2_ab_step10_a">Warm Relaxed Tilt</string>
+    <string name="tab2_ab_step10_b">Bright Modern Tilt</string>
+    <string name="tab2_ab_step10_freq">Overall Tilt</string>
 
     <!-- Tab 3 owner: AI & Preset, Turn 3.1 offline -->
     <string name="tab3_ai_title">AI &amp; Preset</string>

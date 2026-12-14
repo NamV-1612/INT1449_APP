@@ -1,8 +1,10 @@
 package com.soundiff.app.ui.soundtest
 
 import android.os.Bundle
+import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -12,13 +14,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.soundiff.app.R
 import com.soundiff.app.audio.AudioEngine
 import com.soundiff.app.audio.EqStateHolder
-import com.soundiff.app.audio.EqUiState
 import com.soundiff.app.databinding.ActivitySoundTestBinding
 import kotlinx.coroutines.launch
 
 /**
- * Màn hình 4 — Trắc nghiệm Đo gu A/B 5 bước (`1/5 -> 5/5`) cho phép nghe thử trực tiếp qua AudioEngine.
- * Đọc snapshot ban đầu từ EqStateHolder: nếu Hủy/Back sẽ hoàn tác thông số cũ; bấm Áp dụng ở bước 5/5 sẽ cộng dồn vào EqStateHolder.
+ * Man hinh 4 — Trac nghiem Do gu A/B 10 buoc chuyen sau (-12..+12 dB).
+ * Chay tren SoundTestAudioPlayer doc lap hoan toan voi Tab 2; chi ghi de sach vao EqStateHolder khi bam Ap dung.
  */
 class SoundTestActivity : AppCompatActivity() {
 
@@ -27,21 +28,17 @@ class SoundTestActivity : AppCompatActivity() {
         @StringRes val trackRes: Int,
         @StringRes val optionARes: Int,
         @StringRes val optionBRes: Int,
-        @StringRes val freqRes: Int
+        @StringRes val freqRes: Int,
+        @RawRes val sampleResId: Int
     )
 
     private lateinit var binding: ActivitySoundTestBinding
-    private lateinit var audioEngine: AudioEngine
-    private lateinit var initialState: EqUiState
-
-    private var wasPlayingOnOpen = false
-    private var startedPlaybackHere = false
-    private var hasApplied = false
-    private var isCancelled = false
+    private lateinit var audioPlayer: SoundTestAudioPlayer
 
     private var currentStep = 0
+    private var isSyncingSeekBar = false
     private val choices = MutableList(SoundTestCalculator.STEP_COUNT) { AbChoice.A }
-    private val deltas = SoundTestCalculator.DEFAULT_DELTAS_DB.copyOf()
+    private val deltas = SoundTestCalculator.DEFAULT_B_DELTAS_DB.copyOf()
 
     private val steps = listOf(
         StepMeta(
@@ -49,35 +46,80 @@ class SoundTestActivity : AppCompatActivity() {
             trackRes = R.string.tab2_ab_step1_track,
             optionARes = R.string.tab2_ab_step1_a,
             optionBRes = R.string.tab2_ab_step1_b,
-            freqRes = R.string.tab2_ab_step1_freq
+            freqRes = R.string.tab2_ab_step1_freq,
+            sampleResId = R.raw.sample_step1_bass
         ),
         StepMeta(
             titleRes = R.string.tab2_ab_step2_title,
             trackRes = R.string.tab2_ab_step2_track,
             optionARes = R.string.tab2_ab_step2_a,
             optionBRes = R.string.tab2_ab_step2_b,
-            freqRes = R.string.tab2_ab_step2_freq
+            freqRes = R.string.tab2_ab_step2_freq,
+            sampleResId = R.raw.sample_step1_bass
         ),
         StepMeta(
             titleRes = R.string.tab2_ab_step3_title,
             trackRes = R.string.tab2_ab_step3_track,
             optionARes = R.string.tab2_ab_step3_a,
             optionBRes = R.string.tab2_ab_step3_b,
-            freqRes = R.string.tab2_ab_step3_freq
+            freqRes = R.string.tab2_ab_step3_freq,
+            sampleResId = R.raw.sample_step2_vocal
         ),
         StepMeta(
             titleRes = R.string.tab2_ab_step4_title,
             trackRes = R.string.tab2_ab_step4_track,
             optionARes = R.string.tab2_ab_step4_a,
             optionBRes = R.string.tab2_ab_step4_b,
-            freqRes = R.string.tab2_ab_step4_freq
+            freqRes = R.string.tab2_ab_step4_freq,
+            sampleResId = R.raw.sample_step2_vocal
         ),
         StepMeta(
             titleRes = R.string.tab2_ab_step5_title,
             trackRes = R.string.tab2_ab_step5_track,
             optionARes = R.string.tab2_ab_step5_a,
             optionBRes = R.string.tab2_ab_step5_b,
-            freqRes = R.string.tab2_ab_step5_freq
+            freqRes = R.string.tab2_ab_step5_freq,
+            sampleResId = R.raw.sample_step3_treble
+        ),
+        StepMeta(
+            titleRes = R.string.tab2_ab_step6_title,
+            trackRes = R.string.tab2_ab_step6_track,
+            optionARes = R.string.tab2_ab_step6_a,
+            optionBRes = R.string.tab2_ab_step6_b,
+            freqRes = R.string.tab2_ab_step6_freq,
+            sampleResId = R.raw.sample_step3_treble
+        ),
+        StepMeta(
+            titleRes = R.string.tab2_ab_step7_title,
+            trackRes = R.string.tab2_ab_step7_track,
+            optionARes = R.string.tab2_ab_step7_a,
+            optionBRes = R.string.tab2_ab_step7_b,
+            freqRes = R.string.tab2_ab_step7_freq,
+            sampleResId = R.raw.sample_step4_air
+        ),
+        StepMeta(
+            titleRes = R.string.tab2_ab_step8_title,
+            trackRes = R.string.tab2_ab_step8_track,
+            optionARes = R.string.tab2_ab_step8_a,
+            optionBRes = R.string.tab2_ab_step8_b,
+            freqRes = R.string.tab2_ab_step8_freq,
+            sampleResId = R.raw.sample_step4_air
+        ),
+        StepMeta(
+            titleRes = R.string.tab2_ab_step9_title,
+            trackRes = R.string.tab2_ab_step9_track,
+            optionARes = R.string.tab2_ab_step9_a,
+            optionBRes = R.string.tab2_ab_step9_b,
+            freqRes = R.string.tab2_ab_step9_freq,
+            sampleResId = R.raw.sample_step5_vshape
+        ),
+        StepMeta(
+            titleRes = R.string.tab2_ab_step10_title,
+            trackRes = R.string.tab2_ab_step10_track,
+            optionARes = R.string.tab2_ab_step10_a,
+            optionBRes = R.string.tab2_ab_step10_b,
+            freqRes = R.string.tab2_ab_step10_freq,
+            sampleResId = R.raw.sample_demo_beat
         )
     )
 
@@ -86,18 +128,14 @@ class SoundTestActivity : AppCompatActivity() {
         binding = ActivitySoundTestBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        audioEngine = AudioEngine.getInstance(this)
-        val currentSnapshot = EqStateHolder.state.value
-        initialState = currentSnapshot.copy(
-            basicOffsets = currentSnapshot.basicOffsets.copyOf(),
-            proOffsets = currentSnapshot.proOffsets.copyOf()
-        )
-        wasPlayingOnOpen = currentSnapshot.isPlaying
+        // Tam dung nhac Tab 2 (khong ghi de EqStateHolder hay doi bai nhac cua Tab 2)
+        AudioEngine.getInstance(this).pauseIfPlaying()
+        audioPlayer = SoundTestAudioPlayer(this)
 
         setupListeners()
         observePlaybackState()
         renderStep()
-        pushPreviewStateToHolder()
+        pushPreviewToIsolatedPlayer()
     }
 
     private fun setupListeners() {
@@ -110,27 +148,42 @@ class SoundTestActivity : AppCompatActivity() {
         binding.tab2AbBtnClose.setOnClickListener { cancelAndFinish() }
 
         binding.tab2AbBtnPlayPause.setOnClickListener {
-            if (EqStateHolder.state.value.isPlaying) {
-                audioEngine.pauseIfPlaying()
+            if (audioPlayer.isPlaying.value) {
+                audioPlayer.pause()
             } else {
                 ensureAuditionPlaying()
             }
-            pushPreviewStateToHolder()
         }
 
         binding.tab2AbCardA.setOnClickListener {
             choices[currentStep] = AbChoice.A
             ensureAuditionIfIdle()
             renderStep()
-            pushPreviewStateToHolder()
+            pushPreviewToIsolatedPlayer()
         }
 
         binding.tab2AbCardB.setOnClickListener {
             choices[currentStep] = AbChoice.B
             ensureAuditionIfIdle()
             renderStep()
-            pushPreviewStateToHolder()
+            pushPreviewToIsolatedPlayer()
         }
+
+        binding.tab2AbSeekB.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser || isSyncingSeekBar) return
+                choices[currentStep] = AbChoice.B
+                deltas[currentStep] = (progress / 2f) - 12f
+                renderStep()
+                pushPreviewToIsolatedPlayer()
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                ensureAuditionIfIdle()
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
 
         binding.tab2AbBtnMinus.setOnClickListener {
             nudgeCurrentDelta(-1)
@@ -143,8 +196,9 @@ class SoundTestActivity : AppCompatActivity() {
         binding.tab2AbBtnPrev.setOnClickListener {
             if (currentStep > 0) {
                 currentStep--
+                switchStepTrackIfPlaying()
                 renderStep()
-                pushPreviewStateToHolder()
+                pushPreviewToIsolatedPlayer()
             } else {
                 cancelAndFinish()
             }
@@ -153,8 +207,9 @@ class SoundTestActivity : AppCompatActivity() {
         binding.tab2AbBtnNext.setOnClickListener {
             if (currentStep < SoundTestCalculator.STEP_COUNT - 1) {
                 currentStep++
+                switchStepTrackIfPlaying()
                 renderStep()
-                pushPreviewStateToHolder()
+                pushPreviewToIsolatedPlayer()
             } else {
                 applyAndFinish()
             }
@@ -164,8 +219,8 @@ class SoundTestActivity : AppCompatActivity() {
     private fun observePlaybackState() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                EqStateHolder.state.collect { st ->
-                    renderPlaybackStatus(st.isPlaying)
+                audioPlayer.isPlaying.collect { playing ->
+                    renderPlaybackStatus(playing)
                 }
             }
         }
@@ -176,89 +231,55 @@ class SoundTestActivity : AppCompatActivity() {
         deltas[currentStep] = SoundTestCalculator.nudgeDelta(deltas[currentStep], dir)
         ensureAuditionIfIdle()
         renderStep()
-        pushPreviewStateToHolder()
+        pushPreviewToIsolatedPlayer()
     }
 
     private fun ensureAuditionIfIdle() {
-        val st = EqStateHolder.state.value
-        if (!st.isPlaying && !st.externalAppsEnabled) {
+        if (!audioPlayer.isPlaying.value) {
             ensureAuditionPlaying()
         }
     }
 
     private fun ensureAuditionPlaying() {
-        audioEngine.togglePlayPauseSample()
-        if (!wasPlayingOnOpen) {
-            startedPlaybackHere = true
+        audioPlayer.playRaw(steps[currentStep].sampleResId)
+        pushPreviewToIsolatedPlayer()
+    }
+
+    private fun switchStepTrackIfPlaying() {
+        if (audioPlayer.isPlaying.value) {
+            ensureAuditionPlaying()
         }
     }
 
-    private fun pushPreviewStateToHolder() {
-        val preview = SoundTestCalculator.applyStepPreview(
-            baseline = initialState,
+    private fun pushPreviewToIsolatedPlayer() {
+        val preview = SoundTestCalculator.previewForStep(
             stepIndex = currentStep,
             choice = choices[currentStep],
-            deltaDb = deltas[currentStep]
+            bDeltaDb = deltas[currentStep]
         )
-        EqStateHolder.update { current ->
-            current.copy(
-                eqEnabled = preview.eqEnabled,
-                isProMode = preview.isProMode,
-                basicOffsets = preview.basicOffsets,
-                proOffsets = preview.proOffsets,
-                virtualizerPercent = preview.virtualizerPercent
-            )
-        }
+        audioPlayer.updatePreview(
+            bands5Db = preview.bands5Db,
+            bassBoostPercent = preview.bassBoostPercent,
+            virtualizerPercent = preview.virtualizerPercent
+        )
     }
 
     private fun applyAndFinish() {
-        val applied = SoundTestCalculator.applyAllSteps(initialState, choices, deltas)
-        hasApplied = true
+        audioPlayer.release()
         EqStateHolder.update { current ->
-            current.copy(
-                eqEnabled = applied.eqEnabled,
-                isProMode = initialState.isProMode,
-                basicOffsets = applied.basicOffsets,
-                proOffsets = applied.proOffsets,
-                virtualizerPercent = applied.virtualizerPercent
-            )
-        }
-        if (startedPlaybackHere && !wasPlayingOnOpen) {
-            audioEngine.pauseIfPlaying()
+            SoundTestCalculator.applyResultCleanly(current, choices, deltas)
         }
         Toast.makeText(this, R.string.tab2_ab_applied_toast, Toast.LENGTH_SHORT).show()
         finish()
     }
 
     private fun cancelAndFinish() {
-        restoreBaselineIfNeeded()
-        if (startedPlaybackHere && !wasPlayingOnOpen) {
-            audioEngine.pauseIfPlaying()
-        }
+        audioPlayer.release()
         finish()
     }
 
-    private fun restoreBaselineIfNeeded() {
-        if (hasApplied || isCancelled) return
-        isCancelled = true
-        EqStateHolder.update { current ->
-            current.copy(
-                eqEnabled = initialState.eqEnabled,
-                isProMode = initialState.isProMode,
-                basicOffsets = initialState.basicOffsets.copyOf(),
-                proOffsets = initialState.proOffsets.copyOf(),
-                virtualizerPercent = initialState.virtualizerPercent
-            )
-        }
-    }
-
     override fun onDestroy() {
-        if (isFinishing && !hasApplied) {
-            restoreBaselineIfNeeded()
-            if (startedPlaybackHere && !wasPlayingOnOpen) {
-                audioEngine.pauseIfPlaying()
-            }
-        }
+        audioPlayer.release()
         super.onDestroy()
     }
 
@@ -266,31 +287,28 @@ class SoundTestActivity : AppCompatActivity() {
         val meta = steps[currentStep]
         val chosen = choices[currentStep]
         val deltaB = deltas[currentStep]
+        val aDb = SoundTestCalculator.aLabelDb(currentStep)
         val activeColor = ContextCompat.getColor(this, R.color.studio_accent)
         val mutedColor = ContextCompat.getColor(this, R.color.studio_text_muted)
-        val trackColor = ContextCompat.getColor(this, R.color.studio_track)
         val hairlineColor = ContextCompat.getColor(this, R.color.studio_hairline)
         val density = resources.displayMetrics.density
 
-        binding.tab2AbTvStepCount.text = "${currentStep + 1}/5"
-        listOf(
-            binding.tab2AbStepBar1,
-            binding.tab2AbStepBar2,
-            binding.tab2AbStepBar3,
-            binding.tab2AbStepBar4,
-            binding.tab2AbStepBar5
-        ).forEachIndexed { idx, bar ->
-            bar.setBackgroundColor(if (idx <= currentStep) activeColor else trackColor)
-        }
+        binding.tab2AbTvStepCount.text = "${currentStep + 1}/${SoundTestCalculator.STEP_COUNT}"
+        binding.tab2AbProgressBar.max = SoundTestCalculator.STEP_COUNT
+        binding.tab2AbProgressBar.progress = currentStep + 1
 
         binding.tab2AbTvStepTitle.setText(meta.titleRes)
         binding.tab2AbTvTrackFreq.setText(meta.trackRes)
         binding.tab2AbTvTitleA.setText(meta.optionARes)
-        binding.tab2AbTvSubA.text = "+0.0 dB"
+        binding.tab2AbTvSubA.text = String.format("%+.1f dB", aDb)
 
         binding.tab2AbTvTitleB.setText(meta.optionBRes)
         val freqText = getString(meta.freqRes)
-        binding.tab2AbTvSubB.text = String.format("+%.1f dB @ %s", deltaB, freqText)
+        binding.tab2AbTvSubB.text = String.format("%+.1f dB @ %s", deltaB, freqText)
+
+        isSyncingSeekBar = true
+        binding.tab2AbSeekB.progress = ((deltaB + 12f) * 2f).toInt().coerceIn(0, 48)
+        isSyncingSeekBar = false
 
         val selectedTag = getString(R.string.tab2_ab_active_tag)
         val tagA = getString(R.string.tab2_ab_sample_a_tag)
@@ -307,10 +325,20 @@ class SoundTestActivity : AppCompatActivity() {
         binding.tab2AbCardB.strokeColor = if (!isA) activeColor else hairlineColor
         binding.tab2AbCardB.strokeWidth = ((if (!isA) 2f else 1f) * density).toInt()
 
-        val displayDelta = if (isA) 0.0f else deltaB
-        binding.tab2AbTvDeltaBig.text = String.format("+%.1f dB", displayDelta)
+        val displayDelta = if (isA) aDb else deltaB
+        binding.tab2AbTvDeltaBig.text = String.format("%+.1f dB", displayDelta)
         binding.tab2AbTvHeadphone.text =
-            initialState.selectedHeadphone?.name ?: getString(R.string.tab2_default_hp)
+            EqStateHolder.state.value.selectedHeadphone?.name ?: getString(R.string.tab2_default_hp)
+
+        val previewResult = SoundTestCalculator.buildFinalResult(choices, deltas)
+        binding.tab2AbTvSummary.text = getString(
+            R.string.tab2_ab_summary_fmt,
+            previewResult.proOffsets[0],
+            previewResult.proOffsets[1],
+            previewResult.proOffsets[2],
+            previewResult.proOffsets[3],
+            previewResult.proOffsets[4]
+        )
 
         binding.tab2AbBtnPrev.setText(
             if (currentStep == 0) R.string.tab2_ab_cancel else R.string.tab2_ab_prev
@@ -319,7 +347,7 @@ class SoundTestActivity : AppCompatActivity() {
             if (currentStep == SoundTestCalculator.STEP_COUNT - 1) R.string.tab2_ab_apply else R.string.tab2_ab_next
         )
 
-        renderPlaybackStatus(EqStateHolder.state.value.isPlaying)
+        renderPlaybackStatus(audioPlayer.isPlaying.value)
     }
 
     private fun renderPlaybackStatus(isPlaying: Boolean) {
@@ -327,11 +355,8 @@ class SoundTestActivity : AppCompatActivity() {
             if (isPlaying) R.string.tab2_ab_pause else R.string.tab2_ab_play
         )
         val chosen = choices[currentStep]
-        val deltaText = if (chosen == AbChoice.B) {
-            String.format("+%.1f", deltas[currentStep])
-        } else {
-            "+0.0"
-        }
+        val activeDb = if (chosen == AbChoice.B) deltas[currentStep] else SoundTestCalculator.aLabelDb(currentStep)
+        val deltaText = String.format("%+.1f", activeDb)
         binding.tab2AbTvPreviewStatus.text = if (isPlaying) {
             getString(R.string.tab2_ab_previewing_fmt, chosen.name, deltaText)
         } else {
