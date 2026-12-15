@@ -9,8 +9,12 @@ import android.net.Uri
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.soundiff.app.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.io.Reader
+import java.util.Locale
 
 enum class HeadphoneFilter(val rawType: String?) {
     ALL(null),
@@ -26,13 +30,14 @@ enum class HeadphoneSort {
 }
 
 /**
- * Reads the 34 offline AutoEq profiles from assets/autoeq_headphones.json,
+ * Reads the expanded AutoEq catalog from assets/autoeq_headphones.json on IO threads,
  * handles search/filter/sort, persists selected headphone/profile/EQ state in SharedPreferences,
  * and stores custom headphone photos in internal app files.
  */
 object HeadphoneRepository {
 
     private const val ASSET_FILE = "autoeq_headphones.json"
+    private const val ASSET_READER_BUFFER_BYTES = 32 * 1024
     private const val PREFS_NAME = "soundiff_prefs"
     private const val KEY_HEADPHONE_ID = "my_headphone_id"
     private const val KEY_LISTENING_CONTEXT = "my_listening_context"
@@ -42,21 +47,36 @@ object HeadphoneRepository {
 
     @Volatile
     private var cachedHeadphones: List<HeadphoneProfile>? = null
+    private val loadLock = Any()
     private val gson = Gson()
+    private val profileListType = object : TypeToken<List<HeadphoneProfile>>() {}.type
+
+    fun cachedHeadphonesOrNull(): List<HeadphoneProfile>? = cachedHeadphones
+
+    suspend fun loadHeadphonesAsync(context: Context): List<HeadphoneProfile> =
+        cachedHeadphones ?: withContext(Dispatchers.IO) {
+            loadHeadphones(context)
+        }
 
     fun loadHeadphones(context: Context): List<HeadphoneProfile> {
         cachedHeadphones?.let { return it }
-        val listType = object : TypeToken<List<HeadphoneProfile>>() {}.type
-        val parsed = runCatching {
-            context.applicationContext.assets.open(ASSET_FILE).bufferedReader().use { reader ->
-                gson.fromJson<List<HeadphoneProfile>>(reader, listType).orEmpty()
+        synchronized(loadLock) {
+            cachedHeadphones?.let { return it }
+            val parsed = runCatching {
+                context.applicationContext.assets.open(ASSET_FILE)
+                    .reader(Charsets.UTF_8)
+                    .buffered(ASSET_READER_BUFFER_BYTES)
+                    .use { reader -> parseHeadphonesJson(reader) }
+            }.getOrDefault(emptyList())
+            if (parsed.isNotEmpty()) {
+                cachedHeadphones = parsed
             }
-        }.getOrDefault(emptyList())
-        if (parsed.isNotEmpty()) {
-            cachedHeadphones = parsed
+            return parsed
         }
-        return parsed
     }
+
+    internal fun parseHeadphonesJson(reader: Reader): List<HeadphoneProfile> =
+        gson.fromJson<List<HeadphoneProfile>>(reader, profileListType).orEmpty()
 
     fun filterAndSort(
         source: List<HeadphoneProfile>,
@@ -72,8 +92,8 @@ object HeadphoneRepository {
         }
         return when (sort) {
             HeadphoneSort.DEFAULT -> filtered
-            HeadphoneSort.NAME_AZ -> filtered.sortedBy { it.name.lowercase() }
-            HeadphoneSort.NAME_ZA -> filtered.sortedByDescending { it.name.lowercase() }
+            HeadphoneSort.NAME_AZ -> filtered.sortedBy { it.name.lowercase(Locale.ROOT) }
+            HeadphoneSort.NAME_ZA -> filtered.sortedByDescending { it.name.lowercase(Locale.ROOT) }
         }
     }
 
