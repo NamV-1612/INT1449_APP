@@ -153,7 +153,7 @@ class AiPresetDialog : DialogFragment() {
                 .map { it.coerceIn(CatalogPreset.MIN_GAIN_DB, CatalogPreset.MAX_GAIN_DB) }
                 .toFloatArray()
             EqStateHolder.update { state ->
-                state.copy(eqEnabled = true, isProMode = true, proOffsets = gains)
+                state.withSyncedProOffsets(gains).copy(eqEnabled = true, isProMode = true)
             }
             dismiss()
         }
