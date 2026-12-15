@@ -91,6 +91,10 @@
     <string name="tab2_ctx_night">BAN ĐÊM</string>
     <string name="tab2_ctx_street">NGOÀI PHỐ</string>
     <string name="tab2_ctx_fps">FPS</string>
+    <string name="tab2_context_banner_title_fmt">Profile tự động · %1$s</string>
+    <string name="tab2_context_banner_desc">Đang dùng 5 dải tối ưu từ graph gốc tai nghe. Thanh trượt tạm khóa để giữ nguyên cấu hình Tùy chỉnh.</string>
+    <string name="tab2_btn_switch_custom">Mở Tùy chỉnh</string>
+    <string name="tab2_toast_switched_custom">Đã chuyển về Tùy chỉnh để bạn kéo tay</string>
 
     <!-- Tab 3: Long, Lượt 2 -->
     <string name="tab3_sync_label">Mã đồng bộ</string>

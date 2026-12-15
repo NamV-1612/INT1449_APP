@@ -1,9 +1,35 @@
 package com.soundiff.app.audio
 
+import com.soundiff.app.data.EqBand
+import com.soundiff.app.data.HeadphoneProfile
+import com.soundiff.app.data.ListeningContext
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EqStateSyncTest {
+
+    private fun sampleHeadphone() = HeadphoneProfile(
+        id = "test_hp",
+        name = "Test IEM",
+        type = "In-ear",
+        measurementSource = "oratory1990",
+        preampDb = -2.0,
+        bands10 = listOf(
+            EqBand(31.0, 0.0),
+            EqBand(62.0, 2.0),
+            EqBand(125.0, 0.0),
+            EqBand(250.0, -2.0),
+            EqBand(500.0, 0.0),
+            EqBand(1000.0, 1.0),
+            EqBand(2000.0, 0.0),
+            EqBand(4000.0, 4.0),
+            EqBand(8000.0, 0.0),
+            EqBand(16000.0, -2.0)
+        )
+    )
 
     @Test
     fun withProBand_updatesBasicOffsetsAverageAndKeepsSoundConsistentAcrossModes() {
@@ -31,5 +57,39 @@ class EqStateSyncTest {
         val raised = start.withBasicBand(0, 7.0f) // +3.0 dB shift
         assertArrayEquals(floatArrayOf(9.0f, 5.0f, 1.5f, -1.0f, -1.0f), raised.proOffsets, 0.001f)
         assertArrayEquals(floatArrayOf(7.0f, 1.5f, -1.0f), raised.basicOffsets, 0.001f)
+    }
+
+    @Test
+    fun autoContextProfiles_decoupleFromCustomUserOffsetsAndRestoreCleanly() {
+        val hp = sampleHeadphone()
+        val custom = EqUiState(
+            selectedHeadphone = hp,
+            context = ListeningContext.CUSTOM
+        ).withProBand(0, 9.0f).withProBand(2, -4.0f)
+
+        val night = custom.copy(context = ListeningContext.NIGHT)
+        assertTrue(night.isContextLocked)
+        // Profile Ban dem tinh theo graph goc cua tai nghe, khong cong proOffsets (+9.0 dB) cua Tuy chinh
+        val expectedNight = ContextProfileResolver.resolve5Bands(hp, ListeningContext.NIGHT)!!
+        assertArrayEquals(expectedNight, night.effective5BandsDb(), 0.001f)
+        assertArrayEquals(expectedNight, night.displayedProOffsets(), 0.001f)
+        // Khi khoa, chinh tay khong duoc sua proOffsets goc
+        val lockedEditAttempt = night.withProBand(0, -11.0f).withBasicBand(1, 10.0f)
+        assertArrayEquals(custom.proOffsets, lockedEditAttempt.proOffsets, 0.001f)
+
+        // Quay lai Tuy chinh phai tra lai nguyen ven cau hinh tay
+        val backToCustom = lockedEditAttempt.copy(context = ListeningContext.CUSTOM)
+        assertFalse(backToCustom.isContextLocked)
+        assertArrayEquals(custom.proOffsets, backToCustom.displayedProOffsets(), 0.001f)
+        assertArrayEquals(custom.basicOffsets, backToCustom.displayedBasicOffsets(), 0.001f)
+    }
+
+    @Test
+    fun withSyncedProOffsets_switchesContextBackToCustom() {
+        val locked = EqUiState(context = ListeningContext.FPS)
+        val synced = locked.withSyncedProOffsets(floatArrayOf(2.0f, 1.0f, 0.0f, -1.0f, -2.0f))
+
+        assertEquals(ListeningContext.CUSTOM, synced.context)
+        assertFalse(synced.isContextLocked)
     }
 }

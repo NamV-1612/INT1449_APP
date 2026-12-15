@@ -91,6 +91,10 @@
     <string name="tab2_ctx_night">NIGHT</string>
     <string name="tab2_ctx_street">STREET</string>
     <string name="tab2_ctx_fps">FPS</string>
+    <string name="tab2_context_banner_title_fmt">Auto Profile · %1$s</string>
+    <string name="tab2_context_banner_desc">Using 5-band tuning derived from the headphone graph. Sliders are locked to protect your Custom profile.</string>
+    <string name="tab2_btn_switch_custom">Use Custom</string>
+    <string name="tab2_toast_switched_custom">Switched to Custom mode for manual tuning</string>
 
     <!-- Tab 3: Long, Lượt 2 -->
     <string name="tab3_sync_label">Sync code</string>
