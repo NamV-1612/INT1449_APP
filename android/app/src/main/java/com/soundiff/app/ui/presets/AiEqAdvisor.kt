@@ -1,17 +1,23 @@
 package com.soundiff.app.ui.presets
 
+import com.soundiff.app.data.AiListeningSnapshot
 import com.soundiff.app.data.CatalogPreset
 import com.soundiff.app.data.PresetCatalog
 import com.soundiff.app.data.PresetTrait
+import kotlinx.coroutines.CancellationException
 import java.text.Normalizer
 
-/** Fully offline keyword recommender. This class has no network or API-key dependency. */
+/** Bộ gợi ý EQ: ưu tiên Gemini REST API khi có mạng/API key và tự động fallback offline. */
 object AiEqAdvisor {
     data class Recommendation(
         val presetId: String,
         val adjustmentsDb: List<Float>,
         val finalGainsDb: List<Float>,
-        val matchedTraits: Set<PresetTrait>
+        val matchedTraits: Set<PresetTrait>,
+        val isFromGemini: Boolean = false,
+        val explanation: String = "",
+        val isCurrentMode: Boolean = false,
+        val fallbackReason: String? = null
     )
 
     private data class Signal(
@@ -37,11 +43,59 @@ object AiEqAdvisor {
         PresetTrait.DETAIL to "detail", PresetTrait.FPS to "fps"
     )
 
+    suspend fun recommendWithAi(
+        description: String,
+        snapshot: AiListeningSnapshot,
+        languageTag: String,
+        excludedPresetIds: Set<String> = emptySet()
+    ): Recommendation = recommendWithAiInternal(
+        description = description,
+        snapshot = snapshot,
+        languageTag = languageTag,
+        excludedPresetIds = excludedPresetIds,
+        geminiRequester = { prompt, snap, lang, excluded ->
+            GeminiEqClient.suggestEq(prompt, snap, lang, excluded)
+        }
+    )
+
+    internal suspend fun recommendWithAiInternal(
+        description: String,
+        snapshot: AiListeningSnapshot,
+        languageTag: String,
+        excludedPresetIds: Set<String> = emptySet(),
+        geminiRequester: suspend (String, AiListeningSnapshot, String, Set<String>) -> GeminiEqClient.Result
+    ): Recommendation {
+        if (description.isBlank()) {
+            return recommend(description, excludedPresetIds).copy(
+                isFromGemini = false,
+                fallbackReason = "empty_prompt"
+            )
+        }
+
+        val geminiResult = try {
+            geminiRequester(description, snapshot, languageTag, excludedPresetIds)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            GeminiEqClient.Result.Failure("unexpected_error")
+        }
+
+        return when (geminiResult) {
+            is GeminiEqClient.Result.Success -> buildGeminiRecommendation(
+                description = description,
+                snapshot = snapshot,
+                excludedPresetIds = excludedPresetIds,
+                result = geminiResult
+            )
+            is GeminiEqClient.Result.Failure -> recommend(description, excludedPresetIds).copy(
+                isFromGemini = false,
+                fallbackReason = geminiResult.reason
+            )
+        }
+    }
+
     fun recommend(description: String, excludedPresetIds: Set<String> = emptySet()): Recommendation {
-        val normalized = normalize(description)
-        val matchedSignals = signals.filter { signal ->
-            signal.keywords.any { normalize(it).let(normalized::contains) }
-        }.ifEmpty { listOf(signals.last()) }
+        val matchedSignals = matchSignals(description)
 
         val scores: Map<String, Int> = PresetCatalog.all.associate { preset ->
             preset.id to matchedSignals.fold(0) { total, signal ->
@@ -59,11 +113,74 @@ object AiEqAdvisor {
             matchedSignals.sumOf { it.delta[band].toDouble() }.toFloat()
                 .coerceIn(CatalogPreset.MIN_GAIN_DB, CatalogPreset.MAX_GAIN_DB)
         }
-        val finalGains = selected.gainsDb.indices.map { index ->
-            (selected.gainsDb[index] + adjustment[index])
+        val finalGains = combineAndClamp(selected.gainsDb, adjustment)
+        return Recommendation(selected.id, adjustment, finalGains, traits)
+    }
+
+    private fun buildGeminiRecommendation(
+        description: String,
+        snapshot: AiListeningSnapshot,
+        excludedPresetIds: Set<String>,
+        result: GeminiEqClient.Result.Success
+    ): Recommendation {
+        val clampedAdjustments = List(CatalogPreset.BAND_COUNT) { idx ->
+            result.adjustmentsDb.getOrElse(idx) { 0f }
+                .takeIf { it.isFinite() }
+                ?.coerceIn(CatalogPreset.MIN_GAIN_DB, CatalogPreset.MAX_GAIN_DB)
+                ?: 0f
+        }
+
+        if (result.basePresetId == GeminiEqClient.CURRENT_BASE_PRESET_ID) {
+            val baseBands = List(CatalogPreset.BAND_COUNT) { idx ->
+                snapshot.current5BandsDb.getOrElse(idx) { 0f }
+                    .takeIf { it.isFinite() }
+                    ?.coerceIn(CatalogPreset.MIN_GAIN_DB, CatalogPreset.MAX_GAIN_DB)
+                    ?: 0f
+            }
+            val finalGains = combineAndClamp(baseBands, clampedAdjustments)
+            val traits = matchSignals(description).map { it.trait }.toSet()
+            return Recommendation(
+                presetId = GeminiEqClient.CURRENT_BASE_PRESET_ID,
+                adjustmentsDb = clampedAdjustments,
+                finalGainsDb = finalGains,
+                matchedTraits = traits,
+                isFromGemini = true,
+                explanation = result.explanation,
+                isCurrentMode = true,
+                fallbackReason = null
+            )
+        }
+
+        val preset = PresetCatalog.get(result.basePresetId)
+            ?: return recommend(description, excludedPresetIds).copy(
+                isFromGemini = false,
+                fallbackReason = "invalid_preset_id"
+            )
+
+        val finalGains = combineAndClamp(preset.gainsDb, clampedAdjustments)
+        return Recommendation(
+            presetId = preset.id,
+            adjustmentsDb = clampedAdjustments,
+            finalGainsDb = finalGains,
+            matchedTraits = preset.traits,
+            isFromGemini = true,
+            explanation = result.explanation,
+            isCurrentMode = false,
+            fallbackReason = null
+        )
+    }
+
+    private fun combineAndClamp(baseGains: List<Float>, adjustments: List<Float>): List<Float> =
+        List(CatalogPreset.BAND_COUNT) { index ->
+            (baseGains.getOrElse(index) { 0f } + adjustments.getOrElse(index) { 0f })
                 .coerceIn(CatalogPreset.MIN_GAIN_DB, CatalogPreset.MAX_GAIN_DB)
         }
-        return Recommendation(selected.id, adjustment, finalGains, traits)
+
+    private fun matchSignals(description: String): List<Signal> {
+        val normalized = normalize(description)
+        return signals.filter { signal ->
+            signal.keywords.any { normalize(it).let(normalized::contains) }
+        }.ifEmpty { listOf(signals.last()) }
     }
 
     private fun normalize(value: String): String = Normalizer
