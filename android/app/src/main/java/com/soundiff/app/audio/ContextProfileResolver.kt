@@ -21,7 +21,10 @@ object ContextProfileResolver {
     fun resolve5Bands(headphone: HeadphoneProfile?, context: ListeningContext): FloatArray? {
         if (context == ListeningContext.CUSTOM) return null
 
-        // Khi Minh bổ sung nightBands/streetBands/fpsBands vào Models.kt, ưu tiên đọc trực tiếp tại đây.
+        headphone?.bandsForContext(context)?.let { precomputed ->
+            return precomputed
+        }
+
         val base = headphone?.to5BandGains() ?: floatArrayOf(0f, 0f, 0f, 0f, 0f)
         val envOffset = when (context) {
             ListeningContext.NIGHT -> NIGHT_OFFSET_5
