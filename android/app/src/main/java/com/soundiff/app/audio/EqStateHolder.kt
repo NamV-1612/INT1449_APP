@@ -23,22 +23,32 @@ data class EqUiState(
     val syncCode: String = "NAM-2026",
     val presets: List<EqPreset> = emptyList()
 ) {
+    val isContextLocked: Boolean
+        get() = context != ListeningContext.CUSTOM
+
     fun effective5BandsDb(): FloatArray {
         if (!eqEnabled) return floatArrayOf(0f, 0f, 0f, 0f, 0f)
+        ContextProfileResolver.resolve5Bands(selectedHeadphone, context)?.let { profileBands ->
+            return profileBands
+        }
         val base = selectedHeadphone?.to5BandGains() ?: floatArrayOf(0f, 0f, 0f, 0f, 0f)
         return FloatArray(5) { idx ->
             val user = proOffsets.getOrElse(idx) { 0f }
-            val ctx = when (idx) {
-                0, 1 -> context.bassDelta
-                2 -> context.midDelta
-                else -> context.trebleDelta
-            }
-            (base[idx] * 0.5f + user + ctx).coerceIn(-12f, 12f)
+            (base[idx] * 0.5f + user).coerceIn(-12f, 12f)
         }
     }
 
+    /** Mức 5 dải hiển thị trên thanh trượt Tab 2 (Tùy chỉnh dùng proOffsets; 3 Profile Auto hiển thị theo graph gốc). */
+    fun displayedProOffsets(): FloatArray =
+        ContextProfileResolver.resolve5Bands(selectedHeadphone, context) ?: proOffsets
+
+    /** Mức 3 dải Cơ bản hiển thị trên thanh trượt Tab 2 (tính đồng bộ từ displayedProOffsets khi khóa Profile). */
+    fun displayedBasicOffsets(): FloatArray =
+        if (isContextLocked) computeBasicFromPro(displayedProOffsets()) else basicOffsets
+
     /** Cap nhat 1 dai Co ban (0=Bass, 1=Mid, 2=Treble) va dich dong bo sang 5 dai Nang cao. */
     fun withBasicBand(bandIndex: Int, newDb: Float): EqUiState {
+        if (isContextLocked) return this
         val clamped = newDb.coerceIn(-12f, 12f)
         val oldBasic = basicOffsets.getOrElse(bandIndex) { 0f }
         val delta = clamped - oldBasic
@@ -62,6 +72,7 @@ data class EqUiState(
 
     /** Cap nhat 1 dai Nang cao (0..4) va dong bo nguoc lai sang 3 dai Co ban. */
     fun withProBand(bandIndex: Int, newDb: Float): EqUiState {
+        if (isContextLocked) return this
         val nextPro = proOffsets.copyOf()
         if (bandIndex in nextPro.indices) {
             nextPro[bandIndex] = newDb.coerceIn(-12f, 12f)
@@ -82,6 +93,7 @@ data class EqUiState(
             nextProOffsets.getOrElse(idx) { 0f }.coerceIn(-12f, 12f)
         }
         return copy(
+            context = ListeningContext.CUSTOM,
             basicOffsets = computeBasicFromPro(clampedPro),
             proOffsets = clampedPro,
             bassBoostPercent = nextBassBoostPercent.coerceIn(0, 100),
