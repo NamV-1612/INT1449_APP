@@ -358,4 +358,29 @@
     <string name="tab3_ai_preset_comfort">Êm Tai Nghe Lâu</string>
     <string name="tab3_ai_preset_detail">Sáng Chi Tiết</string>
     <string name="tab3_ai_preset_fps">FPS Gaming</string>
+
+    <!-- Tab 1 / AI & Preset UI nâng cấp (Minh, Lượt 3.2) -->
+    <string name="tab1_ai_context_fmt">Ngữ cảnh: %1$s (%2$s) · %3$s</string>
+    <string name="tab1_ai_badge_gemini">Gemini AI · Online</string>
+    <string name="tab1_ai_badge_offline">Offline Fallback</string>
+    <string name="tab1_ai_loading">Đang hỏi Gemini AI về cấu hình EQ…</string>
+    <string name="tab1_ai_current_eq_label">Đang tinh chỉnh EQ hiện tại</string>
+    <string name="tab1_ai_compare_heading">So sánh 5 dải dB (Trước → Sau)</string>
+    <string name="tab1_ai_col_band">Dải tần</string>
+    <string name="tab1_ai_col_before">Trước</string>
+    <string name="tab1_ai_col_after">Sau</string>
+    <string name="tab1_ai_col_delta">Chênh</string>
+    <string name="tab1_ai_freq_60">60 Hz</string>
+    <string name="tab1_ai_freq_230">230 Hz</string>
+    <string name="tab1_ai_freq_910">910 Hz</string>
+    <string name="tab1_ai_freq_3k6">3.6 kHz</string>
+    <string name="tab1_ai_freq_14k">14 kHz</string>
+    <string name="tab1_ai_db_value">%1$s dB</string>
+    <string name="tab1_ai_delta_value">%1$s</string>
+    <string name="tab1_ai_fallback_notice">Chưa kết nối được Gemini AI (mất mạng, hết quota hoặc chưa cấu hình GEMINI_API_KEY). Đang hiển thị gợi ý Offline — bạn vẫn có thể bấm Áp dụng.</string>
+    <string name="tab1_ai_fallback_missing_key">Chưa cấu hình GEMINI_API_KEY trong local.properties. Đang hiển thị gợi ý Offline — bạn vẫn có thể bấm Áp dụng.</string>
+    <string name="tab1_ai_fallback_network">Mất mạng hoặc kết nối Gemini quá thời gian. Đang hiển thị gợi ý Offline — bạn vẫn có thể bấm Áp dụng.</string>
+    <string name="tab1_ai_fallback_quota">Gemini AI đang hết hạn mức hoặc tạm bận. Đang hiển thị gợi ý Offline — bạn vẫn có thể bấm Áp dụng.</string>
+    <string name="tab1_ai_fallback_empty_prompt">Hãy nhập mô tả chất âm hoặc chạm 1 chip gợi ý nhanh bên trên (đang dùng cấu hình mặc định Offline).</string>
+    <string name="tab1_ai_current_mode_hint">Áp dụng tinh chỉnh trực tiếp lên 5 dải EQ hiện tại của bạn.</string>
 </resources>

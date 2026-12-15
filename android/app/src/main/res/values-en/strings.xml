@@ -358,4 +358,29 @@
     <string name="tab3_ai_preset_comfort">Comfort for Long Listening</string>
     <string name="tab3_ai_preset_detail">Bright Detail</string>
     <string name="tab3_ai_preset_fps">FPS Gaming</string>
+
+    <!-- Tab 1 / AI & Preset UI upgrade (Minh, Turn 3.2) -->
+    <string name="tab1_ai_context_fmt">Context: %1$s (%2$s) · %3$s</string>
+    <string name="tab1_ai_badge_gemini">Gemini AI · Online</string>
+    <string name="tab1_ai_badge_offline">Offline Fallback</string>
+    <string name="tab1_ai_loading">Asking Gemini AI for EQ tuning…</string>
+    <string name="tab1_ai_current_eq_label">Editing Current EQ Directly</string>
+    <string name="tab1_ai_compare_heading">5-Band dB Comparison (Before → After)</string>
+    <string name="tab1_ai_col_band">Band</string>
+    <string name="tab1_ai_col_before">Before</string>
+    <string name="tab1_ai_col_after">After</string>
+    <string name="tab1_ai_col_delta">Delta</string>
+    <string name="tab1_ai_freq_60">60 Hz</string>
+    <string name="tab1_ai_freq_230">230 Hz</string>
+    <string name="tab1_ai_freq_910">910 Hz</string>
+    <string name="tab1_ai_freq_3k6">3.6 kHz</string>
+    <string name="tab1_ai_freq_14k">14 kHz</string>
+    <string name="tab1_ai_db_value">%1$s dB</string>
+    <string name="tab1_ai_delta_value">%1$s</string>
+    <string name="tab1_ai_fallback_notice">Gemini AI is unavailable (offline, quota reached, or missing GEMINI_API_KEY). Showing Offline Fallback — you can still tap Apply.</string>
+    <string name="tab1_ai_fallback_missing_key">GEMINI_API_KEY is missing in local.properties. Showing Offline Fallback — you can still tap Apply.</string>
+    <string name="tab1_ai_fallback_network">No internet connection or Gemini timed out. Showing Offline Fallback — you can still tap Apply.</string>
+    <string name="tab1_ai_fallback_quota">Gemini AI quota reached or service busy. Showing Offline Fallback — you can still tap Apply.</string>
+    <string name="tab1_ai_fallback_empty_prompt">Describe the sound you want or tap a quick prompt chip above (showing default Offline tuning).</string>
+    <string name="tab1_ai_current_mode_hint">Applies adjustments directly on top of your current 5-band EQ.</string>
 </resources>
