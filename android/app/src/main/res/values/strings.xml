@@ -233,10 +233,10 @@
     <string name="tab1_ai_fps_comms_label">Voice chat rõ</string>
     <string name="tab1_ai_fps_comms_query">Ưu tiên dải trung giọng đồng đội rõ nét kết hợp chi tiết định hướng</string>
 
-    <!-- tab2_ SoundTest A/B (Nam, Lượt 3.1) -->
+    <!-- tab2_ SoundTest A/B (Nam, Lượt 3.1 + Nâng cấp 10 bước) -->
     <string name="tab2_ab_back_arrow">←</string>
-    <string name="tab2_ab_title">Đo gu A/B 5 bước</string>
-    <string name="tab2_ab_hint">Nghe thử đoạn nhạc và chạm chọn A hoặc B hợp tai hơn (hoặc tinh chỉnh mức B).</string>
+    <string name="tab2_ab_title">Đo gu A/B 10 bước</string>
+    <string name="tab2_ab_hint">Nghe thử trên luồng âm thanh riêng và chọn A hoặc B hợp tai hơn (kéo -12..+12 dB).</string>
     <string name="tab2_ab_play">Nghe thử</string>
     <string name="tab2_ab_pause">Tạm dừng</string>
     <string name="tab2_ab_sample_a_tag">MẪU A</string>
@@ -246,42 +246,73 @@
     <string name="tab2_ab_preview_paused">Bấm Nghe thử hoặc chạm thẻ A/B để nghe trực tiếp</string>
     <string name="tab2_ab_minus_1db">-1.0 dB · Nhẹ hơn</string>
     <string name="tab2_ab_plus_1db">+1.0 dB · Mạnh hơn</string>
-    <string name="tab2_ab_delta_label">MỨC CHÊNH BƯỚC NÀY</string>
+    <string name="tab2_ab_delta_label">CƯỜNG ĐỘ MẪU B (-12..+12 dB)</string>
+    <string name="tab2_ab_summary_fmt">Dự kiến Tab 2: 60Hz %1$+.1f · 230Hz %2$+.1f · 910Hz %3$+.1f · 3.6k %4$+.1f · 14k %5$+.1f dB</string>
     <string name="tab2_ab_cancel">Hủy</string>
     <string name="tab2_ab_prev">Bước trước</string>
     <string name="tab2_ab_next">Tiếp theo</string>
-    <string name="tab2_ab_apply">Áp dụng</string>
-    <string name="tab2_ab_applied_toast">Đã cộng dồn gu nghe A/B vào bộ EQ!</string>
+    <string name="tab2_ab_apply">Áp dụng (Ghi đè Tab 2)</string>
+    <string name="tab2_ab_applied_toast">Đã áp dụng gu nghe A/B 10 bước đồng bộ Cơ bản &amp; Nâng cao!</string>
 
-    <string name="tab2_ab_step1_title">1. Lực Âm Trầm (60Hz)</string>
-    <string name="tab2_ab_step1_track">Neon Pulse Drop · 60Hz Âm trầm</string>
-    <string name="tab2_ab_step1_a">Bass Gọn Tự Nhiên</string>
-    <string name="tab2_ab_step1_b">Bass Sâu Có Lực</string>
+    <string name="tab2_ab_step1_title">1. Lực Sub-Bass (60Hz)</string>
+    <string name="tab2_ab_step1_track">Sub-Bass Deep Drop · 60Hz</string>
+    <string name="tab2_ab_step1_a">Gọn Sạch Không Ù</string>
+    <string name="tab2_ab_step1_b">Trầm Sâu Rung Lực</string>
     <string name="tab2_ab_step1_freq">60Hz</string>
 
-    <string name="tab2_ab_step2_title">2. Giọng Hát &amp; Độ Ấm (910Hz)</string>
-    <string name="tab2_ab_step2_track">Saigon Bolero Vocal · 910Hz Âm trung</string>
-    <string name="tab2_ab_step2_a">Trung Tính Cân Bằng</string>
-    <string name="tab2_ab_step2_b">Giọng Nổi &amp; Ấm Áp</string>
-    <string name="tab2_ab_step2_freq">910Hz</string>
+    <string name="tab2_ab_step2_title">2. Lực Đấm Mid-Bass (230Hz)</string>
+    <string name="tab2_ab_step2_track">Kick &amp; Bass Punch · 230Hz + Boost</string>
+    <string name="tab2_ab_step2_a">Thoáng Gọn Đỡ Đục</string>
+    <string name="tab2_ab_step2_b">Đấm Chắc Uy Lực</string>
+    <string name="tab2_ab_step2_freq">230Hz + BassBoost</string>
 
-    <string name="tab2_ab_step3_title">3. Độ Sáng &amp; Chi Tiết (3.6kHz)</string>
-    <string name="tab2_ab_step3_track">Midnight Acoustic · 3.6kHz Âm cao</string>
-    <string name="tab2_ab_step3_a">Mượt Mà Đỡ Mệt Tai</string>
-    <string name="tab2_ab_step3_b">Sáng Rõ Tách Lớp</string>
-    <string name="tab2_ab_step3_freq">3.6kHz</string>
+    <string name="tab2_ab_step3_title">3. Độ Ấm &amp; Thân Giọng (230–500Hz)</string>
+    <string name="tab2_ab_step3_track">Acoustic Body Chord · 230–500Hz</string>
+    <string name="tab2_ab_step3_a">Thanh Thoát Gọn Tiếng</string>
+    <string name="tab2_ab_step3_b">Ấm Dày Truyền Cảm</string>
+    <string name="tab2_ab_step3_freq">230Hz Warmth</string>
 
-    <string name="tab2_ab_step4_title">4. Không Gian &amp; Độ Thoáng (14kHz)</string>
-    <string name="tab2_ab_step4_track">Live Studio Session · 14kHz Độ thoáng</string>
-    <string name="tab2_ab_step4_a">Tập Trung Gọn Gàng</string>
-    <string name="tab2_ab_step4_b">Thoáng Rộng Sân Khấu</string>
-    <string name="tab2_ab_step4_freq">14kHz + Virtualizer</string>
+    <string name="tab2_ab_step4_title">4. Vị Trí Giọng Hát (910Hz)</string>
+    <string name="tab2_ab_step4_track">Bolero &amp; Vocal Mid · 910Hz</string>
+    <string name="tab2_ab_step4_a">Hòa Quyện Nền Nhạc</string>
+    <string name="tab2_ab_step4_b">Giọng Tiến Gần Rõ Nét</string>
+    <string name="tab2_ab_step4_freq">910Hz Vocal</string>
 
-    <string name="tab2_ab_step5_title">5. Gu Cân Bằng Tổng Thể (V-Shape)</string>
-    <string name="tab2_ab_step5_track">All-Rounder Groove · V-Shape Tổng thể</string>
-    <string name="tab2_ab_step5_a">Phẳng Chuẩn Kiểm Âm</string>
-    <string name="tab2_ab_step5_b">Sôi Động Giàu Năng Lượng</string>
-    <string name="tab2_ab_step5_freq">V-Shape (60Hz + 14kHz)</string>
+    <string name="tab2_ab_step5_title">5. Độ Sắc Nét Nhạc Cụ (3.6kHz)</string>
+    <string name="tab2_ab_step5_track">Crisp Pluck &amp; Guitar · 3.6kHz</string>
+    <string name="tab2_ab_step5_a">Mềm Mại Đỡ Mệt Tai</string>
+    <string name="tab2_ab_step5_b">Sắc Nét Tách Lớp</string>
+    <string name="tab2_ab_step5_freq">3.6kHz Presence</string>
+
+    <string name="tab2_ab_step6_title">6. Kiểm Soát Chói Chữ S (6–8kHz)</string>
+    <string name="tab2_ab_step6_track">Hi-Hat &amp; Sibilance Test · 3.6k–14k</string>
+    <string name="tab2_ab_step6_a">Êm Dịu Chống Gắt Tai</string>
+    <string name="tab2_ab_step6_b">Leng Keng Bén Cạnh</string>
+    <string name="tab2_ab_step6_freq">Chống chói</string>
+
+    <string name="tab2_ab_step7_title">7. Độ Thoáng &amp; Không Khí (14kHz)</string>
+    <string name="tab2_ab_step7_track">Studio Air Shimmer · 14kHz</string>
+    <string name="tab2_ab_step7_a">Tập Trung Gọn Gàng</string>
+    <string name="tab2_ab_step7_b">Tơi Thoáng Bay Bổng</string>
+    <string name="tab2_ab_step7_freq">14kHz Air</string>
+
+    <string name="tab2_ab_step8_title">8. Không Gian Sân Khấu (3D)</string>
+    <string name="tab2_ab_step8_track">Stereo Stage Width · Virtualizer</string>
+    <string name="tab2_ab_step8_a">Chính Diện Tập Trung</string>
+    <string name="tab2_ab_step8_b">Sân Khấu Rộng 3D</string>
+    <string name="tab2_ab_step8_freq">Virtualizer + Air</string>
+
+    <string name="tab2_ab_step9_title">9. Năng Lượng V-Shape</string>
+    <string name="tab2_ab_step9_track">All-Rounder Groove · V-Shape</string>
+    <string name="tab2_ab_step9_a">Phẳng Chuẩn Kiểm Âm</string>
+    <string name="tab2_ab_step9_b">Sôi Động Giàu Năng Lượng</string>
+    <string name="tab2_ab_step9_freq">60Hz + 14kHz</string>
+
+    <string name="tab2_ab_step10_title">10. Cân Bằng Sáng / Ấm Tổng Thể</string>
+    <string name="tab2_ab_step10_track">Full-Band Balance · Tilt EQ</string>
+    <string name="tab2_ab_step10_a">Trầm Ấm Thư Giãn</string>
+    <string name="tab2_ab_step10_b">Sáng Rõ Hiện Đại</string>
+    <string name="tab2_ab_step10_freq">Tilt Tổng thể</string>
 
     <!-- Tab 3 owner: AI & Preset, Turn 3.1 offline -->
     <string name="tab3_ai_title">AI &amp; Preset</string>

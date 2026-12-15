@@ -14,7 +14,7 @@ data class EqUiState(
     val eqEnabled: Boolean = true,
     val isProMode: Boolean = false,
     val basicOffsets: FloatArray = floatArrayOf(3.5f, 1.5f, -1.0f),
-    val proOffsets: FloatArray = floatArrayOf(2.5f, -1.5f, 3.0f, -2.0f, 1.0f),
+    val proOffsets: FloatArray = floatArrayOf(3.5f, 3.5f, 1.5f, -1.0f, -1.0f),
     val bassBoostPercent: Int = 45,
     val virtualizerPercent: Int = 30,
     val isPlaying: Boolean = false,
@@ -27,21 +27,74 @@ data class EqUiState(
         if (!eqEnabled) return floatArrayOf(0f, 0f, 0f, 0f, 0f)
         val base = selectedHeadphone?.to5BandGains() ?: floatArrayOf(0f, 0f, 0f, 0f, 0f)
         return FloatArray(5) { idx ->
-            val user = if (isProMode) {
-                proOffsets[idx]
-            } else {
-                when (idx) {
-                    0, 1 -> basicOffsets[0]
-                    2 -> basicOffsets[1]
-                    else -> basicOffsets[2]
-                }
-            }
+            val user = proOffsets.getOrElse(idx) { 0f }
             val ctx = when (idx) {
                 0, 1 -> context.bassDelta
                 2 -> context.midDelta
                 else -> context.trebleDelta
             }
             (base[idx] * 0.5f + user + ctx).coerceIn(-12f, 12f)
+        }
+    }
+
+    /** Cap nhat 1 dai Co ban (0=Bass, 1=Mid, 2=Treble) va dich dong bo sang 5 dai Nang cao. */
+    fun withBasicBand(bandIndex: Int, newDb: Float): EqUiState {
+        val clamped = newDb.coerceIn(-12f, 12f)
+        val oldBasic = basicOffsets.getOrElse(bandIndex) { 0f }
+        val delta = clamped - oldBasic
+        val nextPro = proOffsets.copyOf()
+        when (bandIndex) {
+            0 -> {
+                nextPro[0] = (nextPro[0] + delta).coerceIn(-12f, 12f)
+                nextPro[1] = (nextPro[1] + delta).coerceIn(-12f, 12f)
+            }
+            1 -> nextPro[2] = clamped
+            2 -> {
+                nextPro[3] = (nextPro[3] + delta).coerceIn(-12f, 12f)
+                nextPro[4] = (nextPro[4] + delta).coerceIn(-12f, 12f)
+            }
+        }
+        return copy(
+            basicOffsets = computeBasicFromPro(nextPro),
+            proOffsets = nextPro
+        )
+    }
+
+    /** Cap nhat 1 dai Nang cao (0..4) va dong bo nguoc lai sang 3 dai Co ban. */
+    fun withProBand(bandIndex: Int, newDb: Float): EqUiState {
+        val nextPro = proOffsets.copyOf()
+        if (bandIndex in nextPro.indices) {
+            nextPro[bandIndex] = newDb.coerceIn(-12f, 12f)
+        }
+        return copy(
+            basicOffsets = computeBasicFromPro(nextPro),
+            proOffsets = nextPro
+        )
+    }
+
+    /** Ghi de sach 5 dai Nang cao (A/B hoac AI) va dong bo luon 3 dai Co ban. */
+    fun withSyncedProOffsets(
+        nextProOffsets: FloatArray,
+        nextBassBoostPercent: Int = bassBoostPercent,
+        nextVirtualizerPercent: Int = virtualizerPercent
+    ): EqUiState {
+        val clampedPro = FloatArray(5) { idx ->
+            nextProOffsets.getOrElse(idx) { 0f }.coerceIn(-12f, 12f)
+        }
+        return copy(
+            basicOffsets = computeBasicFromPro(clampedPro),
+            proOffsets = clampedPro,
+            bassBoostPercent = nextBassBoostPercent.coerceIn(0, 100),
+            virtualizerPercent = nextVirtualizerPercent.coerceIn(0, 100)
+        )
+    }
+
+    companion object {
+        fun computeBasicFromPro(pro: FloatArray): FloatArray {
+            val bass = ((pro.getOrElse(0) { 0f } + pro.getOrElse(1) { 0f }) / 2f).coerceIn(-12f, 12f)
+            val mid = pro.getOrElse(2) { 0f }.coerceIn(-12f, 12f)
+            val treble = ((pro.getOrElse(3) { 0f } + pro.getOrElse(4) { 0f }) / 2f).coerceIn(-12f, 12f)
+            return floatArrayOf(bass, mid, treble)
         }
     }
 }
