@@ -362,3 +362,22 @@ test("only the owner can recover the current code after an interrupted local sav
   assert.equal(root.data().activeSyncCode, "LONG-NEW-2026");
   await assertFails(getDocFromServer(doc(guest, "vaults", code)));
 });
+
+test("appConfig/ai allows read for authenticated clients only and rejects all writes", async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "appConfig", "ai"), {
+      geminiApiKey: "AQ.demo-test-key",
+      enabled: true
+    });
+  });
+
+  const signedInDoc = await assertSucceeds(getDoc(doc(guest, "appConfig", "ai")));
+  assert.equal(signedInDoc.data().enabled, true);
+
+  const unauthenticated = env.unauthenticatedContext().firestore();
+  await assertFails(getDoc(doc(unauthenticated, "appConfig", "ai")));
+
+  await assertFails(setDoc(doc(owner, "appConfig", "ai"), { geminiApiKey: "hack", enabled: true }));
+  await assertFails(updateDoc(doc(owner, "appConfig", "ai"), { enabled: false }));
+  await assertFails(deleteDoc(doc(owner, "appConfig", "ai")));
+});

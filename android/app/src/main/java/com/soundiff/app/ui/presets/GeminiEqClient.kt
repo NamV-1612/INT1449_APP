@@ -76,15 +76,54 @@ object GeminiEqClient {
         snapshot: AiListeningSnapshot,
         languageTag: String,
         excludedPresetIds: Set<String> = emptySet(),
-        apiKey: String = BuildConfig.GEMINI_API_KEY
-    ): Result = suggestEqInternal(
+        apiKey: String = ""
+    ): Result = suggestEqWithKeyResolution(
         description = description,
         snapshot = snapshot,
         languageTag = languageTag,
         excludedPresetIds = excludedPresetIds,
-        apiKey = apiKey,
+        explicitApiKey = apiKey,
+        remoteKeyProvider = { GeminiRemoteConfig.getGeminiApiKey() },
+        buildConfigApiKey = BuildConfig.GEMINI_API_KEY,
         transport = defaultTransport
     )
+
+    internal suspend fun suggestEqWithKeyResolution(
+        description: String,
+        snapshot: AiListeningSnapshot,
+        languageTag: String,
+        excludedPresetIds: Set<String>,
+        explicitApiKey: String,
+        remoteKeyProvider: suspend () -> String?,
+        buildConfigApiKey: String,
+        transport: HttpTransport,
+        onInvalidateRemoteCache: () -> Unit = { GeminiRemoteConfig.clearCache() }
+    ): Result {
+        val directKey = GeminiRemoteConfig.normalizeKey(explicitApiKey)
+        val remoteKey = if (directKey == null) GeminiRemoteConfig.normalizeKey(remoteKeyProvider()) else null
+        val localKey = if (directKey == null && remoteKey == null) {
+            GeminiRemoteConfig.normalizeKey(buildConfigApiKey)
+        } else {
+            null
+        }
+        val resolvedKey = directKey ?: remoteKey ?: localKey.orEmpty()
+        val usedRemoteKey = directKey == null && remoteKey != null
+
+        val result = suggestEqInternal(
+            description = description,
+            snapshot = snapshot,
+            languageTag = languageTag,
+            excludedPresetIds = excludedPresetIds,
+            apiKey = resolvedKey,
+            transport = transport
+        )
+        if (usedRemoteKey && result is Result.Failure &&
+            (result.reason == "http_401" || result.reason == "http_403")
+        ) {
+            onInvalidateRemoteCache()
+        }
+        return result
+    }
 
     internal suspend fun suggestEqInternal(
         description: String,
@@ -94,7 +133,7 @@ object GeminiEqClient {
         apiKey: String,
         transport: HttpTransport
     ): Result = withContext(Dispatchers.IO) {
-        val trimmedKey = apiKey.trim()
+        val trimmedKey = GeminiRemoteConfig.normalizeKey(apiKey).orEmpty()
         if (trimmedKey.isEmpty()) {
             return@withContext Result.Failure("missing_api_key")
         }
