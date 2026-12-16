@@ -11,7 +11,10 @@ data class HeadphoneProfile(
     val type: String,
     val measurementSource: String,
     val preampDb: Double,
-    val bands10: List<EqBand>
+    val bands10: List<EqBand>,
+    val nightBands: List<Float>? = null,
+    val streetBands: List<Float>? = null,
+    val fpsBands: List<Float>? = null
 ) {
     fun to5BandGains(): FloatArray {
         if (bands10.isEmpty()) return floatArrayOf(0f, 0f, 0f, 0f, 0f)
@@ -30,6 +33,35 @@ data class HeadphoneProfile(
             five[2],
             ((five[3] + five[4]) / 2f)
         )
+    }
+
+    /**
+     * Returns the 5-band [60, 230, 910, 3600, 14000 Hz] target gains for [context],
+     * or null when [ListeningContext.CUSTOM] is active.
+     * Falls back to [to5BandGains] + context delta if precomputed bands are missing.
+     */
+    fun bandsForContext(context: ListeningContext): FloatArray? {
+        val presetBands = when (context) {
+            ListeningContext.CUSTOM -> return null
+            ListeningContext.NIGHT -> nightBands
+            ListeningContext.STREET -> streetBands
+            ListeningContext.FPS -> fpsBands
+        }
+        if (presetBands != null && presetBands.size >= 5) {
+            return FloatArray(5) { idx ->
+                val value = presetBands[idx]
+                if (value.isFinite()) value.coerceIn(-12f, 12f) else 0f
+            }
+        }
+        val base = to5BandGains()
+        return FloatArray(5) { idx ->
+            val delta = when (idx) {
+                0, 1 -> context.bassDelta
+                2 -> context.midDelta
+                else -> context.trebleDelta
+            }
+            (base[idx] + delta).coerceIn(-12f, 12f)
+        }
     }
 }
 
