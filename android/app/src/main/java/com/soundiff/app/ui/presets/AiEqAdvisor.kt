@@ -2,6 +2,7 @@ package com.soundiff.app.ui.presets
 
 import com.soundiff.app.data.AiListeningSnapshot
 import com.soundiff.app.data.CatalogPreset
+import com.soundiff.app.data.HardwareModTag
 import com.soundiff.app.data.PresetCatalog
 import com.soundiff.app.data.PresetTrait
 import kotlinx.coroutines.CancellationException
@@ -17,7 +18,8 @@ object AiEqAdvisor {
         val isFromGemini: Boolean = false,
         val explanation: String = "",
         val isCurrentMode: Boolean = false,
-        val fallbackReason: String? = null
+        val fallbackReason: String? = null,
+        val baselineGainsDb: List<Float> = emptyList()
     )
 
     private data class Signal(
@@ -66,7 +68,7 @@ object AiEqAdvisor {
         geminiRequester: suspend (String, AiListeningSnapshot, String, Set<String>) -> GeminiEqClient.Result
     ): Recommendation {
         if (description.isBlank()) {
-            return recommend(description, excludedPresetIds).copy(
+            return recommend(description, excludedPresetIds, snapshot.hardwareMod).copy(
                 isFromGemini = false,
                 fallbackReason = "empty_prompt"
             )
@@ -87,14 +89,22 @@ object AiEqAdvisor {
                 excludedPresetIds = excludedPresetIds,
                 result = geminiResult
             )
-            is GeminiEqClient.Result.Failure -> recommend(description, excludedPresetIds).copy(
+            is GeminiEqClient.Result.Failure -> recommend(
+                description = description,
+                excludedPresetIds = excludedPresetIds,
+                hardwareMod = snapshot.hardwareMod
+            ).copy(
                 isFromGemini = false,
                 fallbackReason = geminiResult.reason
             )
         }
     }
 
-    fun recommend(description: String, excludedPresetIds: Set<String> = emptySet()): Recommendation {
+    fun recommend(
+        description: String,
+        excludedPresetIds: Set<String> = emptySet(),
+        hardwareMod: HardwareModTag = HardwareModTag.STOCK
+    ): Recommendation {
         val matchedSignals = matchSignals(description)
 
         val scores: Map<String, Int> = PresetCatalog.all.associate { preset ->
@@ -110,11 +120,18 @@ object AiEqAdvisor {
         val selected = ranked.firstOrNull { it.id !in excludedPresetIds } ?: ranked.first()
         val traits = matchedSignals.map { it.trait }.toSet()
         val adjustment = List(PresetCatalog.bandsHz.size) { band ->
-            matchedSignals.sumOf { it.delta[band].toDouble() }.toFloat()
-                .coerceIn(CatalogPreset.MIN_GAIN_DB, CatalogPreset.MAX_GAIN_DB)
+            val raw = matchedSignals.sumOf { it.delta[band].toDouble() }.toFloat() +
+                hardwareMod.offlineDeltaDb.getOrElse(band) { 0f }
+            raw.coerceIn(CatalogPreset.MIN_GAIN_DB, CatalogPreset.MAX_GAIN_DB)
         }
         val finalGains = combineAndClamp(selected.gainsDb, adjustment)
-        return Recommendation(selected.id, adjustment, finalGains, traits)
+        return Recommendation(
+            presetId = selected.id,
+            adjustmentsDb = adjustment,
+            finalGainsDb = finalGains,
+            matchedTraits = traits,
+            baselineGainsDb = selected.gainsDb
+        )
     }
 
     private fun buildGeminiRecommendation(
@@ -147,12 +164,13 @@ object AiEqAdvisor {
                 isFromGemini = true,
                 explanation = result.explanation,
                 isCurrentMode = true,
-                fallbackReason = null
+                fallbackReason = null,
+                baselineGainsDb = baseBands
             )
         }
 
         val preset = PresetCatalog.get(result.basePresetId)
-            ?: return recommend(description, excludedPresetIds).copy(
+            ?: return recommend(description, excludedPresetIds, snapshot.hardwareMod).copy(
                 isFromGemini = false,
                 fallbackReason = "invalid_preset_id"
             )
@@ -166,7 +184,8 @@ object AiEqAdvisor {
             isFromGemini = true,
             explanation = result.explanation,
             isCurrentMode = false,
-            fallbackReason = null
+            fallbackReason = null,
+            baselineGainsDb = preset.gainsDb
         )
     }
 

@@ -257,4 +257,33 @@ class GeminiEqClientTest {
         assertEquals(GeminiEqClient.Result.Failure("http_401"), authFailure)
         assertTrue(cacheCleared)
     }
+
+    @Test
+    fun fallsBackFromBusyGemini4HydrogenToFlashLiteOn503() = runBlocking {
+        val calledUrls = mutableListOf<String>()
+        val validBody = """
+            {"candidates":[{"content":{"parts":[{"text":"{\"basePresetId\":\"comfort\",\"adjustmentsDb\":[0,0,0,-1,-1.5],\"explanation\":\"Giảm chói nhẹ.\"}"}]}}]}
+        """.trimIndent()
+
+        val result = GeminiEqClient.suggestEqInternal(
+            description = "Giảm chói đêm",
+            snapshot = sampleSnapshot,
+            languageTag = "vi",
+            excludedPresetIds = emptySet(),
+            apiKey = "test-key",
+            transport = { url, _, _ ->
+                calledUrls += url
+                if (url.contains("gemini-4-hydrogen")) {
+                    GeminiEqClient.HttpResponse(503, "model busy")
+                } else {
+                    GeminiEqClient.HttpResponse(200, validBody)
+                }
+            }
+        )
+
+        assertTrue(result is GeminiEqClient.Result.Success)
+        assertEquals(2, calledUrls.size)
+        assertTrue(calledUrls[0].contains("gemini-4-hydrogen"))
+        assertTrue(calledUrls[1].contains("gemini-3.5-flash-lite"))
+    }
 }
