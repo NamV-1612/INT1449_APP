@@ -1,6 +1,8 @@
 package com.soundiff.app.ui.presets
 
 import com.soundiff.app.R
+import com.soundiff.app.data.AiListeningSnapshot
+import com.soundiff.app.data.HardwareModTag
 import com.soundiff.app.data.PresetCatalog
 import com.soundiff.app.data.PresetTrait
 import org.junit.Assert.assertEquals
@@ -87,14 +89,36 @@ class AiPresetDialogTest {
         assertTrue(fallbackUi.showFallbackNotice)
         assertEquals("network_error", fallbackUi.fallbackReason)
         assertNull(fallbackUi.customExplanation)
+        assertEquals(PresetCatalog.get("bass")!!.gainsDb, fallbackUi.baselineGainsDb)
 
         val vocalPreset = PresetCatalog.get("vocal") ?: error("Missing vocal preset")
-        val manualUi = AiPresetUiMapper.fromCatalogPreset(vocalPreset)
+        val manualUi = AiPresetUiMapper.fromCatalogPreset(vocalPreset, floatArrayOf(1f, 2f, 3f, -1f, -2f))
         assertEquals("vocal", manualUi.presetId)
         assertFalse(manualUi.isFromGemini)
         assertFalse(manualUi.isCurrentMode)
         assertFalse(manualUi.showFallbackNotice)
+        assertTrue(manualUi.isManualCatalog)
+        assertEquals(listOf(1f, 2f, 3f, -1f, -2f), manualUi.baselineGainsDb)
         assertEquals(setOf(PresetTrait.VOCAL), manualUi.matchedTraits)
+    }
+
+    @Test
+    fun advisorUsesSelectedCatalogBaselineAndAppliesNoFilterModAttenuation() {
+        val snapshot = AiListeningSnapshot(
+            headphoneName = "KZ EDX Pro",
+            headphoneType = "IEM",
+            contextName = "CUSTOM",
+            current5BandsDb = floatArrayOf(3.5f, 2.5f, 1.0f, -1.0f, -1.0f),
+            hardwareMod = HardwareModTag.NO_FILTER_MOD
+        )
+        val offlineRec = AiEqAdvisor.recommend("cân bằng", emptySet(), HardwareModTag.NO_FILTER_MOD)
+        assertEquals("flat", offlineRec.presetId)
+        assertEquals(listOf(0f, 0f, 0f, 0f, 0f), offlineRec.baselineGainsDb)
+        assertEquals(listOf(0f, 0f, 0f, -2.0f, -3.0f), offlineRec.finalGainsDb)
+
+        val ui = AiPresetUiMapper.fromAdvisorRecommendation(offlineRec, showFallbackNotice = true)
+        assertEquals(listOf(0f, 0f, 0f, 0f, 0f), ui.baselineGainsDb)
+        assertTrue(snapshot.hardwareMod == HardwareModTag.NO_FILTER_MOD)
     }
 
     @Test
@@ -114,6 +138,7 @@ class AiPresetDialogTest {
         val layoutText = layoutFile.readText()
         val requiredIds = listOf(
             "etAiDescription", "btnAiSend", "chipGroupAiSuggestions",
+            "chipGroupAiHardware", "chipAiModStock", "chipAiModNoFilter", "chipAiModFoam",
             "chipAiBass", "chipAiVocal", "chipAiComfort", "chipAiGaming",
             "llAiLoading", "progressAiLoading", "tvAiSourceBadge",
             "tvAiContextSummary", "tvAiFallbackNotice", "rvAiPresets",
@@ -139,7 +164,9 @@ class AiPresetDialogTest {
             "tab1_ai_db_value", "tab1_ai_delta_value",
             "tab1_ai_fallback_notice", "tab1_ai_fallback_missing_key",
             "tab1_ai_fallback_network", "tab1_ai_fallback_quota",
-            "tab1_ai_fallback_empty_prompt", "tab1_ai_current_mode_hint"
+            "tab1_ai_fallback_empty_prompt", "tab1_ai_current_mode_hint",
+            "tab1_ai_mod_label", "tab1_ai_mod_stock", "tab1_ai_mod_nofilter", "tab1_ai_mod_foam",
+            "tab1_ai_compare_heading_base", "tab1_ai_compare_heading_current"
         )
         requiredStrings.forEach { key ->
             assertTrue("Missing $key in values/strings.xml", key in viKeys)

@@ -24,11 +24,15 @@ import java.util.Locale
 object GeminiEqClient {
 
     const val CURRENT_BASE_PRESET_ID = "current"
-    private const val MODEL_NAME = "gemini-2.5-flash"
-    private const val ENDPOINT_URL =
-        "https://generativelanguage.googleapis.com/v1beta/models/$MODEL_NAME:generateContent"
+    private const val PRIMARY_MODEL_NAME = "gemini-4-hydrogen"
+    private const val FALLBACK_MODEL_NAME = "gemini-3.5-flash-lite"
+    private val MODEL_CANDIDATES = listOf(PRIMARY_MODEL_NAME, FALLBACK_MODEL_NAME)
+    private val RETRYABLE_HTTP_CODES = setOf(404, 429, 500, 502, 503, 504)
     private const val CONNECT_TIMEOUT_MS = 8_000
-    private const val READ_TIMEOUT_MS = 12_000
+    private const val READ_TIMEOUT_MS = 14_000
+
+    private fun endpointFor(modelName: String): String =
+        "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent"
 
     private val gson = Gson()
 
@@ -139,19 +143,27 @@ object GeminiEqClient {
         }
 
         val requestJson = buildRequestJson(description, snapshot, languageTag, excludedPresetIds)
-        val response = try {
-            transport.post(ENDPOINT_URL, trimmedKey, requestJson)
-        } catch (_: SocketTimeoutException) {
-            return@withContext Result.Failure("timeout")
-        } catch (_: IOException) {
-            return@withContext Result.Failure("network_error")
-        }
+        var lastFailure: Result.Failure? = null
+        for ((index, modelName) in MODEL_CANDIDATES.withIndex()) {
+            val response = try {
+                transport.post(endpointFor(modelName), trimmedKey, requestJson)
+            } catch (_: SocketTimeoutException) {
+                return@withContext Result.Failure("timeout")
+            } catch (_: IOException) {
+                return@withContext Result.Failure("network_error")
+            }
 
-        if (response.code !in 200..299) {
-            return@withContext Result.Failure("http_${response.code}")
-        }
+            if (response.code in 200..299) {
+                return@withContext parseResponse(response.body, excludedPresetIds)
+            }
 
-        parseResponse(response.body, excludedPresetIds)
+            lastFailure = Result.Failure("http_${response.code}")
+            val hasNextModel = index < MODEL_CANDIDATES.lastIndex
+            if (!hasNextModel || response.code !in RETRYABLE_HTTP_CODES) {
+                return@withContext lastFailure
+            }
+        }
+        lastFailure ?: Result.Failure("unexpected_error")
     }
 
     internal fun buildRequestJson(
@@ -329,6 +341,7 @@ object GeminiEqClient {
             You are SOUNDIFF's audio EQ tuning assistant for a 5-band equalizer at [60, 230, 910, 3600, 14000] Hz.
             Listening snapshot:
             - Headphone: ${snapshot.headphoneName} (${snapshot.headphoneType})
+            - Hardware condition / mod: ${snapshot.hardwareMod.promptInstruction}
             - Listening context: ${snapshot.contextName}
             - Current effective 5-band EQ: [$currentBandsText]
 
@@ -338,10 +351,14 @@ object GeminiEqClient {
             $catalogSummary
             - $CURRENT_BASE_PRESET_ID: keep the user's current effective 5-band EQ above as the base and refine it.$excludedLine
 
+            Strict baseline & explanation consistency rules:
+            - The comparison table on the user's screen shows "Before" = the 5-band values of the EXACT basePresetId you choose (baseline_bands), "After" = baseline_bands + adjustmentsDb, and "Delta" = adjustmentsDb.
+            - Every boost/cut (+/-) mentioned in `explanation` MUST compare directly against that chosen basePresetId's baseline_bands so the wording matches the +/- signs of `adjustmentsDb` 100% (never compare against `current` when you picked a catalog preset, and never describe a +delta as cutting or a -delta as boosting).
+
             Return valid JSON only matching the schema:
             - basePresetId: pick one of the 8 catalog IDs above or "$CURRENT_BASE_PRESET_ID" (use "$CURRENT_BASE_PRESET_ID" when the user asks to tweak/fix their current EQ rather than switch styles).
             - adjustmentsDb: array of exactly 5 numbers in dB for [60, 230, 910, 3600, 14000] Hz to add on top of the selected base, each strictly clamped within [-8.0, 8.0]. Keep refinements subtle and musical.
-            - explanation: 1-2 concise sentences in $targetLanguage explaining the frequency changes for this headphone and context.
+            - explanation: 1-2 concise sentences in $targetLanguage explaining the frequency changes relative to the chosen baseline_bands for this headphone, hardware condition, and context.
         """.trimIndent()
     }
 

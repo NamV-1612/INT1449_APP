@@ -23,6 +23,7 @@ import com.soundiff.app.audio.EqUiState
 import com.soundiff.app.data.AiListeningSnapshot
 import com.soundiff.app.data.AiPromptContext
 import com.soundiff.app.data.CatalogPreset
+import com.soundiff.app.data.HardwareModTag
 import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.data.PresetCatalog
 import com.soundiff.app.data.PresetTrait
@@ -50,7 +51,9 @@ internal data class AiRecommendationUiState(
     val fallbackReason: String?,
     val finalGainsDb: List<Float>,
     val matchedTraits: Set<PresetTrait>,
-    val customExplanation: String? = null
+    val customExplanation: String? = null,
+    val baselineGainsDb: List<Float> = emptyList(),
+    val isManualCatalog: Boolean = false
 )
 
 internal object AiPresetUiMapper {
@@ -82,10 +85,17 @@ internal object AiPresetUiMapper {
         fallbackReason = recommendation.fallbackReason,
         finalGainsDb = recommendation.finalGainsDb,
         matchedTraits = recommendation.matchedTraits,
-        customExplanation = recommendation.explanation.takeIf { it.isNotBlank() }
+        customExplanation = recommendation.explanation.takeIf { it.isNotBlank() },
+        baselineGainsDb = recommendation.baselineGainsDb.ifEmpty {
+            List(CatalogPreset.BAND_COUNT) { 0f }
+        },
+        isManualCatalog = false
     )
 
-    fun fromCatalogPreset(preset: CatalogPreset): AiRecommendationUiState = AiRecommendationUiState(
+    fun fromCatalogPreset(
+        preset: CatalogPreset,
+        current5Bands: FloatArray = FloatArray(CatalogPreset.BAND_COUNT)
+    ): AiRecommendationUiState = AiRecommendationUiState(
         presetId = preset.id,
         isCurrentMode = false,
         isFromGemini = false,
@@ -93,7 +103,11 @@ internal object AiPresetUiMapper {
         fallbackReason = null,
         finalGainsDb = preset.gainsDb,
         matchedTraits = preset.traits,
-        customExplanation = null
+        customExplanation = null,
+        baselineGainsDb = List(CatalogPreset.BAND_COUNT) { idx ->
+            current5Bands.getOrElse(idx) { 0f }
+        },
+        isManualCatalog = true
     )
 
     @StringRes
@@ -101,7 +115,7 @@ internal object AiPresetUiMapper {
         reason == "missing_api_key" -> R.string.tab1_ai_fallback_missing_key
         reason == "network_error" || reason == "timeout" -> R.string.tab1_ai_fallback_network
         reason == "empty_prompt" -> R.string.tab1_ai_fallback_empty_prompt
-        reason?.startsWith("http_") == true -> R.string.tab1_ai_fallback_quota
+        reason == "http_429" || reason == "http_503" || reason == "http_500" -> R.string.tab1_ai_fallback_quota
         else -> R.string.tab1_ai_fallback_notice
     }
 }
@@ -111,6 +125,7 @@ class AiPresetDialog : DialogFragment() {
     private val binding get() = requireNotNull(_binding)
 
     private var prompt = ""
+    private var selectedHardwareMod: HardwareModTag = HardwareModTag.STOCK
     private val excludedPresetIds = mutableSetOf<String>()
     private lateinit var baselineSnapshot: AiListeningSnapshot
     private var uiState = AiPresetUiMapper.fromAdvisorRecommendation(
@@ -124,15 +139,16 @@ class AiPresetDialog : DialogFragment() {
         _binding = DialogAiPresetBinding.inflate(LayoutInflater.from(requireContext()))
 
         val initialState = EqStateHolder.state.value
-        baselineSnapshot = AiPromptContext.buildSnapshot(initialState)
+        baselineSnapshot = AiPromptContext.buildSnapshot(initialState, selectedHardwareMod)
         bindContextSummary(initialState.context)
+        bindHardwareModChips()
         bindDynamicQuickChips(initialState)
 
         presetAdapter = AiPresetAdapter(PresetCatalog.all) { selected ->
             requestJob?.cancel()
             setLoading(false)
             excludedPresetIds.clear()
-            uiState = AiPresetUiMapper.fromCatalogPreset(selected)
+            uiState = AiPresetUiMapper.fromCatalogPreset(selected, baselineSnapshot.current5BandsDb)
             renderRecommendation()
         }
         binding.rvAiPresets.layoutManager = LinearLayoutManager(requireContext())
@@ -187,6 +203,19 @@ class AiPresetDialog : DialogFragment() {
         )
     }
 
+    private fun bindHardwareModChips() {
+        binding.chipGroupAiHardware.setOnCheckedStateChangeListener { _, checkedIds ->
+            val checkedId = checkedIds.firstOrNull()
+            selectedHardwareMod = when (checkedId) {
+                R.id.chipAiModNoFilter -> HardwareModTag.NO_FILTER_MOD
+                R.id.chipAiModFoam -> HardwareModTag.FOAM_TIPS
+                else -> HardwareModTag.STOCK
+            }
+            baselineSnapshot = AiPromptContext.buildSnapshot(EqStateHolder.state.value, selectedHardwareMod)
+            bindContextSummary(EqStateHolder.state.value.context)
+        }
+    }
+
     private fun bindDynamicQuickChips(initialState: EqUiState) {
         val prompts = AiPromptContext.quickPromptsFor(requireContext(), initialState)
         quickChipViews().forEachIndexed { index, chip ->
@@ -211,6 +240,7 @@ class AiPresetDialog : DialogFragment() {
     private fun analyze(input: String) {
         prompt = input.trim()
         excludedPresetIds.clear()
+        baselineSnapshot = AiPromptContext.buildSnapshot(EqStateHolder.state.value, selectedHardwareMod)
         binding.etAiDescription.setText(prompt)
         binding.etAiDescription.setSelection(binding.etAiDescription.text?.length ?: 0)
         val keyboard = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -279,6 +309,9 @@ class AiPresetDialog : DialogFragment() {
         binding.btnAiApply.isEnabled = !loading
         binding.etAiDescription.isEnabled = !loading
         quickChipViews().forEach { it.isEnabled = !loading }
+        binding.chipAiModStock.isEnabled = !loading
+        binding.chipAiModNoFilter.isEnabled = !loading
+        binding.chipAiModFoam.isEnabled = !loading
     }
 
     private fun renderRecommendation() {
@@ -325,8 +358,17 @@ class AiPresetDialog : DialogFragment() {
     }
 
     private fun renderBandComparisons(context: Context) {
+        val compareBefore = uiState.baselineGainsDb.let { list ->
+            if (list.size == CatalogPreset.BAND_COUNT) list.toFloatArray() else baselineSnapshot.current5BandsDb
+        }
+        binding.tvAiCompareHeading.text = if (uiState.isCurrentMode || uiState.isManualCatalog) {
+            getString(R.string.tab1_ai_compare_heading_current)
+        } else {
+            val basePreset = PresetCatalog.get(uiState.presetId) ?: PresetCatalog.all.first()
+            getString(R.string.tab1_ai_compare_heading_base, getString(basePreset.nameRes))
+        }
         val comparisons = AiPresetUiMapper.buildBandComparisons(
-            baselineSnapshot.current5BandsDb,
+            compareBefore,
             uiState.finalGainsDb
         )
         val rows = listOf(
