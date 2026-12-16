@@ -408,4 +408,14 @@
     <string name="tab1_cd_reset_photo">Restore default photo</string>
     <string name="tab1_cd_open_finder">Open headphone finder</string>
     <string name="tab1_cd_close_finder">Close headphone finder</string>
+
+    <!-- Stage 2A: Tab 2 & A/B Test Soft Stone Studio UI (Nam) -->
+    <string name="tab2_adjusting_fmt">ADJUSTING · %1$s</string>
+    <string name="tab2_band_bass_short">Bass</string>
+    <string name="tab2_band_bass_hz">60–250Hz</string>
+    <string name="tab2_band_mid_short">Mid</string>
+    <string name="tab2_band_mid_hz">500Hz–2k</string>
+    <string name="tab2_band_treble_short">Treble</string>
+    <string name="tab2_band_treble_hz">4–8kHz</string>
+    <string name="tab2_ab_next_step_fmt">Next (%1$d/%2$d)</string>
 </resources>

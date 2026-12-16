@@ -2,7 +2,9 @@ package com.soundiff.app.ui.eq
 
 import android.Manifest
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -21,7 +23,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.soundiff.app.R
 import com.soundiff.app.audio.AudioEngine
-import com.soundiff.app.ui.presets.AiPresetDialog
 import com.soundiff.app.audio.AudioEngineStatus
 import com.soundiff.app.audio.EqForegroundService
 import com.soundiff.app.audio.EqStateHolder
@@ -29,6 +30,7 @@ import com.soundiff.app.audio.EqUiState
 import com.soundiff.app.data.HeadphoneRepository
 import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.databinding.FragmentEqBinding
+import com.soundiff.app.ui.presets.AiPresetDialog
 import com.soundiff.app.ui.soundtest.SoundTestActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -43,6 +45,7 @@ class EqFragment : Fragment() {
     private var activeBandLabel: String = "60–250Hz"
     private var activeBandDb: Float = 3.5f
     private var highlightedBands: Set<Int> = setOf(0, 1)
+    private var isSyncingMasterSwitch = false
     private var isSyncingExternalSwitch = false
     private var isSeekingPlayback = false
     private var lastShownBlockedReason: String? = null
@@ -89,7 +92,9 @@ class EqFragment : Fragment() {
 
     private fun setupMasterToggle() {
         binding.tab2SwitchMasterEq.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingMasterSwitch) return@setOnCheckedChangeListener
             if (EqStateHolder.state.value.eqEnabled != isChecked) {
+                HeadphoneRepository.saveEqEnabled(requireContext(), isChecked)
                 EqStateHolder.update { it.copy(eqEnabled = isChecked) }
             }
         }
@@ -293,6 +298,7 @@ class EqFragment : Fragment() {
     }
 
     private fun renderUiState(st: EqUiState) {
+        val ctx = requireContext()
         binding.tab2TvHeadphone.text = st.selectedHeadphone?.name ?: getString(R.string.tab2_default_hp)
         val ctxRes = when (st.context) {
             ListeningContext.CUSTOM -> R.string.tab2_ctx_custom
@@ -306,8 +312,18 @@ class EqFragment : Fragment() {
         } else {
             binding.tab2TvStatus.setText(R.string.tab2_mode_original)
         }
+
+        val dotColor = if (st.eqEnabled && !st.speakerWarning) {
+            ContextCompat.getColor(ctx, R.color.studio_dot_green)
+        } else {
+            ContextCompat.getColor(ctx, R.color.studio_dot_warn)
+        }
+        binding.tab2StatusDot.backgroundTintList = ColorStateList.valueOf(dotColor)
+
         if (binding.tab2SwitchMasterEq.isChecked != st.eqEnabled) {
+            isSyncingMasterSwitch = true
             binding.tab2SwitchMasterEq.isChecked = st.eqEnabled
+            isSyncingMasterSwitch = false
         }
 
         if (binding.tab2SwitchExternal.isChecked != st.externalAppsEnabled) {
@@ -319,20 +335,23 @@ class EqFragment : Fragment() {
         binding.tab2BtnPlaySample.setText(
             if (st.isPlaying) R.string.tab2_btn_pause_sample else R.string.tab2_btn_play_sample
         )
+        binding.tab2BtnPlaySample.setIconResource(
+            if (st.isPlaying) R.drawable.ic_tab2_pause else R.drawable.ic_tab2_play
+        )
         renderAudioStatus(st.isPlaying, st.externalAppsEnabled, audioEngine.status.value)
 
-        // Hien canh bao neu dang phat nhac bang loa ngoai (chua cam tai nghe)
+        // Show warning when playback routes through phone speaker instead of headphones
         val showSpeakerWarn = st.speakerWarning && (st.isPlaying || st.externalAppsEnabled)
         binding.tab2TvSpeakerWarning.visibility = if (showSpeakerWarn) View.VISIBLE else View.GONE
 
-        // Cap nhat do thi duong cong 5 dai tan thuc te
+        // Update 5-band smooth curve monitor
         binding.tab2CurveView.setCurveData(
             bands5Db = st.effective5BandsDb(),
             enabled = st.eqEnabled,
             highlighted = highlightedBands
         )
 
-        // Hien banner khoa thanh truot khi chon Profile tu dong (Ban dem / Ngoai pho / FPS)
+        // Auto profile lock banner (Night / Street / FPS)
         val slidersEditable = st.eqEnabled && !st.isContextLocked
         if (st.eqEnabled && st.isContextLocked) {
             binding.tab2ContextBanner.visibility = View.VISIBLE
@@ -341,7 +360,6 @@ class EqFragment : Fragment() {
             binding.tab2ContextBanner.visibility = View.GONE
         }
 
-        // Khi tat cong tac EQ -> mo toan bo; khi bat Profile tu dong -> chi mo & khoa khu vuc thanh truot
         binding.tab2EqBody.alpha = if (st.eqEnabled) 1.0f else 0.45f
         binding.tab2SlidersContainer.alpha = if (!st.eqEnabled || slidersEditable) 1.0f else 0.48f
         val allSliders = listOf(
@@ -352,47 +370,73 @@ class EqFragment : Fragment() {
         )
         allSliders.forEach { it.isEnabled = slidersEditable }
         binding.tab2BtnAutoNeg.isEnabled = slidersEditable
+        binding.tab2BtnAutoNeg.alpha = if (slidersEditable) 1f else 0.55f
 
-        // Chuyen giao dien Co ban <-> Nang cao (van cho phep xem thong so ngay ca khi khoa keo tay)
+        // Toggle Basic <-> Pro group + style Segmented Pill
         binding.tab2BasicGroup.visibility = if (st.isProMode) View.GONE else View.VISIBLE
         binding.tab2ProGroup.visibility = if (st.isProMode) View.VISIBLE else View.GONE
-        binding.tab2BtnBasic.alpha = if (!st.isProMode) 1.0f else 0.6f
-        binding.tab2BtnPro.alpha = if (st.isProMode) 1.0f else 0.6f
+        styleModeSegment(!st.isProMode)
 
         val shownPro = st.displayedProOffsets()
         val shownBasic = st.displayedBasicOffsets()
 
         val (displayDb, displayLabel) = if (st.isProMode) {
             val idx = (highlightedBands.firstOrNull() ?: 0).coerceIn(0, 4)
-            val labels = listOf("60 Hz", "230 Hz", "910 Hz", "3.6 kHz", "14 kHz")
+            val labels = listOf("60Hz", "230Hz", "910Hz", "3.6kHz", "14kHz")
             shownPro[idx] to labels[idx]
         } else {
             when {
-                2 in highlightedBands -> shownBasic[1] to "500Hz–2k"
-                3 in highlightedBands || 4 in highlightedBands -> shownBasic[2] to "4–8kHz"
-                else -> shownBasic[0] to "60–250Hz"
+                2 in highlightedBands -> shownBasic[1] to getString(R.string.tab2_band_mid_short)
+                3 in highlightedBands || 4 in highlightedBands -> shownBasic[2] to getString(R.string.tab2_band_treble_short)
+                else -> shownBasic[0] to getString(R.string.tab2_band_bass_short)
             }
         }
         activeBandDb = displayDb
         activeBandLabel = displayLabel
-        binding.tab2TvBigDb.text = String.format("%+.1f dB (%s)", displayDb, displayLabel)
+        binding.tab2TvAdjustingLbl.text = getString(R.string.tab2_adjusting_fmt, displayLabel.uppercase())
+        binding.tab2TvBigDb.text = String.format("%+.1f dB", displayDb)
 
-        // Cap nhat 3 thanh Co ban
-        updateBandRow(binding.tab2TvBass, binding.tab2SeekBass, getString(R.string.tab2_band_bass), shownBasic[0])
-        updateBandRow(binding.tab2TvMid, binding.tab2SeekMid, getString(R.string.tab2_band_mid), shownBasic[1])
-        updateBandRow(binding.tab2TvTreble, binding.tab2SeekTreble, getString(R.string.tab2_band_treble), shownBasic[2])
+        // Sync Basic sliders + value chips
+        updateBasicBandRow(binding.tab2TvBass, binding.tab2ChipBass, binding.tab2SeekBass, getString(R.string.tab2_band_bass_short), shownBasic[0])
+        updateBasicBandRow(binding.tab2TvMid, binding.tab2ChipMid, binding.tab2SeekMid, getString(R.string.tab2_band_mid_short), shownBasic[1])
+        updateBasicBandRow(binding.tab2TvTreble, binding.tab2ChipTreble, binding.tab2SeekTreble, getString(R.string.tab2_band_treble_short), shownBasic[2])
 
-        // Cap nhat 5 thanh Nang cao + Effect
-        updateBandRow(binding.tab2TvP60, binding.tab2SeekP60, "60 Hz", shownPro[0])
-        updateBandRow(binding.tab2TvP230, binding.tab2SeekP230, "230 Hz", shownPro[1])
-        updateBandRow(binding.tab2TvP910, binding.tab2SeekP910, "910 Hz", shownPro[2])
-        updateBandRow(binding.tab2TvP3k6, binding.tab2SeekP3k6, "3.6 kHz", shownPro[3])
-        updateBandRow(binding.tab2TvP14k, binding.tab2SeekP14k, "14 kHz", shownPro[4])
+        // Sync 5 Vertical Pro Faders + Bass Boost & Virtualizer
+        updateProBandCol(binding.tab2TvP60, binding.tab2SeekP60, shownPro[0])
+        updateProBandCol(binding.tab2TvP230, binding.tab2SeekP230, shownPro[1])
+        updateProBandCol(binding.tab2TvP910, binding.tab2SeekP910, shownPro[2])
+        updateProBandCol(binding.tab2TvP3k6, binding.tab2SeekP3k6, shownPro[3])
+        updateProBandCol(binding.tab2TvP14k, binding.tab2SeekP14k, shownPro[4])
 
-        binding.tab2TvBassBoost.text = "${getString(R.string.tab2_bass_boost)}: ${st.bassBoostPercent}%"
-        binding.tab2SeekBassBoost.progress = st.bassBoostPercent
-        binding.tab2TvVirtualizer.text = "${getString(R.string.tab2_virtualizer)}: ${st.virtualizerPercent}%"
-        binding.tab2SeekVirtualizer.progress = st.virtualizerPercent
+        binding.tab2TvBassBoost.setText(R.string.tab2_bass_boost)
+        binding.tab2ChipBassBoost.text = "${st.bassBoostPercent}%"
+        if (binding.tab2SeekBassBoost.progress != st.bassBoostPercent) {
+            binding.tab2SeekBassBoost.progress = st.bassBoostPercent
+        }
+        binding.tab2TvVirtualizer.setText(R.string.tab2_virtualizer)
+        binding.tab2ChipVirtualizer.text = "${st.virtualizerPercent}%"
+        if (binding.tab2SeekVirtualizer.progress != st.virtualizerPercent) {
+            binding.tab2SeekVirtualizer.progress = st.virtualizerPercent
+        }
+    }
+
+    private fun styleModeSegment(isBasicActive: Boolean) {
+        val ctx = requireContext()
+        val cardColor = ContextCompat.getColor(ctx, R.color.studio_card)
+        val activeText = ContextCompat.getColor(ctx, R.color.studio_text)
+        val mutedText = ContextCompat.getColor(ctx, R.color.studio_text_muted)
+        val elev = 2f * resources.displayMetrics.density
+
+        binding.tab2BtnBasic.apply {
+            backgroundTintList = ColorStateList.valueOf(if (isBasicActive) cardColor else Color.TRANSPARENT)
+            setTextColor(if (isBasicActive) activeText else mutedText)
+            elevation = if (isBasicActive) elev else 0f
+        }
+        binding.tab2BtnPro.apply {
+            backgroundTintList = ColorStateList.valueOf(if (!isBasicActive) cardColor else Color.TRANSPARENT)
+            setTextColor(if (!isBasicActive) activeText else mutedText)
+            elevation = if (!isBasicActive) elev else 0f
+        }
     }
 
     private fun renderAudioStatus(
@@ -491,8 +535,21 @@ class EqFragment : Fragment() {
         }
     }
 
-    private fun updateBandRow(label: TextView, seekBar: SeekBar, title: String, db: Float) {
-        label.text = "$title: ${String.format("%+.1f dB", db)}"
+    private fun updateBasicBandRow(
+        titleView: TextView,
+        chipView: TextView,
+        seekBar: SeekBar,
+        shortTitle: String,
+        db: Float
+    ) {
+        titleView.text = shortTitle
+        chipView.text = String.format("%+.1f dB", db)
+        val p = dbToProgress(db)
+        if (seekBar.progress != p) seekBar.progress = p
+    }
+
+    private fun updateProBandCol(valueView: TextView, seekBar: SeekBar, db: Float) {
+        valueView.text = String.format("%+.1f", db)
         val p = dbToProgress(db)
         if (seekBar.progress != p) seekBar.progress = p
     }

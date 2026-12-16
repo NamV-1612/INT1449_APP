@@ -3,16 +3,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipToPadding="false"
     android:fillViewport="true"
-    android:padding="16dp">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="96dp"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- 1. Header: Trang thai + Ten tai nghe + Cong tac Bat/Tat EQ -->
+        <!-- 1. Studio Header: Status Dot + Context Label + Headphone Title + Minimalist Switch -->
         <LinearLayout
+            android:id="@+id/tab2_header_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -21,23 +26,47 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/tab2_tv_status"
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/tab2_mode_active"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/tab2_status_dot"
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_status_dot" />
+
+                    <TextView
+                        android:id="@+id/tab2_tv_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.04"
+                        android:maxLines="1"
+                        android:text="@string/tab2_mode_active"
+                        android:textColor="@color/studio_text_muted"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tab2_tv_headphone"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:letterSpacing="-0.02"
+                    android:maxLines="1"
                     android:text="@string/tab2_default_hp"
-                    android:textSize="20sp"
+                    android:textColor="@color/studio_text"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -45,436 +74,1058 @@
                 android:id="@+id/tab2_switch_master_eq"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checked="true" />
+                android:checked="true"
+                android:contentDescription="@string/tab1_switch_eq"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:text=""
+                android:thumb="@drawable/bg_master_switch_thumb"
+                app:showText="false"
+                app:switchMinWidth="50dp"
+                app:thumbTint="@null"
+                app:track="@drawable/bg_master_switch_track"
+                app:trackTint="@null" />
         </LinearLayout>
 
-        <!-- 2. Hai "nut ma" cho Luot 3: Do gu A/B & AI & Preset -->
+        <!-- 2. Pill Action Buttons: A/B Sound Test & AI & Preset -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/tab2_btn_ab_test"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="@string/tab2_btn_ab" />
+                android:elevation="2dp"
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="@string/tab2_btn_ab"
+                android:textAllCaps="false"
+                android:textColor="@color/studio_text"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/studio_card"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_tab2_ab"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="15dp"
+                app:iconTint="@color/studio_accent"
+                app:strokeColor="@color/studio_sheet_stroke"
+                app:strokeWidth="1dp" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/tab2_btn_ai_preset"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
                 android:layout_weight="1"
-                android:text="@string/tab2_btn_ai" />
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="@string/tab2_btn_ai"
+                android:textAllCaps="false"
+                android:textColor="@color/studio_accent"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/studio_accent_soft"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_tab2_spark"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="15dp"
+                app:iconTint="@color/studio_accent"
+                app:strokeColor="@color/studio_ring_inner"
+                app:strokeWidth="1dp" />
         </LinearLayout>
 
-        <!-- 3. Khung chinh EQ (mo di khi tat cong tac sang ORIGINAL) -->
+        <!-- 3. Central Studio EQ Card -->
         <LinearLayout
-            android:id="@+id/tab2_eq_body"
+            android:id="@+id/tab2_eq_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:orientation="vertical">
+            android:background="@drawable/bg_studio_card"
+            android:elevation="3dp"
+            android:orientation="vertical"
+            android:padding="14dp">
 
-            <!-- Do thi duong cong EQ 5 dai tan ve bang Canvas (Commit 2.2) -->
-            <com.soundiff.app.ui.eq.EqCurveView
-                android:id="@+id/tab2_curve_view"
-                android:layout_width="match_parent"
-                android:layout_height="136dp"
-                android:background="#12888888" />
-
-            <!-- Banner thong bao khi dang khoa o Profile tu dong (Ban dem / Ngoai pho / FPS) -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/tab2_context_banner"
+            <LinearLayout
+                android:id="@+id/tab2_eq_body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="@color/studio_card_soft"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/studio_accent"
-                app:strokeWidth="1dp">
+                android:orientation="vertical">
 
+                <!-- Graph Monitor Box -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tab2_monitor"
+                    android:paddingHorizontal="8dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="6dp">
+
+                    <com.soundiff.app.ui.eq.EqCurveView
+                        android:id="@+id/tab2_curve_view"
+                        android:layout_width="match_parent"
+                        android:layout_height="104dp" />
+                </FrameLayout>
+
+                <!-- Big dB Readout + Basic/Pro Segmented Pill -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="10dp">
+                    android:orientation="horizontal">
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/tab2_tv_context_banner_title"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tab2_tv_adjusting_lbl"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/studio_accent"
-                            android:textSize="13sp"
+                            android:ellipsize="end"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.04"
+                            android:maxLines="1"
+                            android:text="@string/tab2_adjusting_lbl"
+                            android:textAllCaps="true"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="9.5sp"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/tab2_tv_context_banner_desc"
-                            android:layout_width="match_parent"
+                            android:id="@+id/tab2_tv_big_db"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/tab2_context_banner_desc"
-                            android:textColor="@color/studio_text_muted"
-                            android:textSize="11sp" />
+                            android:layout_marginTop="1dp"
+                            android:letterSpacing="-0.03"
+                            android:maxLines="1"
+                            android:text="+3.5 dB"
+                            android:textColor="@color/studio_text"
+                            android:textSize="28sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/tab2_btn_switch_custom"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:minWidth="0dp"
+                        android:background="@drawable/bg_tab2_seg_track"
+                        android:orientation="horizontal"
+                        android:padding="3dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/tab2_btn_basic"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="30dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="12dp"
+                            android:text="@string/tab2_mode_basic"
+                            android:textAllCaps="false"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="999dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/tab2_btn_pro"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="30dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="12dp"
+                            android:text="@string/tab2_mode_pro"
+                            android:textAllCaps="false"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="999dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Auto Context Lock Banner -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/tab2_context_banner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/studio_card_soft"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/studio_accent"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="12dp"
-                        android:text="@string/tab2_btn_switch_custom"
-                        android:textSize="11sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                        android:paddingVertical="10dp">
 
-            <!-- Chi so dB dong + Chuyen Co ban / Nang cao -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
+                            <TextView
+                                android:id="@+id/tab2_tv_context_banner_title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/studio_accent"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tab2_tv_context_banner_desc"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/tab2_context_banner_desc"
+                                android:textColor="@color/studio_text_muted"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/tab2_btn_switch_custom"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginStart="8dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="11dp"
+                            android:text="@string/tab2_btn_switch_custom"
+                            android:textAllCaps="false"
+                            android:textColor="@color/white"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/studio_accent"
+                            app:cornerRadius="999dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Interactive Sliders & Faders Region -->
                 <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/tab2_adjusting_lbl"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tab2_tv_big_db"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="+3.5 dB"
-                        android:textSize="24sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <Button
-                    android:id="@+id/tab2_btn_basic"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:minWidth="0dp"
-                    android:text="@string/tab2_mode_basic"
-                    android:textSize="12sp" />
-
-                <Button
-                    android:id="@+id/tab2_btn_pro"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="0dp"
-                    android:text="@string/tab2_mode_pro"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/tab2_sliders_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/tab2_btn_auto_neg"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="36dp"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="4dp"
-                android:text="@string/tab2_btn_auto_neg"
-                android:textSize="11sp" />
-
-            <!-- 3a. Che do Co ban: 3 thanh keo Bass / Mid / Treble -->
-            <LinearLayout
-                android:id="@+id/tab2_basic_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tab2_tv_bass"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/tab2_band_bass"
-                    android:textSize="13sp" />
-
-                <SeekBar
-                    android:id="@+id/tab2_seek_bass"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="48"
-                    android:progress="31" />
-
-                <TextView
-                    android:id="@+id/tab2_tv_mid"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/tab2_band_mid"
-                    android:textSize="13sp" />
-
-                <SeekBar
-                    android:id="@+id/tab2_seek_mid"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="48"
-                    android:progress="27" />
-
-                <TextView
-                    android:id="@+id/tab2_tv_treble"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/tab2_band_treble"
-                    android:textSize="13sp" />
-
-                <SeekBar
-                    android:id="@+id/tab2_seek_treble"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="48"
-                    android:progress="22" />
-            </LinearLayout>
-
-            <!-- 3b. Che do Nang cao: 5 dai tan + Bass Boost + Virtualizer -->
-            <LinearLayout
-                android:id="@+id/tab2_pro_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/tab2_tv_p60"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="60 Hz: +2.5 dB"
-                    android:textSize="12sp" />
-
-                <SeekBar
-                    android:id="@+id/tab2_seek_p60"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="48"
-                    android:progress="29" />
-
-                <TextView
-                    android:id="@+id/tab2_tv_p230"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="230 Hz: -1.5 dB"
-                    android:textSize="12sp" />
-
-                <SeekBar
-                    android:id="@+id/tab2_seek_p230"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="48"
-                    android:progress="21" />
-
-                <TextView
-                    android:id="@+id/tab2_tv_p910"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="910 Hz: +3.0 dB"
-                    android:textSize="12sp" />
-
-                <SeekBar
-                    android:id="@+id/tab2_seek_p910"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="48"
-                    android:progress="30" />
-
-                <TextView
-                    android:id="@+id/tab2_tv_p3k6"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="3.6 kHz: -2.0 dB"
-                    android:textSize="12sp" />
-
-                <SeekBar
-                    android:id="@+id/tab2_seek_p3k6"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="48"
-                    android:progress="20" />
-
-                <TextView
-                    android:id="@+id/tab2_tv_p14k"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="14 kHz: +1.0 dB"
-                    android:textSize="12sp" />
-
-                <SeekBar
-                    android:id="@+id/tab2_seek_p14k"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="48"
-                    android:progress="26" />
-
-                <TextView
-                    android:id="@+id/tab2_tv_bass_boost"
+                    android:id="@+id/tab2_sliders_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="@string/tab2_bass_boost"
-                    android:textSize="12sp" />
+                    android:orientation="vertical">
 
-                <SeekBar
-                    android:id="@+id/tab2_seek_bass_boost"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="100"
-                    android:progress="45" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/tab2_btn_auto_neg"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="@string/tab2_btn_auto_neg"
+                        android:textAllCaps="false"
+                        android:textColor="@color/studio_accent"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/studio_accent_soft"
+                        app:cornerRadius="999dp"
+                        app:strokeColor="@color/studio_ring_inner"
+                        app:strokeWidth="1dp" />
 
-                <TextView
-                    android:id="@+id/tab2_tv_virtualizer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/tab2_virtualizer"
-                    android:textSize="12sp" />
+                    <!-- 3a. Basic Mode: 3 Tactile Sliders -->
+                    <LinearLayout
+                        android:id="@+id/tab2_basic_group"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical">
 
-                <SeekBar
-                    android:id="@+id/tab2_seek_virtualizer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:max="100"
-                    android:progress="30" />
-            </LinearLayout>
+                        <!-- Bass -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@null"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_tab2_bass"
+                                app:tint="@color/studio_accent" />
+
+                            <TextView
+                                android:id="@+id/tab2_tv_bass"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/tab2_band_bass_short"
+                                android:textColor="@color/studio_text"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:text="@string/tab2_band_bass_hz"
+                                android:textColor="@color/studio_text_muted"
+                                android:textSize="10sp" />
+
+                            <TextView
+                                android:id="@+id/tab2_chip_bass"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_tab2_val_chip"
+                                android:fontFamily="monospace"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="2dp"
+                                android:text="+3.5 dB"
+                                android:textColor="@color/studio_accent"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/tab2_seek_bass"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:max="48"
+                            android:progress="31"
+                            android:progressDrawable="@drawable/seekbar_tactile_track"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_tactile_thumb" />
+
+                        <!-- Mid -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@null"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_tab2_mic"
+                                app:tint="@color/studio_accent" />
+
+                            <TextView
+                                android:id="@+id/tab2_tv_mid"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/tab2_band_mid_short"
+                                android:textColor="@color/studio_text"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:text="@string/tab2_band_mid_hz"
+                                android:textColor="@color/studio_text_muted"
+                                android:textSize="10sp" />
+
+                            <TextView
+                                android:id="@+id/tab2_chip_mid"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_tab2_val_chip"
+                                android:fontFamily="monospace"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="2dp"
+                                android:text="+1.5 dB"
+                                android:textColor="@color/studio_accent"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/tab2_seek_mid"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:max="48"
+                            android:progress="27"
+                            android:progressDrawable="@drawable/seekbar_tactile_track"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_tactile_thumb" />
+
+                        <!-- Treble -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@null"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_sun"
+                                app:tint="@color/studio_accent" />
+
+                            <TextView
+                                android:id="@+id/tab2_tv_treble"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/tab2_band_treble_short"
+                                android:textColor="@color/studio_text"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:text="@string/tab2_band_treble_hz"
+                                android:textColor="@color/studio_text_muted"
+                                android:textSize="10sp" />
+
+                            <TextView
+                                android:id="@+id/tab2_chip_treble"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_tab2_val_chip"
+                                android:fontFamily="monospace"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="2dp"
+                                android:text="-1.0 dB"
+                                android:textColor="@color/studio_accent"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/tab2_seek_treble"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:max="48"
+                            android:progress="22"
+                            android:progressDrawable="@drawable/seekbar_tactile_track"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_tactile_thumb" />
+                    </LinearLayout>
+
+                    <!-- 3b. Pro Mode: 5 Vertical Fader Columns + Bass Boost + Virtualizer -->
+                    <LinearLayout
+                        android:id="@+id/tab2_pro_group"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <!-- 60Hz -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center_horizontal"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tab2_tv_p60"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:maxLines="1"
+                                    android:text="+3.5"
+                                    android:textColor="@color/studio_accent"
+                                    android:textSize="10.5sp"
+                                    android:textStyle="bold" />
+
+                                <FrameLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="122dp"
+                                    android:layout_marginVertical="4dp">
+
+                                    <View
+                                        android:layout_width="28dp"
+                                        android:layout_height="1.5dp"
+                                        android:layout_gravity="center"
+                                        android:alpha="0.35"
+                                        android:background="@color/studio_text_muted" />
+
+                                    <com.soundiff.app.ui.eq.VerticalFaderSeekBar
+                                        android:id="@+id/tab2_seek_p60"
+                                        android:layout_width="34dp"
+                                        android:layout_height="122dp"
+                                        android:layout_gravity="center"
+                                        android:max="48"
+                                        android:paddingLeft="12dp"
+                                        android:paddingRight="12dp"
+                                        android:progress="31"
+                                        android:progressDrawable="@drawable/seekbar_tactile_track"
+                                        android:splitTrack="false"
+                                        android:thumb="@drawable/seekbar_tactile_thumb" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:text="60Hz"
+                                    android:textColor="@color/studio_text_muted"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+
+                            <!-- 230Hz -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center_horizontal"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tab2_tv_p230"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:maxLines="1"
+                                    android:text="+3.5"
+                                    android:textColor="@color/studio_accent"
+                                    android:textSize="10.5sp"
+                                    android:textStyle="bold" />
+
+                                <FrameLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="122dp"
+                                    android:layout_marginVertical="4dp">
+
+                                    <View
+                                        android:layout_width="28dp"
+                                        android:layout_height="1.5dp"
+                                        android:layout_gravity="center"
+                                        android:alpha="0.35"
+                                        android:background="@color/studio_text_muted" />
+
+                                    <com.soundiff.app.ui.eq.VerticalFaderSeekBar
+                                        android:id="@+id/tab2_seek_p230"
+                                        android:layout_width="34dp"
+                                        android:layout_height="122dp"
+                                        android:layout_gravity="center"
+                                        android:max="48"
+                                        android:paddingLeft="12dp"
+                                        android:paddingRight="12dp"
+                                        android:progress="31"
+                                        android:progressDrawable="@drawable/seekbar_tactile_track"
+                                        android:splitTrack="false"
+                                        android:thumb="@drawable/seekbar_tactile_thumb" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:text="230Hz"
+                                    android:textColor="@color/studio_text_muted"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+
+                            <!-- 910Hz -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center_horizontal"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tab2_tv_p910"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:maxLines="1"
+                                    android:text="+1.5"
+                                    android:textColor="@color/studio_accent"
+                                    android:textSize="10.5sp"
+                                    android:textStyle="bold" />
+
+                                <FrameLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="122dp"
+                                    android:layout_marginVertical="4dp">
+
+                                    <View
+                                        android:layout_width="28dp"
+                                        android:layout_height="1.5dp"
+                                        android:layout_gravity="center"
+                                        android:alpha="0.35"
+                                        android:background="@color/studio_text_muted" />
+
+                                    <com.soundiff.app.ui.eq.VerticalFaderSeekBar
+                                        android:id="@+id/tab2_seek_p910"
+                                        android:layout_width="34dp"
+                                        android:layout_height="122dp"
+                                        android:layout_gravity="center"
+                                        android:max="48"
+                                        android:paddingLeft="12dp"
+                                        android:paddingRight="12dp"
+                                        android:progress="27"
+                                        android:progressDrawable="@drawable/seekbar_tactile_track"
+                                        android:splitTrack="false"
+                                        android:thumb="@drawable/seekbar_tactile_thumb" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:text="910Hz"
+                                    android:textColor="@color/studio_text_muted"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+
+                            <!-- 3.6kHz -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center_horizontal"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tab2_tv_p3k6"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:maxLines="1"
+                                    android:text="-1.0"
+                                    android:textColor="@color/studio_accent"
+                                    android:textSize="10.5sp"
+                                    android:textStyle="bold" />
+
+                                <FrameLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="122dp"
+                                    android:layout_marginVertical="4dp">
+
+                                    <View
+                                        android:layout_width="28dp"
+                                        android:layout_height="1.5dp"
+                                        android:layout_gravity="center"
+                                        android:alpha="0.35"
+                                        android:background="@color/studio_text_muted" />
+
+                                    <com.soundiff.app.ui.eq.VerticalFaderSeekBar
+                                        android:id="@+id/tab2_seek_p3k6"
+                                        android:layout_width="34dp"
+                                        android:layout_height="122dp"
+                                        android:layout_gravity="center"
+                                        android:max="48"
+                                        android:paddingLeft="12dp"
+                                        android:paddingRight="12dp"
+                                        android:progress="22"
+                                        android:progressDrawable="@drawable/seekbar_tactile_track"
+                                        android:splitTrack="false"
+                                        android:thumb="@drawable/seekbar_tactile_thumb" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:text="3.6kHz"
+                                    android:textColor="@color/studio_text_muted"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+
+                            <!-- 14kHz -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center_horizontal"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tab2_tv_p14k"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:maxLines="1"
+                                    android:text="-1.0"
+                                    android:textColor="@color/studio_accent"
+                                    android:textSize="10.5sp"
+                                    android:textStyle="bold" />
+
+                                <FrameLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="122dp"
+                                    android:layout_marginVertical="4dp">
+
+                                    <View
+                                        android:layout_width="28dp"
+                                        android:layout_height="1.5dp"
+                                        android:layout_gravity="center"
+                                        android:alpha="0.35"
+                                        android:background="@color/studio_text_muted" />
+
+                                    <com.soundiff.app.ui.eq.VerticalFaderSeekBar
+                                        android:id="@+id/tab2_seek_p14k"
+                                        android:layout_width="34dp"
+                                        android:layout_height="122dp"
+                                        android:layout_gravity="center"
+                                        android:max="48"
+                                        android:paddingLeft="12dp"
+                                        android:paddingRight="12dp"
+                                        android:progress="22"
+                                        android:progressDrawable="@drawable/seekbar_tactile_track"
+                                        android:splitTrack="false"
+                                        android:thumb="@drawable/seekbar_tactile_thumb" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:text="14kHz"
+                                    android:textColor="@color/studio_text_muted"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Bass Boost -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="13dp"
+                                android:layout_height="13dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@null"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_tab2_bass"
+                                app:tint="@color/studio_accent" />
+
+                            <TextView
+                                android:id="@+id/tab2_tv_bass_boost"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/tab2_bass_boost"
+                                android:textColor="@color/studio_text"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tab2_chip_bass_boost"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_tab2_val_chip"
+                                android:fontFamily="monospace"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="2dp"
+                                android:text="45%"
+                                android:textColor="@color/studio_accent"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/tab2_seek_bass_boost"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:max="100"
+                            android:progress="45"
+                            android:progressDrawable="@drawable/seekbar_tactile_track"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_tactile_thumb" />
+
+                        <!-- Virtualizer -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="13dp"
+                                android:layout_height="13dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@null"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_brand_wave" />
+
+                            <TextView
+                                android:id="@+id/tab2_tv_virtualizer"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/tab2_virtualizer"
+                                android:textColor="@color/studio_text"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tab2_chip_virtualizer"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_tab2_val_chip"
+                                android:fontFamily="monospace"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="2dp"
+                                android:text="30%"
+                                android:textColor="@color/studio_accent"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/tab2_seek_virtualizer"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:max="100"
+                            android:progress="30"
+                            android:progressDrawable="@drawable/seekbar_tactile_track"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_tactile_thumb" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- 4. Trinh phat thu, Thanh tua nhac & Nguon am Session 0 -->
+        <!-- 4. Speaker Output Warning Banner -->
         <TextView
             android:id="@+id/tab2_tv_speaker_warning"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#26F59E0B"
-            android:padding="8dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_tab2_val_chip"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
             android:text="@string/tab2_speaker_warning"
-            android:textSize="12sp"
+            android:textColor="@color/studio_dot_warn"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/tab2_tv_audio_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:text="@string/tab2_audio_idle"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
+        <!-- 5. Mini Player & Audio Source Card (20dp Rounded Card) -->
         <LinearLayout
+            android:id="@+id/tab2_mini_player_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_tab2_card_20"
+            android:elevation="3dp"
+            android:orientation="vertical"
+            android:padding="13dp">
 
-            <SeekBar
-                android:id="@+id/tab2_seek_playback"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:enabled="false"
-                android:max="100"
-                android:progress="0" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tab2_tv_playback_time"
-                android:layout_width="wrap_content"
+                <FrameLayout
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_search_box">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tab2_music"
+                        app:tint="@color/studio_accent" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tab2_tv_audio_status"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="@string/tab2_audio_idle"
+                    android:textColor="@color/studio_text"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tab2_btn_pick_mp3"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="9dp"
+                    android:text="@string/tab2_btn_mp3"
+                    android:textAllCaps="false"
+                    android:textColor="@color/studio_text"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/studio_card_soft"
+                    app:cornerRadius="999dp"
+                    app:icon="@drawable/ic_tab2_folder"
+                    app:iconPadding="4dp"
+                    app:iconSize="13dp"
+                    app:iconTint="@color/studio_accent" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tab2_btn_next_sample"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="6dp"
+                    android:contentDescription="@string/tab2_btn_next_sample"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:padding="0dp"
+                    app:backgroundTint="@color/studio_card_soft"
+                    app:cornerRadius="999dp"
+                    app:icon="@drawable/ic_tab2_next"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="15dp"
+                    app:iconTint="@color/studio_text" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tab2_btn_play_sample"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="11dp"
+                    android:text="@string/tab2_btn_play_sample"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/studio_accent"
+                    app:cornerRadius="999dp"
+                    app:icon="@drawable/ic_tab2_play"
+                    app:iconPadding="4dp"
+                    app:iconSize="13dp"
+                    app:iconTint="@color/white" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="00:00 / 00:00"
-                android:textSize="11sp" />
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <SeekBar
+                    android:id="@+id/tab2_seek_playback"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:enabled="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/seekbar_tactile_track"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_tactile_thumb" />
+
+                <TextView
+                    android:id="@+id/tab2_tv_playback_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="monospace"
+                    android:text="00:00 / 00:00"
+                    android:textColor="@color/studio_text_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="8dp"
+                android:background="@color/studio_hairline" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/tab2_switch_external"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="0dp"
+                android:text="@string/tab2_switch_external"
+                android:textColor="@color/studio_text_muted"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:thumb="@drawable/bg_master_switch_thumb"
+                app:showText="false"
+                app:switchMinWidth="50dp"
+                app:thumbTint="@null"
+                app:track="@drawable/bg_master_switch_track"
+                app:trackTint="@null" />
         </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/tab2_btn_play_sample"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:minWidth="0dp"
-                android:text="@string/tab2_btn_play_sample"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/tab2_btn_next_sample"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:minWidth="0dp"
-                android:text="@string/tab2_btn_next_sample"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/tab2_btn_pick_mp3"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minWidth="0dp"
-                android:text="@string/tab2_btn_mp3"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/tab2_switch_external"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/tab2_switch_external"
-            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>

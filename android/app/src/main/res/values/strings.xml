@@ -408,4 +408,14 @@
     <string name="tab1_cd_reset_photo">Khôi phục ảnh mặc định</string>
     <string name="tab1_cd_open_finder">Mở kho tai nghe</string>
     <string name="tab1_cd_close_finder">Đóng kho tai nghe</string>
+
+    <!-- Chặng 2A: Tab 2 & Đo gu A/B UI Soft Stone Studio (Nam) -->
+    <string name="tab2_adjusting_fmt">ĐANG CHỈNH · %1$s</string>
+    <string name="tab2_band_bass_short">Âm trầm</string>
+    <string name="tab2_band_bass_hz">60–250Hz</string>
+    <string name="tab2_band_mid_short">Âm trung</string>
+    <string name="tab2_band_mid_hz">500Hz–2k</string>
+    <string name="tab2_band_treble_short">Âm cao</string>
+    <string name="tab2_band_treble_hz">4–8kHz</string>
+    <string name="tab2_ab_next_step_fmt">Tiếp theo (%1$d/%2$d)</string>
 </resources>
