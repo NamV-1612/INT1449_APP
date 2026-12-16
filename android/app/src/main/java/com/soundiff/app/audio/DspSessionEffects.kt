@@ -136,8 +136,8 @@ class DspSessionEffects {
                 0,
                 1.0f,
                 60.0f,
-                2.5f,
-                -0.2f,
+                10.0f,
+                -0.1f,
                 0.0f
             )
             val config = DynamicsProcessing.Config.Builder(
@@ -174,7 +174,11 @@ class DspSessionEffects {
     ) {
         try {
             dp.enabled = eqEnabled
-            if (!eqEnabled) return
+            if (!eqEnabled) {
+                dp.setInputGainAllChannelsTo(0f)
+                return
+            }
+            dp.setInputGainAllChannelsTo(computeAutoMakeupGainDb(target5Db))
             for (i in 0 until DP_BAND_COUNT) {
                 val gainDb = target5Db.getOrElse(i) { 0f }.coerceIn(-12f, 12f)
                 dp.setPostEqBandAllChannelsTo(
@@ -252,7 +256,29 @@ class DspSessionEffects {
         private const val EFFECT_PRIORITY = 1000
         private const val DP_BAND_COUNT = 5
         private const val DP_CHANNEL_COUNT = 2
+        private const val DP_HEADROOM_COMPENSATION_DB = 2.5f
+        private const val MIN_MAKEUP_GAIN_DB = -4.0f
+        private const val MAX_MAKEUP_GAIN_DB = 8.0f
         private val REF_FREQS_HZ = floatArrayOf(60f, 230f, 910f, 3600f, 14000f)
         private val DP_CUTOFFS_HZ = floatArrayOf(120f, 460f, 1800f, 7100f, 20000f)
+        private val LOUDNESS_WEIGHTS = floatArrayOf(0.15f, 0.25f, 0.30f, 0.20f, 0.10f)
+
+        /**
+         * Tu dong bu do lon khi bat DynamicsProcessing (API 28+):
+         * bu phan headroom he thong Android (~2.5 dB) + bu nguoc trung binh co trong so 5 dai tan
+         * de bat/tat EQ va do gu A/B giu am luong tuong duong, van an toan duoi Limiter -0.1 dB.
+         */
+        internal fun computeAutoMakeupGainDb(target5Db: FloatArray): Float {
+            var weightedAvg = 0f
+            for (i in 0 until DP_BAND_COUNT) {
+                val g = target5Db.getOrElse(i) { 0f }
+                    .takeIf { it.isFinite() }
+                    ?.coerceIn(-12f, 12f)
+                    ?: 0f
+                weightedAvg += g * LOUDNESS_WEIGHTS[i]
+            }
+            return (DP_HEADROOM_COMPENSATION_DB - weightedAvg)
+                .coerceIn(MIN_MAKEUP_GAIN_DB, MAX_MAKEUP_GAIN_DB)
+        }
     }
 }

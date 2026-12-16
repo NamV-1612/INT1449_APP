@@ -92,4 +92,37 @@ class EqStateSyncTest {
         assertEquals(ListeningContext.CUSTOM, synced.context)
         assertFalse(synced.isContextLocked)
     }
+
+    @Test
+    fun withAutoNegativeEq_normalizesPositivePeakToZeroAndSyncsBasic() {
+        val boosted = EqUiState(context = ListeningContext.CUSTOM)
+            .withProBand(0, 6.0f)
+            .withProBand(1, 4.0f)
+            .withProBand(2, 1.0f)
+            .withProBand(3, -1.0f)
+            .withProBand(4, -3.0f)
+
+        val normalized = boosted.withAutoNegativeEq()
+        assertArrayEquals(floatArrayOf(0.0f, -2.0f, -5.0f, -7.0f, -9.0f), normalized.proOffsets, 0.001f)
+        assertArrayEquals(floatArrayOf(-1.0f, -5.0f, -8.0f), normalized.basicOffsets, 0.001f)
+
+        // Already <= 0 dB -> unchanged
+        assertArrayEquals(normalized.proOffsets, normalized.withAutoNegativeEq().proOffsets, 0.001f)
+
+        // Locked context -> unchanged
+        val locked = boosted.copy(context = ListeningContext.NIGHT)
+        assertArrayEquals(boosted.proOffsets, locked.withAutoNegativeEq().proOffsets, 0.001f)
+    }
+
+    @Test
+    fun withSelectedHeadphone_loadsCurveDirectlyIntoCustomSlidersWithoutDoubleOffset() {
+        val hp = sampleHeadphone()
+        val expected = hp.to5BandGains()
+        val loaded = EqUiState(context = ListeningContext.CUSTOM).withSelectedHeadphone(hp)
+
+        assertArrayEquals(expected, loaded.proOffsets, 0.001f)
+        assertArrayEquals(expected, loaded.displayedProOffsets(), 0.001f)
+        assertArrayEquals(expected, loaded.effective5BandsDb(), 0.001f)
+        assertArrayEquals(EqUiState.computeBasicFromPro(expected), loaded.basicOffsets, 0.001f)
+    }
 }

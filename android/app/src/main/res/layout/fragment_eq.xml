@@ -200,6 +200,18 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tab2_btn_auto_neg"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="36dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
+                android:text="@string/tab2_btn_auto_neg"
+                android:textSize="11sp" />
+
             <!-- 3a. Che do Co ban: 3 thanh keo Bass / Mid / Treble -->
             <LinearLayout
                 android:id="@+id/tab2_basic_group"

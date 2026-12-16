@@ -21,7 +21,8 @@ data class EqUiState(
     val externalAppsEnabled: Boolean = false,
     val speakerWarning: Boolean = false,
     val syncCode: String = "NAM-2026",
-    val presets: List<EqPreset> = emptyList()
+    val presets: List<EqPreset> = emptyList(),
+    val hasUserEditedCustomEq: Boolean = false
 ) {
     val isContextLocked: Boolean
         get() = context != ListeningContext.CUSTOM
@@ -31,10 +32,8 @@ data class EqUiState(
         ContextProfileResolver.resolve5Bands(selectedHeadphone, context)?.let { profileBands ->
             return profileBands
         }
-        val base = selectedHeadphone?.to5BandGains() ?: floatArrayOf(0f, 0f, 0f, 0f, 0f)
         return FloatArray(5) { idx ->
-            val user = proOffsets.getOrElse(idx) { 0f }
-            (base[idx] * 0.5f + user).coerceIn(-12f, 12f)
+            proOffsets.getOrElse(idx) { 0f }.coerceIn(-12f, 12f)
         }
     }
 
@@ -66,7 +65,8 @@ data class EqUiState(
         }
         return copy(
             basicOffsets = computeBasicFromPro(nextPro),
-            proOffsets = nextPro
+            proOffsets = nextPro,
+            hasUserEditedCustomEq = true
         )
     }
 
@@ -79,7 +79,8 @@ data class EqUiState(
         }
         return copy(
             basicOffsets = computeBasicFromPro(nextPro),
-            proOffsets = nextPro
+            proOffsets = nextPro,
+            hasUserEditedCustomEq = true
         )
     }
 
@@ -97,11 +98,49 @@ data class EqUiState(
             basicOffsets = computeBasicFromPro(clampedPro),
             proOffsets = clampedPro,
             bassBoostPercent = nextBassBoostPercent.coerceIn(0, 100),
-            virtualizerPercent = nextVirtualizerPercent.coerceIn(0, 100)
+            virtualizerPercent = nextVirtualizerPercent.coerceIn(0, 100),
+            hasUserEditedCustomEq = true
+        )
+    }
+
+    /** Nap truc tiep duong cong AutoEq chuan cua tai nghe len cac thanh truot Tuy chinh. */
+    fun withSelectedHeadphone(
+        headphone: HeadphoneProfile?,
+        applyCurveToCustom: Boolean = true
+    ): EqUiState {
+        if (!applyCurveToCustom || headphone == null) {
+            return copy(selectedHeadphone = headphone)
+        }
+        val fiveBands = headphone.to5BandGains()
+        val clampedPro = FloatArray(5) { idx ->
+            fiveBands.getOrElse(idx) { 0f }.coerceIn(-12f, 12f)
+        }
+        return copy(
+            selectedHeadphone = headphone,
+            basicOffsets = computeBasicFromPro(clampedPro),
+            proOffsets = clampedPro,
+            hasUserEditedCustomEq = false
+        )
+    }
+
+    /** Auto Negative EQ: ha toan bo 5 dai theo dinh cao nhat > 0 dB de chong clipping. */
+    fun withAutoNegativeEq(): EqUiState {
+        if (isContextLocked) return this
+        val maxGain = proOffsets.maxOrNull() ?: 0f
+        if (maxGain <= 0f) return this
+        val normalizedPro = FloatArray(5) { idx ->
+            (proOffsets.getOrElse(idx) { 0f } - maxGain).coerceIn(-12f, 12f)
+        }
+        return copy(
+            basicOffsets = computeBasicFromPro(normalizedPro),
+            proOffsets = normalizedPro,
+            hasUserEditedCustomEq = true
         )
     }
 
     companion object {
+        val DEFAULT_PRO_OFFSETS = floatArrayOf(3.5f, 3.5f, 1.5f, -1.0f, -1.0f)
+
         fun computeBasicFromPro(pro: FloatArray): FloatArray {
             val bass = ((pro.getOrElse(0) { 0f } + pro.getOrElse(1) { 0f }) / 2f).coerceIn(-12f, 12f)
             val mid = pro.getOrElse(2) { 0f }.coerceIn(-12f, 12f)
