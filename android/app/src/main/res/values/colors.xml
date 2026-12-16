@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Soft Stone Studio - Light Mode -->
     <color name="studio_bg_top">#F8F6F2</color>
+    <color name="studio_bg_mid">#EFECE5</color>
     <color name="studio_bg_bottom">#E8E4DB</color>
+    <color name="studio_sheet_bg">#FFFFFF</color>
+    <color name="studio_sheet_stroke">#143A3631</color>
     <color name="studio_card">#FFFFFF</color>
     <color name="studio_card_soft">#F2EFE9</color>
     <color name="studio_text">#34322F</color>
@@ -10,10 +12,27 @@
     <color name="studio_accent">#A77962</color>
     <color name="studio_accent_dark">#8E634D</color>
     <color name="studio_accent_soft">#24A77962</color>
-    <color name="studio_track">#E2DDD4</color>
+    <color name="studio_sel_start">#BA886F</color>
+    <color name="studio_sel_end">#9E6E57</color>
+    <color name="studio_sel_border">#8CFFF4EA</color>
+    <color name="studio_sel_muted">#DBFFFFFF</color>
+    <color name="studio_slate">#4A4E57</color>
+    <color name="studio_track">#DDD9CF</color>
     <color name="studio_hairline">#143A3631</color>
     <color name="studio_island_bg">#29605B54</color>
+    <color name="studio_island_border">#143A3631</color>
+    <color name="studio_island_active_pill">#A77962</color>
+    <color name="studio_island_active_fg">#FFFFFF</color>
+    <color name="studio_island_muted">#58544E</color>
+    <color name="studio_pill_active_bg">#58554F</color>
     <color name="studio_ctx_bg">#143A3631</color>
+    <color name="studio_ctx_border">#143A3631</color>
+    <color name="studio_topo_stroke">#1A423E38</color>
+    <color name="studio_glow_center">#2EA77962</color>
+    <color name="studio_ring_inner">#3DA77962</color>
+    <color name="studio_ring_outer">#29A77962</color>
+    <color name="studio_switch_off_bg">#263A3631</color>
+    <color name="studio_scrim">#26181614</color>
     <color name="studio_dot_green">#4E9A68</color>
     <color name="studio_dot_warn">#D67D4B</color>
     <color name="white">#FFFFFF</color>

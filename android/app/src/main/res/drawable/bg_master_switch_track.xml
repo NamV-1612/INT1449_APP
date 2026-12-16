@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <size android:width="50dp" android:height="28dp" />
+            <gradient
+                android:angle="315"
+                android:startColor="@color/studio_sel_start"
+                android:endColor="@color/studio_accent_dark" />
+            <corners android:radius="999dp" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/studio_sel_border" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <size android:width="50dp" android:height="28dp" />
+            <solid android:color="@color/studio_switch_off_bg" />
+            <corners android:radius="999dp" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/studio_hairline" />
+        </shape>
+    </item>
+</selector>
