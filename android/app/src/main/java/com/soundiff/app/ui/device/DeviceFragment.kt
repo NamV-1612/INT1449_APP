@@ -197,10 +197,12 @@ class DeviceFragment : Fragment() {
             val resolvedSelected = latest.selectedHeadphone
                 ?.takeIf { active -> loaded.any { it.id == active.id } }
                 ?: selected
-            latest.copy(
-                headphones = loaded,
-                selectedHeadphone = resolvedSelected
-            )
+            val shouldLoadDefaultCurve = !latest.hasUserEditedCustomEq &&
+                latest.proOffsets.contentEquals(EqUiState.DEFAULT_PRO_OFFSETS)
+            latest.withSelectedHeadphone(
+                headphone = resolvedSelected,
+                applyCurveToCustom = shouldLoadDefaultCurve
+            ).copy(headphones = loaded)
         }
 
         if (selected != null && savedId == null) {
@@ -332,7 +334,7 @@ class DeviceFragment : Fragment() {
 
     private fun onHeadphoneSelected(headphone: HeadphoneProfile) {
         HeadphoneRepository.saveSelectedHeadphoneId(requireContext(), headphone.id)
-        EqStateHolder.update { it.copy(selectedHeadphone = headphone) }
+        EqStateHolder.update { it.withSelectedHeadphone(headphone, applyCurveToCustom = true) }
         showToast(getString(R.string.tab1_toast_loaded_hp, headphone.name))
     }
 
