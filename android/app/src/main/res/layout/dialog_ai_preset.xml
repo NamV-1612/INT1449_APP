@@ -46,6 +46,40 @@
             android:textColor="@color/studio_text_muted"
             android:textSize="12sp" />
 
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupAiHardware"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:contentDescription="@string/tab1_ai_mod_label"
+            app:chipSpacingHorizontal="6dp"
+            app:chipSpacingVertical="2dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAiModStock"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/tab1_ai_mod_stock"
+                android:textSize="11sp" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAiModNoFilter"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tab1_ai_mod_nofilter"
+                android:textSize="11sp" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAiModFoam"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tab1_ai_mod_foam"
+                android:textSize="11sp" />
+        </com.google.android.material.chip.ChipGroup>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
