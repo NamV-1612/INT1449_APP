@@ -91,6 +91,10 @@
     <string name="tab2_ctx_night">BAN ĐÊM</string>
     <string name="tab2_ctx_street">NGOÀI PHỐ</string>
     <string name="tab2_ctx_fps">FPS</string>
+    <string name="tab2_context_banner_title_fmt">Profile tự động · %1$s</string>
+    <string name="tab2_context_banner_desc">Đang dùng 5 dải tối ưu từ graph gốc tai nghe. Thanh trượt tạm khóa để giữ nguyên cấu hình Tùy chỉnh.</string>
+    <string name="tab2_btn_switch_custom">Mở Tùy chỉnh</string>
+    <string name="tab2_toast_switched_custom">Đã chuyển về Tùy chỉnh để bạn kéo tay</string>
 
     <!-- Tab 3: Long, Lượt 2 -->
     <string name="tab3_sync_label">Mã đồng bộ</string>
@@ -383,4 +387,7 @@
     <string name="tab1_ai_fallback_quota">Gemini AI đang hết hạn mức hoặc tạm bận. Đang hiển thị gợi ý Offline — bạn vẫn có thể bấm Áp dụng.</string>
     <string name="tab1_ai_fallback_empty_prompt">Hãy nhập mô tả chất âm hoặc chạm 1 chip gợi ý nhanh bên trên (đang dùng cấu hình mặc định Offline).</string>
     <string name="tab1_ai_current_mode_hint">Áp dụng tinh chỉnh trực tiếp lên 5 dải EQ hiện tại của bạn.</string>
+    <string name="tab2_btn_auto_neg">Auto Negative EQ (0 dB)</string>
+    <string name="tab2_toast_auto_neg_applied">Đã hạ đỉnh EQ -%1$.1f dB về ngưỡng trần 0.0 dB chống rè.</string>
+    <string name="tab2_toast_auto_neg_already">Đỉnh EQ hiện tại đã ở mức an toàn (≤ 0.0 dB).</string>
 </resources>

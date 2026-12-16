@@ -26,6 +26,7 @@ import com.soundiff.app.audio.AudioEngineStatus
 import com.soundiff.app.audio.EqForegroundService
 import com.soundiff.app.audio.EqStateHolder
 import com.soundiff.app.audio.EqUiState
+import com.soundiff.app.data.HeadphoneRepository
 import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.databinding.FragmentEqBinding
 import com.soundiff.app.ui.soundtest.SoundTestActivity
@@ -102,6 +103,26 @@ class EqFragment : Fragment() {
         binding.tab2BtnPro.setOnClickListener {
             highlightedBands = setOf(0)
             EqStateHolder.update { it.copy(isProMode = true) }
+        }
+        binding.tab2BtnSwitchCustom.setOnClickListener {
+            HeadphoneRepository.saveListeningContext(requireContext(), ListeningContext.CUSTOM)
+            EqStateHolder.update { it.copy(context = ListeningContext.CUSTOM) }
+            Toast.makeText(requireContext(), R.string.tab2_toast_switched_custom, Toast.LENGTH_SHORT).show()
+        }
+        binding.tab2BtnAutoNeg.setOnClickListener {
+            val current = EqStateHolder.state.value
+            if (!current.eqEnabled || current.isContextLocked) return@setOnClickListener
+            val maxGain = current.proOffsets.maxOrNull() ?: 0f
+            if (maxGain <= 0f) {
+                Toast.makeText(requireContext(), R.string.tab2_toast_auto_neg_already, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            EqStateHolder.update { it.withAutoNegativeEq() }
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.tab2_toast_auto_neg_applied, maxGain),
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -273,14 +294,15 @@ class EqFragment : Fragment() {
 
     private fun renderUiState(st: EqUiState) {
         binding.tab2TvHeadphone.text = st.selectedHeadphone?.name ?: getString(R.string.tab2_default_hp)
+        val ctxRes = when (st.context) {
+            ListeningContext.CUSTOM -> R.string.tab2_ctx_custom
+            ListeningContext.NIGHT -> R.string.tab2_ctx_night
+            ListeningContext.STREET -> R.string.tab2_ctx_street
+            ListeningContext.FPS -> R.string.tab2_ctx_fps
+        }
+        val ctxLabel = getString(ctxRes)
         if (st.eqEnabled) {
-            val ctxRes = when (st.context) {
-                ListeningContext.CUSTOM -> R.string.tab2_ctx_custom
-                ListeningContext.NIGHT -> R.string.tab2_ctx_night
-                ListeningContext.STREET -> R.string.tab2_ctx_street
-                ListeningContext.FPS -> R.string.tab2_ctx_fps
-            }
-            binding.tab2TvStatus.text = getString(R.string.tab2_mode_context_fmt, getString(ctxRes))
+            binding.tab2TvStatus.text = getString(R.string.tab2_mode_context_fmt, ctxLabel)
         } else {
             binding.tab2TvStatus.setText(R.string.tab2_mode_original)
         }
@@ -310,31 +332,45 @@ class EqFragment : Fragment() {
             highlighted = highlightedBands
         )
 
-        // Khi tat cong tac EQ -> mo di & khoa cac SeekBar
+        // Hien banner khoa thanh truot khi chon Profile tu dong (Ban dem / Ngoai pho / FPS)
+        val slidersEditable = st.eqEnabled && !st.isContextLocked
+        if (st.eqEnabled && st.isContextLocked) {
+            binding.tab2ContextBanner.visibility = View.VISIBLE
+            binding.tab2TvContextBannerTitle.text = getString(R.string.tab2_context_banner_title_fmt, ctxLabel)
+        } else {
+            binding.tab2ContextBanner.visibility = View.GONE
+        }
+
+        // Khi tat cong tac EQ -> mo toan bo; khi bat Profile tu dong -> chi mo & khoa khu vuc thanh truot
         binding.tab2EqBody.alpha = if (st.eqEnabled) 1.0f else 0.45f
+        binding.tab2SlidersContainer.alpha = if (!st.eqEnabled || slidersEditable) 1.0f else 0.48f
         val allSliders = listOf(
             binding.tab2SeekBass, binding.tab2SeekMid, binding.tab2SeekTreble,
             binding.tab2SeekP60, binding.tab2SeekP230, binding.tab2SeekP910,
             binding.tab2SeekP3k6, binding.tab2SeekP14k,
             binding.tab2SeekBassBoost, binding.tab2SeekVirtualizer
         )
-        allSliders.forEach { it.isEnabled = st.eqEnabled }
+        allSliders.forEach { it.isEnabled = slidersEditable }
+        binding.tab2BtnAutoNeg.isEnabled = slidersEditable
 
-        // Chuyen giao dien Co ban <-> Nang cao
+        // Chuyen giao dien Co ban <-> Nang cao (van cho phep xem thong so ngay ca khi khoa keo tay)
         binding.tab2BasicGroup.visibility = if (st.isProMode) View.GONE else View.VISIBLE
         binding.tab2ProGroup.visibility = if (st.isProMode) View.VISIBLE else View.GONE
         binding.tab2BtnBasic.alpha = if (!st.isProMode) 1.0f else 0.6f
         binding.tab2BtnPro.alpha = if (st.isProMode) 1.0f else 0.6f
 
+        val shownPro = st.displayedProOffsets()
+        val shownBasic = st.displayedBasicOffsets()
+
         val (displayDb, displayLabel) = if (st.isProMode) {
             val idx = (highlightedBands.firstOrNull() ?: 0).coerceIn(0, 4)
             val labels = listOf("60 Hz", "230 Hz", "910 Hz", "3.6 kHz", "14 kHz")
-            st.proOffsets[idx] to labels[idx]
+            shownPro[idx] to labels[idx]
         } else {
             when {
-                2 in highlightedBands -> st.basicOffsets[1] to "500Hz–2k"
-                3 in highlightedBands || 4 in highlightedBands -> st.basicOffsets[2] to "4–8kHz"
-                else -> st.basicOffsets[0] to "60–250Hz"
+                2 in highlightedBands -> shownBasic[1] to "500Hz–2k"
+                3 in highlightedBands || 4 in highlightedBands -> shownBasic[2] to "4–8kHz"
+                else -> shownBasic[0] to "60–250Hz"
             }
         }
         activeBandDb = displayDb
@@ -342,16 +378,16 @@ class EqFragment : Fragment() {
         binding.tab2TvBigDb.text = String.format("%+.1f dB (%s)", displayDb, displayLabel)
 
         // Cap nhat 3 thanh Co ban
-        updateBandRow(binding.tab2TvBass, binding.tab2SeekBass, getString(R.string.tab2_band_bass), st.basicOffsets[0])
-        updateBandRow(binding.tab2TvMid, binding.tab2SeekMid, getString(R.string.tab2_band_mid), st.basicOffsets[1])
-        updateBandRow(binding.tab2TvTreble, binding.tab2SeekTreble, getString(R.string.tab2_band_treble), st.basicOffsets[2])
+        updateBandRow(binding.tab2TvBass, binding.tab2SeekBass, getString(R.string.tab2_band_bass), shownBasic[0])
+        updateBandRow(binding.tab2TvMid, binding.tab2SeekMid, getString(R.string.tab2_band_mid), shownBasic[1])
+        updateBandRow(binding.tab2TvTreble, binding.tab2SeekTreble, getString(R.string.tab2_band_treble), shownBasic[2])
 
         // Cap nhat 5 thanh Nang cao + Effect
-        updateBandRow(binding.tab2TvP60, binding.tab2SeekP60, "60 Hz", st.proOffsets[0])
-        updateBandRow(binding.tab2TvP230, binding.tab2SeekP230, "230 Hz", st.proOffsets[1])
-        updateBandRow(binding.tab2TvP910, binding.tab2SeekP910, "910 Hz", st.proOffsets[2])
-        updateBandRow(binding.tab2TvP3k6, binding.tab2SeekP3k6, "3.6 kHz", st.proOffsets[3])
-        updateBandRow(binding.tab2TvP14k, binding.tab2SeekP14k, "14 kHz", st.proOffsets[4])
+        updateBandRow(binding.tab2TvP60, binding.tab2SeekP60, "60 Hz", shownPro[0])
+        updateBandRow(binding.tab2TvP230, binding.tab2SeekP230, "230 Hz", shownPro[1])
+        updateBandRow(binding.tab2TvP910, binding.tab2SeekP910, "910 Hz", shownPro[2])
+        updateBandRow(binding.tab2TvP3k6, binding.tab2SeekP3k6, "3.6 kHz", shownPro[3])
+        updateBandRow(binding.tab2TvP14k, binding.tab2SeekP14k, "14 kHz", shownPro[4])
 
         binding.tab2TvBassBoost.text = "${getString(R.string.tab2_bass_boost)}: ${st.bassBoostPercent}%"
         binding.tab2SeekBassBoost.progress = st.bassBoostPercent

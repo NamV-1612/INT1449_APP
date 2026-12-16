@@ -91,6 +91,10 @@
     <string name="tab2_ctx_night">NIGHT</string>
     <string name="tab2_ctx_street">STREET</string>
     <string name="tab2_ctx_fps">FPS</string>
+    <string name="tab2_context_banner_title_fmt">Auto Profile · %1$s</string>
+    <string name="tab2_context_banner_desc">Using 5-band tuning derived from the headphone graph. Sliders are locked to protect your Custom profile.</string>
+    <string name="tab2_btn_switch_custom">Use Custom</string>
+    <string name="tab2_toast_switched_custom">Switched to Custom mode for manual tuning</string>
 
     <!-- Tab 3: Long, Lượt 2 -->
     <string name="tab3_sync_label">Sync code</string>
@@ -383,4 +387,7 @@
     <string name="tab1_ai_fallback_quota">Gemini AI quota reached or service busy. Showing Offline Fallback — you can still tap Apply.</string>
     <string name="tab1_ai_fallback_empty_prompt">Describe the sound you want or tap a quick prompt chip above (showing default Offline tuning).</string>
     <string name="tab1_ai_current_mode_hint">Applies adjustments directly on top of your current 5-band EQ.</string>
+    <string name="tab2_btn_auto_neg">Auto Negative EQ (0 dB)</string>
+    <string name="tab2_toast_auto_neg_applied">Normalized EQ peak by -%1$.1f dB to 0.0 dB ceiling.</string>
+    <string name="tab2_toast_auto_neg_already">EQ peak is already at or below 0.0 dB.</string>
 </resources>

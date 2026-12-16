@@ -5,12 +5,19 @@ import com.soundiff.app.data.AiListeningSnapshot
 import com.soundiff.app.data.PresetCatalog
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import java.io.IOException
 import java.net.SocketTimeoutException
 
 class GeminiEqClientTest {
+
+    @Before
+    fun resetRemoteCache() {
+        GeminiRemoteConfig.clearCache()
+    }
 
     private val sampleSnapshot = AiListeningSnapshot(
         headphoneName = "Moondrop Chu II",
@@ -137,5 +144,117 @@ class GeminiEqClientTest {
             transport = { _, _, _ -> GeminiEqClient.HttpResponse(429, "quota exceeded") }
         )
         assertEquals(GeminiEqClient.Result.Failure("http_429"), quota)
+    }
+
+    @Test
+    fun keyResolutionFollowsPriorityExplicitThenRemoteThenBuildConfigThenMissing() = runBlocking {
+        val validGeminiBody = """
+            {"candidates":[{"content":{"parts":[{"text":"{\"basePresetId\":\"bass\",\"adjustmentsDb\":[1,0,0,0,0],\"explanation\":\"Added punch.\"}"}]}}]}
+        """.trimIndent()
+        val seenKeys = mutableListOf<String>()
+        val recordingTransport = GeminiEqClient.HttpTransport { _, key, _ ->
+            seenKeys += key
+            GeminiEqClient.HttpResponse(200, validGeminiBody)
+        }
+
+        // 1) Explicit key wins over remote and BuildConfig
+        val r1 = GeminiEqClient.suggestEqWithKeyResolution(
+            description = "More bass",
+            snapshot = sampleSnapshot,
+            languageTag = "en",
+            excludedPresetIds = emptySet(),
+            explicitApiKey = "AIzaExplicitKey",
+            remoteKeyProvider = { "AQ.RemoteKey" },
+            buildConfigApiKey = "AIzaLocalKey",
+            transport = recordingTransport
+        )
+        assertTrue(r1 is GeminiEqClient.Result.Success)
+        assertEquals("AIzaExplicitKey", seenKeys.last())
+
+        // 2) Remote Firestore key (including AQ. format) wins over BuildConfig when explicit is blank
+        val r2 = GeminiEqClient.suggestEqWithKeyResolution(
+            description = "More bass",
+            snapshot = sampleSnapshot,
+            languageTag = "en",
+            excludedPresetIds = emptySet(),
+            explicitApiKey = " ",
+            remoteKeyProvider = { " \"AQ.RemoteKey123\" " },
+            buildConfigApiKey = "AIzaLocalKey",
+            transport = recordingTransport
+        )
+        assertTrue(r2 is GeminiEqClient.Result.Success)
+        assertEquals("AQ.RemoteKey123", seenKeys.last())
+
+        // 3) BuildConfig fallback when explicit and remote are unavailable
+        val r3 = GeminiEqClient.suggestEqWithKeyResolution(
+            description = "More bass",
+            snapshot = sampleSnapshot,
+            languageTag = "en",
+            excludedPresetIds = emptySet(),
+            explicitApiKey = "",
+            remoteKeyProvider = { null },
+            buildConfigApiKey = "AIzaLocalKey",
+            transport = recordingTransport
+        )
+        assertTrue(r3 is GeminiEqClient.Result.Success)
+        assertEquals("AIzaLocalKey", seenKeys.last())
+
+        // 4) All empty -> Result.Failure("missing_api_key") without invoking transport
+        val callsBefore = seenKeys.size
+        val r4 = GeminiEqClient.suggestEqWithKeyResolution(
+            description = "More bass",
+            snapshot = sampleSnapshot,
+            languageTag = "en",
+            excludedPresetIds = emptySet(),
+            explicitApiKey = "",
+            remoteKeyProvider = { null },
+            buildConfigApiKey = "",
+            transport = recordingTransport
+        )
+        assertEquals(GeminiEqClient.Result.Failure("missing_api_key"), r4)
+        assertEquals(callsBefore, seenKeys.size)
+    }
+
+    @Test
+    fun remoteConfigCachesValidKeyDoesNotCrashInJvmAndInvalidatesOnAuthError() = runBlocking {
+        // Safe in JVM unit tests without FirebaseApp initialized
+        assertNull(GeminiRemoteConfig.getGeminiApiKey())
+
+        // Failed / disabled fetch is not cached
+        var fetchCalls = 0
+        assertNull(GeminiRemoteConfig.getGeminiApiKeyInternal {
+            fetchCalls++
+            null
+        })
+        assertEquals(1, fetchCalls)
+
+        // Valid fetch is cached in RAM across subsequent calls
+        val first = GeminiRemoteConfig.getGeminiApiKeyInternal {
+            fetchCalls++
+            "AQ.CachedKey"
+        }
+        val second = GeminiRemoteConfig.getGeminiApiKeyInternal {
+            fetchCalls++
+            "AQ.ShouldNotBeFetched"
+        }
+        assertEquals("AQ.CachedKey", first)
+        assertEquals("AQ.CachedKey", second)
+        assertEquals(2, fetchCalls)
+
+        // HTTP 401/403 clears cache when remote key was used
+        var cacheCleared = false
+        val authFailure = GeminiEqClient.suggestEqWithKeyResolution(
+            description = "More bass",
+            snapshot = sampleSnapshot,
+            languageTag = "en",
+            excludedPresetIds = emptySet(),
+            explicitApiKey = "",
+            remoteKeyProvider = { "AQ.StaleKey" },
+            buildConfigApiKey = "",
+            transport = { _, _, _ -> GeminiEqClient.HttpResponse(401, "unauthorized") },
+            onInvalidateRemoteCache = { cacheCleared = true }
+        )
+        assertEquals(GeminiEqClient.Result.Failure("http_401"), authFailure)
+        assertTrue(cacheCleared)
     }
 }
