@@ -69,6 +69,8 @@ class AudioEngine private constructor(context: Context) {
     private var currentSampleIndex = 0
     private var currentTrackLabel: String = ""
     private var isExternalSession0 = false
+    @Volatile
+    private var abTestBypass = false
 
     val sampleTracks: List<SampleTrack> by lazy { discoverSampleTracks() }
 
@@ -293,6 +295,13 @@ class AudioEngine private constructor(context: Context) {
         )
     }
 
+    /** Tam tat DSP Session 0 khi mo man hinh Do gu A/B de tranh chong EQ kep. */
+    fun setAbTestBypass(bypass: Boolean) {
+        if (abTestBypass == bypass) return
+        abTestBypass = bypass
+        applyCurrentState()
+    }
+
     /**
      * Doc trang thai moi nhat tu EqStateHolder va nap xuong phan cung DSP:
      * - API 28+ (Android 9+): DynamicsProcessing (PostEq 5 dai + Limiter chong meo).
@@ -302,7 +311,7 @@ class AudioEngine private constructor(context: Context) {
         val state = EqStateHolder.state.value
         val target5Db = state.effective5BandsDb()
         dspEffects.apply(
-            eqEnabled = state.eqEnabled,
+            eqEnabled = state.eqEnabled && !abTestBypass,
             target5Db = target5Db,
             bassBoostPercent = state.bassBoostPercent,
             virtualizerPercent = state.virtualizerPercent

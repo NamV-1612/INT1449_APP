@@ -128,8 +128,10 @@ class SoundTestActivity : AppCompatActivity() {
         binding = ActivitySoundTestBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Tam dung nhac Tab 2 (khong ghi de EqStateHolder hay doi bai nhac cua Tab 2)
-        AudioEngine.getInstance(this).pauseIfPlaying()
+        // Tam dung nhac Tab 2 va tam bypass Session 0 de am thanh A/B khong bi chong EQ kep
+        val engine = AudioEngine.getInstance(this)
+        engine.pauseIfPlaying()
+        engine.setAbTestBypass(true)
         audioPlayer = SoundTestAudioPlayer(this)
 
         setupListeners()
@@ -280,6 +282,7 @@ class SoundTestActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         audioPlayer.release()
+        AudioEngine.getInstance(this).setAbTestBypass(false)
         super.onDestroy()
     }
 

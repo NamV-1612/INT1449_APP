@@ -109,6 +109,21 @@ class EqFragment : Fragment() {
             EqStateHolder.update { it.copy(context = ListeningContext.CUSTOM) }
             Toast.makeText(requireContext(), R.string.tab2_toast_switched_custom, Toast.LENGTH_SHORT).show()
         }
+        binding.tab2BtnAutoNeg.setOnClickListener {
+            val current = EqStateHolder.state.value
+            if (!current.eqEnabled || current.isContextLocked) return@setOnClickListener
+            val maxGain = current.proOffsets.maxOrNull() ?: 0f
+            if (maxGain <= 0f) {
+                Toast.makeText(requireContext(), R.string.tab2_toast_auto_neg_already, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            EqStateHolder.update { it.withAutoNegativeEq() }
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.tab2_toast_auto_neg_applied, maxGain),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private fun setupTurn3DummyButtons() {
@@ -336,6 +351,7 @@ class EqFragment : Fragment() {
             binding.tab2SeekBassBoost, binding.tab2SeekVirtualizer
         )
         allSliders.forEach { it.isEnabled = slidersEditable }
+        binding.tab2BtnAutoNeg.isEnabled = slidersEditable
 
         // Chuyen giao dien Co ban <-> Nang cao (van cho phep xem thong so ngay ca khi khoa keo tay)
         binding.tab2BasicGroup.visibility = if (st.isProMode) View.GONE else View.VISIBLE
