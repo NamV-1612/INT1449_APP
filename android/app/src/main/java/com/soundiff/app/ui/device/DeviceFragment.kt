@@ -1,5 +1,10 @@
 package com.soundiff.app.ui.device
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
@@ -9,10 +14,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
@@ -21,6 +28,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.button.MaterialButton
 import com.soundiff.app.R
 import com.soundiff.app.audio.EqStateHolder
 import com.soundiff.app.audio.EqUiState
@@ -35,11 +43,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.NumberFormat
 
 /**
- * Tab 1 (Device) — Lượt 3.4: loads expanded AutoEq catalog asynchronously on Dispatchers.IO,
- * supports debounced search/filter/sort, SharedPreferences persistence, GetContent photo picker,
- * and AUTO-EQ <-> ORIGINAL profile lock.
+ * Tab 1 (Device) — Soft Stone Studio Hero Showcase + expandable Wave Finder Sheet.
  */
 class DeviceFragment : Fragment() {
 
@@ -51,12 +58,22 @@ class DeviceFragment : Fragment() {
     private var currentFilter: HeadphoneFilter = HeadphoneFilter.ALL
     private var currentSort: HeadphoneSort = HeadphoneSort.DEFAULT
     private var currentQuery: String = ""
+    private var isFinderExpanded: Boolean = false
     private var activeToast: Toast? = null
     private var isUpdatingSwitchUi = false
     private var isLoadingCatalog = false
     private var renderedPhotoHeadphoneId: String? = null
     private var statePersistJob: Job? = null
     private var filterJob: Job? = null
+
+    private val heroAnimators = mutableListOf<Animator>()
+    private var statusDotAnimator: ObjectAnimator? = null
+
+    private val finderBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            setFinderExpanded(expanded = false, animate = true)
+        }
+    }
 
     private val photoPickerLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -86,11 +103,15 @@ class DeviceFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.tab1IvPhoto.clipToOutline = true
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, finderBackCallback)
+
         restoreUiFilterState(savedInstanceState)
         setupHeadphoneList()
         loadInitialHeadphoneState()
         setupControls()
         observeEqState()
+        startHeroAnimations()
+        setFinderExpanded(expanded = isFinderExpanded, animate = false)
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -103,7 +124,7 @@ class DeviceFragment : Fragment() {
         binding.tab1SwitchEq.setOnCheckedChangeListener(null)
         val currentState = EqStateHolder.state.value
         binding.tab1SwitchEq.isChecked = currentState.eqEnabled
-        updateEqModeUi(currentState.eqEnabled, currentState.context)
+        updateEqModeUi(currentState.eqEnabled, currentState.context, currentState.speakerWarning)
 
         binding.tab1SwitchEq.setOnCheckedChangeListener { _, isChecked ->
             if (isUpdatingSwitchUi) return@setOnCheckedChangeListener
@@ -114,10 +135,21 @@ class DeviceFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        updateBackCallbackState()
+    }
+
+    override fun onPause() {
+        finderBackCallback.isEnabled = false
+        super.onPause()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_FILTER, currentFilter.name)
         outState.putString(KEY_SORT, currentSort.name)
+        outState.putBoolean(KEY_FINDER_EXPANDED, isFinderExpanded)
     }
 
     private fun restoreUiFilterState(savedInstanceState: Bundle?) {
@@ -126,6 +158,8 @@ class DeviceFragment : Fragment() {
 
         val savedSort = savedInstanceState?.getString(KEY_SORT)
         currentSort = HeadphoneSort.entries.firstOrNull { it.name == savedSort } ?: HeadphoneSort.DEFAULT
+
+        isFinderExpanded = savedInstanceState?.getBoolean(KEY_FINDER_EXPANDED, false) ?: false
     }
 
     private fun setupHeadphoneList() {
@@ -162,18 +196,20 @@ class DeviceFragment : Fragment() {
 
         updateFilterButtonStyles()
         updateSortButtonUi()
-        updateEqModeUi(eqEnabled, listeningContext)
+        updateEqModeUi(eqEnabled, listeningContext, currentState.speakerWarning)
 
         val cached = HeadphoneRepository.cachedHeadphonesOrNull()
         if (cached != null && cached.isNotEmpty()) {
             allHeadphones = cached
             isLoadingCatalog = false
+            updateCatalogCountUi(cached.size)
             applyLoadedCatalog(ctx, cached)
             return
         }
 
         isLoadingCatalog = true
         binding.tab1TvEmptyList.visibility = View.GONE
+        binding.tab1TvFinderSub.setText(R.string.tab1_loading_catalog)
         renderHeadphonePhoto(currentState.selectedHeadphone)
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -181,8 +217,21 @@ class DeviceFragment : Fragment() {
             if (_binding == null) return@launch
             allHeadphones = loaded
             isLoadingCatalog = false
+            updateCatalogCountUi(loaded.size)
             applyLoadedCatalog(appCtx, loaded)
         }
+    }
+
+    private fun updateCatalogCountUi(count: Int) {
+        if (count <= 0) {
+            binding.tab1TvPeekHint.setText(R.string.tab1_search_hint)
+            binding.tab1TvFinderSub.setText(R.string.tab1_loading_catalog)
+            return
+        }
+        val locale = resources.configuration.locales[0]
+        val formatted = NumberFormat.getIntegerInstance(locale).format(count)
+        binding.tab1TvPeekHint.text = getString(R.string.tab1_find_peek_fmt, formatted)
+        binding.tab1TvFinderSub.text = getString(R.string.tab1_finder_sub_fmt, formatted)
     }
 
     private fun applyLoadedCatalog(ctx: Context, loaded: List<HeadphoneProfile>) {
@@ -227,6 +276,19 @@ class DeviceFragment : Fragment() {
             renderHeadphonePhoto(activeHeadphone)
             showToast(getString(R.string.tab1_toast_photo_reset))
         }
+
+        val openFinderListener = View.OnClickListener {
+            setFinderExpanded(expanded = true, animate = true)
+        }
+        binding.tab1DrawerPeek.setOnClickListener(openFinderListener)
+        binding.tab1PeekSearchBox.setOnClickListener(openFinderListener)
+        binding.tab1BtnOpenFinder.setOnClickListener(openFinderListener)
+
+        val closeFinderListener = View.OnClickListener {
+            setFinderExpanded(expanded = false, animate = true)
+        }
+        binding.tab1FinderScrim.setOnClickListener(closeFinderListener)
+        binding.tab1BtnCloseFinder.setOnClickListener(closeFinderListener)
 
         profileButtons().forEach { (button, contextMode, labelRes) ->
             button.setOnClickListener {
@@ -282,6 +344,86 @@ class DeviceFragment : Fragment() {
         }
     }
 
+    private fun setFinderExpanded(expanded: Boolean, animate: Boolean) {
+        isFinderExpanded = expanded
+        updateBackCallbackState()
+
+        val scrim = binding.tab1FinderScrim
+        val sheet = binding.tab1FinderSheet
+
+        scrim.animate().cancel()
+        sheet.animate().cancel()
+
+        if (!expanded) {
+            hideKeyboard(binding.tab1EtSearch)
+        }
+
+        if (!animate) {
+            val targetVisibility = if (expanded) View.VISIBLE else View.GONE
+            scrim.visibility = targetVisibility
+            scrim.alpha = if (expanded) 1f else 0f
+            sheet.visibility = targetVisibility
+            sheet.translationY = 0f
+            return
+        }
+
+        if (expanded) {
+            scrim.alpha = 0f
+            scrim.visibility = View.VISIBLE
+            scrim.animate()
+                .alpha(1f)
+                .setDuration(FINDER_OPEN_MS)
+                .setListener(null)
+                .start()
+
+            val startOffset = (resources.displayMetrics.heightPixels * 0.55f).coerceAtLeast(320f)
+            sheet.translationY = startOffset
+            sheet.visibility = View.VISIBLE
+            sheet.animate()
+                .translationY(0f)
+                .setDuration(FINDER_OPEN_MS)
+                .setInterpolator(DecelerateInterpolator(1.6f))
+                .setListener(null)
+                .start()
+        } else {
+            if (sheet.visibility != View.VISIBLE) {
+                scrim.visibility = View.GONE
+                return
+            }
+            scrim.animate()
+                .alpha(0f)
+                .setDuration(FINDER_CLOSE_MS)
+                .setListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        if (_binding != null && !isFinderExpanded) {
+                            scrim.visibility = View.GONE
+                        }
+                    }
+                })
+                .start()
+
+            val targetOffset = (sheet.height.takeIf { it > 0 }?.toFloat()
+                ?: (resources.displayMetrics.heightPixels * 0.7f))
+            sheet.animate()
+                .translationY(targetOffset)
+                .setDuration(FINDER_CLOSE_MS)
+                .setInterpolator(AccelerateDecelerateInterpolator())
+                .setListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        if (_binding != null && !isFinderExpanded) {
+                            sheet.visibility = View.GONE
+                            sheet.translationY = 0f
+                        }
+                    }
+                })
+                .start()
+        }
+    }
+
+    private fun updateBackCallbackState() {
+        finderBackCallback.isEnabled = isResumed && isFinderExpanded
+    }
+
     private fun observeEqState() {
         // Persist cross-tab updates (Tab 2 EQ switch, Tab 3 Apply Preset) even while Tab 1 is offscreen.
         if (statePersistJob == null) {
@@ -312,7 +454,7 @@ class DeviceFragment : Fragment() {
                         binding.tab1SwitchEq.isChecked = state.eqEnabled
                         isUpdatingSwitchUi = false
                     }
-                    updateEqModeUi(state.eqEnabled, state.context)
+                    updateEqModeUi(state.eqEnabled, state.context, state.speakerWarning)
                 }
             }
         }
@@ -335,6 +477,7 @@ class DeviceFragment : Fragment() {
     private fun onHeadphoneSelected(headphone: HeadphoneProfile) {
         HeadphoneRepository.saveSelectedHeadphoneId(requireContext(), headphone.id)
         EqStateHolder.update { it.withSelectedHeadphone(headphone, applyCurveToCustom = true) }
+        setFinderExpanded(expanded = false, animate = true)
         showToast(getString(R.string.tab1_toast_loaded_hp, headphone.name))
     }
 
@@ -402,39 +545,89 @@ class DeviceFragment : Fragment() {
         }
     }
 
-    private fun updateEqModeUi(eqEnabled: Boolean, activeContext: ListeningContext) {
+    private fun updateEqModeUi(
+        eqEnabled: Boolean,
+        activeContext: ListeningContext,
+        speakerWarning: Boolean
+    ) {
         val statusRes = if (eqEnabled) R.string.tab1_status_auto_eq else R.string.tab1_status_original
         binding.tab1TvStatus.setText(statusRes)
-        binding.tab1TvEnvLabel.alpha = if (eqEnabled) 1f else 0.6f
-        binding.tab1ProfileRow.alpha = if (eqEnabled) 1f else 0.45f
 
         val ctx = requireContext()
+        val dotColor = if (eqEnabled && !speakerWarning) {
+            ContextCompat.getColor(ctx, R.color.studio_dot_green)
+        } else {
+            ContextCompat.getColor(ctx, R.color.studio_dot_warn)
+        }
+        binding.tab1StatusDot.backgroundTintList = ColorStateList.valueOf(dotColor)
+        updateStatusDotPulse(shouldPulse = eqEnabled)
+
+        binding.tab1TvEnvLabel.alpha = if (eqEnabled) 1f else 0.55f
+
+        val density = resources.displayMetrics.density
         val accent = ContextCompat.getColor(ctx, R.color.studio_accent)
         val white = ContextCompat.getColor(ctx, R.color.white)
-        val textPrimary = ContextCompat.getColor(ctx, R.color.studio_text)
         val textMuted = ContextCompat.getColor(ctx, R.color.studio_text_muted)
+        val ctxBg = ContextCompat.getColor(ctx, R.color.studio_ctx_bg)
+        val ctxBorder = ContextCompat.getColor(ctx, R.color.studio_ctx_border)
         val lockedTrack = ContextCompat.getColor(ctx, R.color.studio_track)
+        val strokePx = (1f * density).toInt().coerceAtLeast(1)
 
         profileButtons().forEach { (button, contextMode, _) ->
             button.isEnabled = eqEnabled
             val isSelected = contextMode == activeContext
-            val bgColor = when {
-                !eqEnabled && isSelected -> lockedTrack
-                eqEnabled && isSelected -> accent
-                else -> Color.TRANSPARENT
+            when {
+                eqEnabled && isSelected -> {
+                    button.alpha = 1f
+                    button.backgroundTintList = ColorStateList.valueOf(accent)
+                    button.strokeWidth = 0
+                    button.setTextColor(white)
+                    button.iconTint = ColorStateList.valueOf(white)
+                    button.elevation = 4f * density
+                }
+                eqEnabled -> {
+                    button.alpha = 1f
+                    button.backgroundTintList = ColorStateList.valueOf(ctxBg)
+                    button.strokeWidth = strokePx
+                    button.strokeColor = ColorStateList.valueOf(ctxBorder)
+                    button.setTextColor(textMuted)
+                    button.iconTint = ColorStateList.valueOf(textMuted)
+                    button.elevation = 0f
+                }
+                isSelected -> {
+                    button.alpha = 0.88f
+                    button.backgroundTintList = ColorStateList.valueOf(lockedTrack)
+                    button.strokeWidth = strokePx
+                    button.strokeColor = ColorStateList.valueOf(ctxBorder)
+                    button.setTextColor(textMuted)
+                    button.iconTint = ColorStateList.valueOf(textMuted)
+                    button.elevation = 0f
+                }
+                else -> {
+                    button.alpha = 0.44f
+                    button.backgroundTintList = ColorStateList.valueOf(ctxBg)
+                    button.strokeWidth = strokePx
+                    button.strokeColor = ColorStateList.valueOf(ctxBorder)
+                    button.setTextColor(textMuted)
+                    button.iconTint = ColorStateList.valueOf(textMuted)
+                    button.elevation = 0f
+                }
             }
-            val textColor = when {
-                !eqEnabled -> textMuted
-                isSelected -> white
-                else -> textPrimary
-            }
-            applyButtonStyle(button, bgColor, textColor)
         }
     }
 
     private fun updateFilterButtonStyles() {
+        val ctx = requireContext()
+        val activeBg = ContextCompat.getColor(ctx, R.color.studio_pill_active_bg)
+        val activeText = ContextCompat.getColor(ctx, R.color.white)
+        val mutedText = ContextCompat.getColor(ctx, R.color.studio_text_muted)
+        val density = resources.displayMetrics.density
+
         filterButtons().forEach { (button, filterMode) ->
-            styleToggleButton(button, filterMode == currentFilter)
+            val isSelected = filterMode == currentFilter
+            button.backgroundTintList = ColorStateList.valueOf(if (isSelected) activeBg else Color.TRANSPARENT)
+            button.setTextColor(if (isSelected) activeText else mutedText)
+            button.elevation = if (isSelected) 2f * density else 0f
         }
     }
 
@@ -445,37 +638,102 @@ class DeviceFragment : Fragment() {
             R.string.tab1_btn_sort_az
         }
         binding.tab1BtnSort.setText(textRes)
-        styleToggleButton(binding.tab1BtnSort, currentSort != HeadphoneSort.DEFAULT)
-    }
 
-    private fun styleToggleButton(button: Button, isSelected: Boolean) {
         val ctx = requireContext()
-        val bgColor = if (isSelected) {
-            ContextCompat.getColor(ctx, R.color.studio_accent)
-        } else {
-            Color.TRANSPARENT
-        }
-        val textColor = if (isSelected) {
-            ContextCompat.getColor(ctx, R.color.white)
-        } else {
-            ContextCompat.getColor(ctx, R.color.studio_text)
-        }
-        applyButtonStyle(button, bgColor, textColor)
+        val isActive = currentSort != HeadphoneSort.DEFAULT
+        val bgColor = ContextCompat.getColor(
+            ctx,
+            if (isActive) R.color.studio_accent else R.color.studio_card_soft
+        )
+        val fgColor = ContextCompat.getColor(
+            ctx,
+            if (isActive) R.color.white else R.color.studio_text
+        )
+        binding.tab1BtnSort.backgroundTintList = ColorStateList.valueOf(bgColor)
+        binding.tab1BtnSort.setTextColor(fgColor)
+        binding.tab1BtnSort.iconTint = ColorStateList.valueOf(fgColor)
     }
 
-    private fun applyButtonStyle(button: Button, bgColor: Int, textColor: Int) {
-        button.backgroundTintList = ColorStateList.valueOf(bgColor)
-        button.setTextColor(textColor)
+    private fun startHeroAnimations() {
+        stopHeroAnimations()
+        val density = resources.displayMetrics.density
+
+        val floatAnim = ObjectAnimator.ofFloat(binding.tab1PhotoSlot, View.TRANSLATION_Y, 0f, -6f * density).apply {
+            duration = 3800L
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+
+        val innerHalo = ObjectAnimator.ofPropertyValuesHolder(
+            binding.tab1HeroRingInner,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 0.96f, 1.05f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.96f, 1.05f),
+            PropertyValuesHolder.ofFloat(View.ALPHA, 0.45f, 0.85f)
+        ).apply {
+            duration = 3600L
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+
+        val outerHalo = ObjectAnimator.ofPropertyValuesHolder(
+            binding.tab1HeroRingOuter,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1.02f, 1.11f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.02f, 1.11f),
+            PropertyValuesHolder.ofFloat(View.ALPHA, 0.25f, 0.52f)
+        ).apply {
+            duration = 4600L
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+
+        heroAnimators += listOf(floatAnim, innerHalo, outerHalo)
     }
 
-    private fun profileButtons(): List<Triple<Button, ListeningContext, Int>> = listOf(
+    private fun updateStatusDotPulse(shouldPulse: Boolean) {
+        if (shouldPulse) {
+            if (statusDotAnimator?.isRunning == true) return
+            statusDotAnimator = ObjectAnimator.ofPropertyValuesHolder(
+                binding.tab1StatusDot,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 1.32f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 1.32f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 1.0f, 0.62f)
+            ).apply {
+                duration = 2400L
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.REVERSE
+                interpolator = AccelerateDecelerateInterpolator()
+                start()
+            }
+        } else {
+            statusDotAnimator?.cancel()
+            statusDotAnimator = null
+            binding.tab1StatusDot.scaleX = 1f
+            binding.tab1StatusDot.scaleY = 1f
+            binding.tab1StatusDot.alpha = 1f
+        }
+    }
+
+    private fun stopHeroAnimations() {
+        heroAnimators.forEach { it.cancel() }
+        heroAnimators.clear()
+        statusDotAnimator?.cancel()
+        statusDotAnimator = null
+    }
+
+    private fun profileButtons(): List<Triple<MaterialButton, ListeningContext, Int>> = listOf(
         Triple(binding.tab1BtnProfileCustom, ListeningContext.CUSTOM, R.string.tab1_profile_custom),
         Triple(binding.tab1BtnProfileNight, ListeningContext.NIGHT, R.string.tab1_profile_night),
         Triple(binding.tab1BtnProfileStreet, ListeningContext.STREET, R.string.tab1_profile_street),
         Triple(binding.tab1BtnProfileFps, ListeningContext.FPS, R.string.tab1_profile_fps)
     )
 
-    private fun filterButtons(): List<Pair<Button, HeadphoneFilter>> = listOf(
+    private fun filterButtons(): List<Pair<MaterialButton, HeadphoneFilter>> = listOf(
         binding.tab1BtnFilterAll to HeadphoneFilter.ALL,
         binding.tab1BtnFilterIem to HeadphoneFilter.IN_EAR,
         binding.tab1BtnFilterTws to HeadphoneFilter.TWS,
@@ -497,6 +755,10 @@ class DeviceFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        finderBackCallback.isEnabled = false
+        stopHeroAnimations()
+        binding.tab1FinderScrim.animate().cancel()
+        binding.tab1FinderSheet.animate().cancel()
         filterJob?.cancel()
         filterJob = null
         activeToast?.cancel()
@@ -508,7 +770,10 @@ class DeviceFragment : Fragment() {
     companion object {
         private const val KEY_FILTER = "tab1_filter"
         private const val KEY_SORT = "tab1_sort"
+        private const val KEY_FINDER_EXPANDED = "tab1_finder_expanded"
         private const val DEBOUNCE_THRESHOLD = 200
         private const val SEARCH_DEBOUNCE_MS = 180L
+        private const val FINDER_OPEN_MS = 240L
+        private const val FINDER_CLOSE_MS = 200L
     }
 }

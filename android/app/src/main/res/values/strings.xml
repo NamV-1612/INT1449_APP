@@ -396,4 +396,16 @@
     <string name="tab1_ai_mod_foam">Eartips Foam</string>
     <string name="tab1_ai_compare_heading_base">So sánh 5 dải dB (Nền %1$s → Sau)</string>
     <string name="tab1_ai_compare_heading_current">So sánh 5 dải dB (EQ hiện tại → Sau)</string>
+
+    <!-- Chặng 1: Khung chung & Tab 1 UI Soft Stone Studio (Minh) -->
+    <string name="tab1_find_peek_fmt">Tìm &amp; đổi tai nghe khác (%1$s mẫu)...</string>
+    <string name="tab1_finder_title">Tìm tai nghe khác</string>
+    <string name="tab1_finder_sub_fmt">%1$s MẪU · CHUẨN AUTOEQ</string>
+    <string name="tab1_loading_catalog">Đang nạp thư viện tai nghe...</string>
+    <string name="tab1_cd_wave">Biểu tượng sóng âm SOUNDIFF</string>
+    <string name="tab1_cd_theme">Đổi giao diện Sáng / Tối</string>
+    <string name="tab1_cd_pick_photo">Đổi ảnh tai nghe</string>
+    <string name="tab1_cd_reset_photo">Khôi phục ảnh mặc định</string>
+    <string name="tab1_cd_open_finder">Mở kho tai nghe</string>
+    <string name="tab1_cd_close_finder">Đóng kho tai nghe</string>
 </resources>

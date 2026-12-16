@@ -1,17 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/tab1_item_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="6dp"
-    android:background="@drawable/bg_pill_soft"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_headphone_item_normal"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="12dp"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="13dp"
+    android:paddingVertical="11dp">
+
+    <FrameLayout
+        android:id="@+id/tab1_item_icon_box"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/bg_item_icon_box_normal">
+
+        <ImageView
+            android:id="@+id/tab1_item_type_icon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_iem"
+            app:tint="@color/studio_accent" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -27,7 +46,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/studio_text"
-            android:textSize="14sp"
+            android:textSize="13.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -36,22 +55,38 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
+            android:fontFamily="monospace"
             android:maxLines="1"
             android:textColor="@color/studio_text_muted"
-            android:textSize="12sp" />
+            android:textSize="10.5sp" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/tab1_item_status"
+    <LinearLayout
+        android:id="@+id/tab1_item_status_pill"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_card_rounded"
-        android:maxLines="1"
+        android:background="@drawable/bg_pick_pill"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingHorizontal="10dp"
-        android:paddingVertical="5dp"
-        android:text="@string/tab1_item_pick"
-        android:textColor="@color/studio_text_muted"
-        android:textSize="11sp"
-        android:textStyle="bold" />
+        android:paddingVertical="5dp">
+
+        <com.soundiff.app.ui.common.MiniWaveView
+            android:id="@+id/tab1_item_mini_wave"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginEnd="5dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tab1_item_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/tab1_item_pick"
+            android:textColor="@color/studio_accent"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
 </LinearLayout>

@@ -396,4 +396,16 @@
     <string name="tab1_ai_mod_foam">Foam Eartips</string>
     <string name="tab1_ai_compare_heading_base">5-Band dB Comparison (Base: %1$s → After)</string>
     <string name="tab1_ai_compare_heading_current">5-Band dB Comparison (Current EQ → After)</string>
+
+    <!-- Stage 1: App Shell & Tab 1 UI Soft Stone Studio (Minh) -->
+    <string name="tab1_find_peek_fmt">Search &amp; switch gear (%1$s)...</string>
+    <string name="tab1_finder_title">Switch Headphones</string>
+    <string name="tab1_finder_sub_fmt">%1$s PROFILES · AUTOEQ</string>
+    <string name="tab1_loading_catalog">Loading headphone catalog...</string>
+    <string name="tab1_cd_wave">SOUNDIFF soundwave mark</string>
+    <string name="tab1_cd_theme">Toggle Light / Dark mode</string>
+    <string name="tab1_cd_pick_photo">Change headphone photo</string>
+    <string name="tab1_cd_reset_photo">Restore default photo</string>
+    <string name="tab1_cd_open_finder">Open headphone finder</string>
+    <string name="tab1_cd_close_finder">Close headphone finder</string>
 </resources>

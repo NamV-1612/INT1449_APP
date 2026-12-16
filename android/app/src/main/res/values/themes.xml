@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Soundiff" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/studio_accent</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/studio_accent_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSurface">@color/studio_card</item>
+        <item name="colorOnSurface">@color/studio_text</item>
+        <item name="colorSurfaceVariant">@color/studio_card_soft</item>
+        <item name="colorOnSurfaceVariant">@color/studio_text_muted</item>
+        <item name="colorOutline">@color/studio_hairline</item>
+        <item name="android:colorBackground">@color/studio_bg_top</item>
+        <item name="android:textColorPrimary">@color/studio_text</item>
+        <item name="android:textColorSecondary">@color/studio_text_muted</item>
         <item name="android:statusBarColor">@color/studio_bg_top</item>
         <item name="android:navigationBarColor">@color/studio_bg_bottom</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 </resources>
