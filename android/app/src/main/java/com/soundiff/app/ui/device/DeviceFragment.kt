@@ -32,12 +32,13 @@ import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.databinding.FragmentDeviceBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Tab 1 (Device) — Lượt 2.5: loads 34 AutoEq profiles, supports search/filter/sort,
- * SharedPreferences persistence (including updates from Tab 2/Tab 3), GetContent photo picker,
+ * Tab 1 (Device) — Lượt 3.4: loads expanded AutoEq catalog asynchronously on Dispatchers.IO,
+ * supports debounced search/filter/sort, SharedPreferences persistence, GetContent photo picker,
  * and AUTO-EQ <-> ORIGINAL profile lock.
  */
 class DeviceFragment : Fragment() {
@@ -52,8 +53,10 @@ class DeviceFragment : Fragment() {
     private var currentQuery: String = ""
     private var activeToast: Toast? = null
     private var isUpdatingSwitchUi = false
+    private var isLoadingCatalog = false
     private var renderedPhotoHeadphoneId: String? = null
     private var statePersistJob: Job? = null
+    private var filterJob: Job? = null
 
     private val photoPickerLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -94,7 +97,7 @@ class DeviceFragment : Fragment() {
         super.onViewStateRestored(savedInstanceState)
         // Re-sync search query after Android restores EditText text (e.g., on VI/EN or L/D recreation).
         currentQuery = binding.tab1EtSearch.text?.toString().orEmpty()
-        refreshHeadphoneList()
+        scheduleFilterRefresh(debounceMs = 0L)
 
         // Sync switch without firing listener during restoration, then attach real EqStateHolder listener.
         binding.tab1SwitchEq.setOnCheckedChangeListener(null)
@@ -137,16 +140,8 @@ class DeviceFragment : Fragment() {
 
     private fun loadInitialHeadphoneState() {
         val ctx = requireContext()
-        allHeadphones = HeadphoneRepository.loadHeadphones(ctx)
-
+        val appCtx = ctx.applicationContext
         val currentState = EqStateHolder.state.value
-        val selected = currentState.selectedHeadphone
-            ?.takeIf { active -> allHeadphones.any { it.id == active.id } }
-            ?: HeadphoneRepository.getSavedHeadphoneId(ctx)?.let { savedId ->
-                allHeadphones.firstOrNull { it.id == savedId }
-            }
-            ?: allHeadphones.firstOrNull()
-
         val hasInitializedRepo = currentState.headphones.isNotEmpty()
         val listeningContext = if (hasInitializedRepo) {
             currentState.context
@@ -159,24 +154,63 @@ class DeviceFragment : Fragment() {
             HeadphoneRepository.getSavedEqEnabled(ctx)
         }
 
-        EqStateHolder.update {
-            it.copy(
-                headphones = allHeadphones,
-                selectedHeadphone = selected,
-                context = listeningContext,
-                eqEnabled = eqEnabled
-            )
-        }
-
-        if (selected != null && HeadphoneRepository.getSavedHeadphoneId(ctx) == null) {
-            HeadphoneRepository.saveSelectedHeadphoneId(ctx, selected.id)
+        if (!hasInitializedRepo) {
+            EqStateHolder.update {
+                it.copy(context = listeningContext, eqEnabled = eqEnabled)
+            }
         }
 
         updateFilterButtonStyles()
         updateSortButtonUi()
         updateEqModeUi(eqEnabled, listeningContext)
-        renderHeadphonePhoto(selected)
-        refreshHeadphoneList()
+
+        val cached = HeadphoneRepository.cachedHeadphonesOrNull()
+        if (cached != null && cached.isNotEmpty()) {
+            allHeadphones = cached
+            isLoadingCatalog = false
+            applyLoadedCatalog(ctx, cached)
+            return
+        }
+
+        isLoadingCatalog = true
+        binding.tab1TvEmptyList.visibility = View.GONE
+        renderHeadphonePhoto(currentState.selectedHeadphone)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val loaded = HeadphoneRepository.loadHeadphonesAsync(appCtx)
+            if (_binding == null) return@launch
+            allHeadphones = loaded
+            isLoadingCatalog = false
+            applyLoadedCatalog(appCtx, loaded)
+        }
+    }
+
+    private fun applyLoadedCatalog(ctx: Context, loaded: List<HeadphoneProfile>) {
+        val currentState = EqStateHolder.state.value
+        val savedId = HeadphoneRepository.getSavedHeadphoneId(ctx)
+        val selected = currentState.selectedHeadphone
+            ?.takeIf { active -> loaded.any { it.id == active.id } }
+            ?: savedId?.let { id -> loaded.firstOrNull { it.id == id } }
+            ?: loaded.firstOrNull()
+
+        EqStateHolder.update { latest ->
+            val resolvedSelected = latest.selectedHeadphone
+                ?.takeIf { active -> loaded.any { it.id == active.id } }
+                ?: selected
+            val shouldLoadDefaultCurve = !latest.hasUserEditedCustomEq &&
+                latest.proOffsets.contentEquals(EqUiState.DEFAULT_PRO_OFFSETS)
+            latest.withSelectedHeadphone(
+                headphone = resolvedSelected,
+                applyCurveToCustom = shouldLoadDefaultCurve
+            ).copy(headphones = loaded)
+        }
+
+        if (selected != null && savedId == null) {
+            HeadphoneRepository.saveSelectedHeadphoneId(ctx, selected.id)
+        }
+
+        renderHeadphonePhoto(EqStateHolder.state.value.selectedHeadphone)
+        scheduleFilterRefresh(debounceMs = 0L)
     }
 
     private fun setupControls() {
@@ -208,7 +242,7 @@ class DeviceFragment : Fragment() {
                 if (currentFilter != filterMode) {
                     currentFilter = filterMode
                     updateFilterButtonStyles()
-                    refreshHeadphoneList()
+                    scheduleFilterRefresh(debounceMs = 0L)
                 }
             }
         }
@@ -220,7 +254,7 @@ class DeviceFragment : Fragment() {
                 HeadphoneSort.NAME_ZA -> HeadphoneSort.DEFAULT
             }
             updateSortButtonUi()
-            refreshHeadphoneList()
+            scheduleFilterRefresh(debounceMs = 0L)
             val sortLabelRes = when (currentSort) {
                 HeadphoneSort.DEFAULT -> R.string.tab1_sort_default
                 HeadphoneSort.NAME_AZ -> R.string.tab1_sort_az
@@ -233,13 +267,14 @@ class DeviceFragment : Fragment() {
             val nextQuery = editable?.toString().orEmpty()
             if (currentQuery != nextQuery) {
                 currentQuery = nextQuery
-                refreshHeadphoneList()
+                scheduleFilterRefresh(debounceMs = SEARCH_DEBOUNCE_MS)
             }
         }
 
         binding.tab1EtSearch.setOnEditorActionListener { view, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
                 hideKeyboard(view)
+                scheduleFilterRefresh(debounceMs = 0L)
                 true
             } else {
                 false
@@ -299,7 +334,7 @@ class DeviceFragment : Fragment() {
 
     private fun onHeadphoneSelected(headphone: HeadphoneProfile) {
         HeadphoneRepository.saveSelectedHeadphoneId(requireContext(), headphone.id)
-        EqStateHolder.update { it.copy(selectedHeadphone = headphone) }
+        EqStateHolder.update { it.withSelectedHeadphone(headphone, applyCurveToCustom = true) }
         showToast(getString(R.string.tab1_toast_loaded_hp, headphone.name))
     }
 
@@ -334,16 +369,37 @@ class DeviceFragment : Fragment() {
         }
     }
 
-    private fun refreshHeadphoneList() {
-        val filtered = HeadphoneRepository.filterAndSort(
-            source = allHeadphones,
-            query = currentQuery,
-            filter = currentFilter,
-            sort = currentSort
-        )
-        val activeId = EqStateHolder.state.value.selectedHeadphone?.id
-        headphoneAdapter.submitData(filtered, activeId)
-        binding.tab1TvEmptyList.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+    private fun scheduleFilterRefresh(debounceMs: Long) {
+        filterJob?.cancel()
+        val source = allHeadphones
+        if (source.isEmpty()) {
+            headphoneAdapter.submitData(emptyList(), EqStateHolder.state.value.selectedHeadphone?.id)
+            binding.tab1TvEmptyList.visibility = if (isLoadingCatalog) View.GONE else View.VISIBLE
+            return
+        }
+
+        val querySnapshot = currentQuery
+        val filterSnapshot = currentFilter
+        val sortSnapshot = currentSort
+        val shouldDebounce = debounceMs > 0L && source.size > DEBOUNCE_THRESHOLD
+
+        filterJob = viewLifecycleOwner.lifecycleScope.launch {
+            if (shouldDebounce) {
+                delay(debounceMs)
+            }
+            val filtered = withContext(Dispatchers.Default) {
+                HeadphoneRepository.filterAndSort(
+                    source = source,
+                    query = querySnapshot,
+                    filter = filterSnapshot,
+                    sort = sortSnapshot
+                )
+            }
+            if (_binding == null) return@launch
+            val activeId = EqStateHolder.state.value.selectedHeadphone?.id
+            headphoneAdapter.submitData(filtered, activeId)
+            binding.tab1TvEmptyList.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+        }
     }
 
     private fun updateEqModeUi(eqEnabled: Boolean, activeContext: ListeningContext) {
@@ -441,6 +497,8 @@ class DeviceFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        filterJob?.cancel()
+        filterJob = null
         activeToast?.cancel()
         activeToast = null
         renderedPhotoHeadphoneId = null
@@ -450,5 +508,7 @@ class DeviceFragment : Fragment() {
     companion object {
         private const val KEY_FILTER = "tab1_filter"
         private const val KEY_SORT = "tab1_sort"
+        private const val DEBOUNCE_THRESHOLD = 200
+        private const val SEARCH_DEBOUNCE_MS = 180L
     }
 }

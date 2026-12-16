@@ -12,13 +12,13 @@
 | Trong phạm vi (In-Scope — Phải làm) | Ngoài phạm vi (Out-of-Scope — Không làm) |
 | :--- | :--- |
 | Mở app dùng ngay, **không bắt buộc Đăng nhập / Đăng ký** (chạy ngầm Firebase Anonymous Auth lấy `ownerUid`) | Không làm màn hình Login/Register/OTP, không làm mạng xã hội feed/comment |
-| Kho **34 mẫu tai nghe phổ biến** (AutoEq 10-band) đọc từ Firestore + fallback offline từ `assets/` | Không thu thập/crawl live từ web ngoài trong lúc chạy app |
+| Kho **6.033 mẫu tai nghe AutoEq** (`10-band FixedBandEQ` kèm `nightBands`/`streetBands`/`fpsBands`) đọc nền từ `assets/autoeq_headphones.json` | Không thu thập/crawl live từ web ngoài trong lúc chạy app |
 | Tìm kiếm, lọc theo loại (`Nhét tai`, `TWS`, `Chụp tai`) + sắp xếp A–Z, tự hiển thị ảnh tai nghe từ Cloud, lưu tai nghe mặc định (`SharedPreferences`) | Không tự động đo tai nghe bằng micro |
 | **4 Chế độ Profile Nghe:** *Tùy chỉnh (lấy thông số từ Tab 2), Ban đêm, Ngoài phố, FPS* | Không dùng cảm biến GPS/Camera để tự đoán ngữ cảnh |
 | Trình phát **3–4 bài nhạc mẫu (`res/raw/`, giữ nguyên tên bài khi đổi ngôn ngữ)** + thanh tua (Seekbar) + **Chọn nhạc MP3/FLAC từ máy** (`GetContent("audio/*")`) trong Ngăn kéo Trình phát | Không tích hợp API nghe nhạc trực tuyến của Spotify/Zing MP3 |
 | Bảng EQ 2 chế độ hiển thị: **Cơ bản (3 cần)** và **Nâng cao (5 hoặc 10 cần + BassBoost + Virtualizer)** | Không làm EQ >10 dải (15–31 band) |
 | Nút so sánh tức thì **Âm gốc ↔ Auto-EQ** + **Visualizer** (kèm xin quyền `RECORD_AUDIO`) | Không can thiệp mặc định toàn hệ thống ở bản MVP (chỉ thêm công tắc *Ứng dụng ngoài / Thử nghiệm* nếu còn dư thời gian) |
-| **Trắc nghiệm Đo gu A/B 5 bước** (*Sub-Bass -> Vocal -> Treble -> Không gian/Air -> Cân bằng V-Shape*) | — |
+| **Trắc nghiệm Đo gu A/B 10 bước (-12..+12 dB)** (*Sub-Bass -> Mid-Bass -> Warmth -> Vocal -> Clarity -> Sibilance -> Air -> Soundstage -> V-Shape -> Tilt*) | — |
 | **Trợ lý AI chỉnh EQ** (Gemini API trả JSON + bộ từ khóa offline dự phòng) | Không tự huấn luyện model Deep Learning riêng |
 | Lưu Preset gom thành **Folder theo từng tai nghe** + **Đồng bộ Cloud (`Sync Code` khôi phục toàn bộ)** + **Chia sẻ (`Share Code` 6 ký tự chữ/số ngẫu nhiên)** qua Firestore | Không làm thanh toán hay quảng cáo |
 
@@ -60,8 +60,8 @@
   1. **Tầng Hero Showcase (phía trên, ngoài Sheet):** Nằm liền mạch cùng chữ `SOUNDIFF`, bên trái hiển thị trạng thái `ĐÃ KẾT NỐI · AUTO-EQ` (`ĐÃ KẾT NỐI · ORIGINAL` khi tắt EQ) + tên tai nghe thoáng hết chiều ngang, bên phải cân giữa là **công tắc gạt Bật/Tắt EQ (không nền, trượt mượt)**; **ảnh từng tai nghe tách nền sẵn (PNG trong suốt không khung viền cứng) nổi trên vòng sóng âm** và cụm **4 Chế độ Profile nghe** (*Tùy chỉnh [lấy từ Tab 2], Ban đêm, Ngoài phố, FPS* — tối giản chỉ Icon + Tên; khi công tắc đang tắt thì nút đang chọn chuyển xám mờ nhẹ & khóa tùy chỉnh).
   2. **Tầng Finder Sheet (ở đáy, tràn 2 cạnh `BottomSheet`):** Mặc định thu gọn chỉ gồm thanh **"Tìm & đổi tai nghe khác (34 mẫu)"**, Mini Player (kèm **thanh tua seekbar** & giữ nguyên tên bài hát khi đổi VI/EN) và Đảo đáy xám kính mờ trong suốt; khi bung mở sẽ **đổ mờ `blur` toàn bộ phần nền & Hero Showcase phía sau**, hiển thị ô tìm kiếm, nút **sắp xếp A–Z**, chip phân loại (`Tất cả`, `Nhét tai`, `TWS`, `Chụp tai`) và danh sách 34 tai nghe (`RecyclerView`, tên dài rút gọn `...` không đè badge `Đang dùng`, nút **`Chọn`** bọc pill nhạt).
 - **Luồng thao tác:**
-  - Chọn 1 tai nghe -> cập nhật `baseHeadphoneBands` trong `EqStateHolder`, lưu `my_headphone_id` vào `SharedPreferences`, hiển thị Toast *"Đã áp dụng Auto-EQ cho [Tên]"*.
-  - Bấm chọn Ngữ cảnh -> cập nhật `contextOffset` trong `EqStateHolder` -> tự động áp dụng vào `AudioEngine` đang phát.
+  - Chọn 1 tai nghe -> nạp thẳng `to5BandGains()` vào `proOffsets`/`basicOffsets` trong `EqStateHolder` (ở chế độ `Tùy chỉnh`) để thanh trượt Tab 2 khớp trực tiếp đường cong tai nghe, lưu `my_headphone_id` vào `SharedPreferences`, hiển thị Toast *"Đã áp dụng Auto-EQ cho [Tên]"*.
+  - Bấm chọn Ngữ cảnh -> chuyển giữa `Tùy chỉnh` (dùng trực tiếp thanh trượt Tab 2) và 3 Profile tự động (`Ban đêm`, `Ngoài phố`, `FPS` dùng `bandsForContext` theo graph gốc từng tai nghe, khóa chỉnh tay ở Tab 2 kèm banner *"Mở Tùy chỉnh"*).
 
 ### Màn hình 3 — Tab 2 (Cơ bản): Bộ xử lý EQ Trực quan (`fragment_eq.xml`)
 - **Thành phần UI (rộng thoáng hơn nhờ gộp Bypass thành công tắc góc phải trên):**
@@ -73,19 +73,19 @@
 
 ### Màn hình 3b — Tab 2 (Nâng cao): Bảng EQ Chi tiết (`fragment_eq.xml` - chế độ Nâng cao)
 - **Thành phần UI:** Giữ nguyên Header, đồ thị đường cong **5 điểm** & Bottom Dock (Mini Player có seekbar & Đảo đáy); bên trong Card EQ hiển thị:
-  1. **5 thanh kéo tần số dọc (`60 / 230 / 910 / 3.6k / 14k`)** hành trình cao (`~98px`), nút kéo `20px` và **vạch mốc `0 dB` ở vị trí 50%**.
-  2. Thanh **Tăng âm trầm** (`Bass Boost`, `0..100%`) và **Âm thanh vòm** (`Virtualizer`, `0..100%`).
+  1. **5 thanh kéo tần số (`60 / 230 / 910 / 3.6k / 14k`)** đồng bộ hai chiều với 3 thanh Cơ bản + nút **Auto Negative EQ (0 dB)** tự hạ đỉnh dương về ngưỡng trần `0.0 dB` chống vỡ tiếng.
+  2. Thanh **Tăng âm trầm** (`Bass Boost`, `0..100%`) và **Âm thanh vòm** (`Virtualizer`, `0..100%`), chạy qua `DynamicsProcessing` (API 28+) có **Auto Makeup Gain (`setInputGainAllChannelsTo`)** giữ độ lớn đồng đều khi bật/tắt EQ kèm **Limiter (`-0.1 dB`, `ratio 10:1`)**.
   3. Mục **"Nhạc máy"** và công tắc **"Ứng dụng ngoài (Hướng 1 — Session 0)"** được gom gọn trong **Ngăn kéo Trình phát** (mở từ Mini Player, tự tạm dừng nhạc mẫu khi bật và khởi chạy `EqForegroundService` giữ `audioSessionId = 0`).
-- **Luồng đồng bộ:** Kéo ở Cơ bản hay Nâng cao đều cập nhật chung vào `userAdjustOffset` của `EqStateHolder`.
+- **Luồng đồng bộ:** Ở `Tùy chỉnh`, kéo Cơ bản hay Nâng cao đều cập nhật trực tiếp lên `proOffsets` (không cộng ngầm thêm lớp `base * 0.5`). Khi đang bật Profile tự động, khu vực thanh trượt tự làm mờ/khóa và hiện banner chuyển nhanh về `Tùy chỉnh`.
 
-### Màn hình 4 — Trắc nghiệm Đo gu A/B 5 bước (`activity_sound_test.xml`)
-- **Thành phần UI:** Thanh tiến độ **5 bước (`1/5 -> 5/5`)** (*1. Lực Âm Trầm 60Hz → 2. Giọng Hát 910Hz → 3. Độ Sáng 3.6kHz → 4. Không Gian/Độ Thoáng 14kHz → 5. Gu Cân Bằng V-Shape*), tiêu đề bước, **1 nút Play/Pause duy nhất trên thanh nhạc thử**, 2 thẻ lớn dùng **chữ cái `A` và `B` rõ nét ở ô icon bên trái** (thẻ chọn hiện sóng âm động), kèm **2 nút tinh chỉnh nhanh `-1.0 dB` (Nhẹ hơn) / `+1.0 dB` (Mạnh hơn)** cho Mẫu B và bộ tổng hợp Web Audio / AudioTrack thay đổi độ khuếch đại thực theo mức `0.5..6.0 dB`.
+### Màn hình 4 — Trắc nghiệm Đo gu A/B 10 bước (`activity_sound_test.xml`)
+- **Thành phần UI:** Thanh tiến độ **10 bước (`1/10 -> 10/10`)** phủ đủ các dải *Sub-Bass 60Hz, Mid-Bass 230Hz, Warmth, Vocal 910Hz, Clarity 3.6kHz, Sibilance 6–8kHz, Air 14kHz, Soundstage, V-Shape, Tilt*, tiêu đề bước, **1 nút Play/Pause duy nhất**, 2 thẻ **`A` và `B`**, kèm thanh kéo & nút **`-1.0 dB` / `+1.0 dB`** cho Mẫu B trong khoảng **`-12.0..+12.0 dB`** phát qua **`SoundTestAudioPlayer` độc lập** (có Auto Makeup Gain và tự động bypass Session 0 khi mở màn hình).
 - **Luồng xử lý:**
-  - Chọn A hoặc B (tùy chỉnh nhanh mức B `-1/+1 dB` trong khoảng `+0.5..+6.0 dB`), bấm *Áp dụng* ở bước `5/5` -> cộng dồn cả 5 câu trả lời vào 3-band & 5-band `EqStateHolder` và quay về Tab 2.
+  - Chọn A hoặc B (tinh chỉnh mức B `-12..+12 dB`), bấm *Áp dụng* ở bước `10/10` -> **ghi đè sạch** cấu hình vào cả 3-band & 5-band `EqStateHolder` (tự chuyển về `Tùy chỉnh`) và quay về Tab 2.
 
 ### Màn hình 5 — Popup `AI & Preset` (`dialog_ai_preset.xml`)
-- **Thành phần UI:** Ô nhập mô tả tiếng Việt/EN có **nút Gửi (mũi tên)** ở góc phải bên trong ô nhập, **4 chip gợi ý bấm nhanh thích ứng theo tai nghe & môi trường (`AiPromptContext`)**, **danh sách dọc cuộn (`max-height ~154px`, hiện Tên Preset + Mô tả ngắn + Badge dB)** chứa trọn bộ Preset có sẵn kiểu Wavelet (*Mặc định 0dB, Bass Mạnh, Rõ Giọng, V-Shape Sôi Động, Acoustic / Bolero, Êm Tai Nghe Lâu, Sáng Chi Tiết, FPS Gaming*), khung hiển thị tên **Preset nền AI vừa khớp + badge `Gemini AI` / `Offline` + so sánh 5 dải dB Trước -> Sau + giải thích đa dải**, nút **"Gợi ý khác"**, nút **"Áp dụng"**.
-- **Luồng xử lý:** Lượt 3.1 chạy **bộ phân tích từ khóa đa chiều offline** trong `AiEqAdvisor.kt` + ngữ cảnh `AiPromptContext.kt`; sang Lượt 3.2 gọi Gemini REST API qua `GeminiEqClient.kt` lấy JSON (`basePresetId`, `adjustmentsDb` giới hạn `[-8, +8]` dB + `explanation`); nếu mất mạng hoặc lỗi JSON -> tự động fallback về bộ offline. Người dùng cũng có thể bấm chọn trực tiếp bất kỳ Preset nào trong danh sách dọc rồi bấm *Áp dụng*.
+- **Thành phần UI:** Ô nhập mô tả tiếng Việt/EN có nút Gửi, **3 chip Tình trạng phần cứng (`Nguyên bản (Zin)` / `Mất lưới lọc / Mod` / `Eartips Foam`)**, **4 chip gợi ý bấm nhanh thích ứng theo tai nghe & môi trường (`AiPromptContext`)**, danh sách dọc 8 Preset kiểu Wavelet, khung **Preset nền AI vừa khớp + badge `Gemini AI` / `Offline` + bảng so sánh 5 dải dB Trước -> Sau (đối chiếu đúng với `baselineGainsDb` của preset nền hoặc `EQ hiện tại`) + lời giải thích đồng bộ dấu `+/-`**, nút **"Gợi ý khác"**, nút **"Áp dụng"**.
+- **Luồng xử lý:** Gọi Gemini REST API (`gemini-4-hydrogen`, tự dự phòng `gemini-3.5-flash-lite` khi bận/404/429) đọc key từ Firestore `appConfig/ai` (hoặc `local.properties`), lấy JSON (`basePresetId`, `adjustmentsDb` trong `[-8, +8]` dB, `explanation`); nếu mất mạng/lỗi -> tự động fallback về bộ từ khóa Offline (có tính thêm bù trừ `HardwareModTag`). Người dùng cũng có thể chọn trực tiếp Preset trong danh sách dọc rồi bấm *Áp dụng*.
 
 ### Màn hình 6 — Tab 3: Kho lưu & Đồng bộ Cloud (`fragment_presets.xml`)
 - **Thành phần UI:**
