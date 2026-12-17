@@ -3,43 +3,66 @@
     android:id="@+id/aiPresetRow"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:orientation="vertical"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/bg_tab3_preset_normal"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
     android:paddingHorizontal="12dp"
-    android:paddingVertical="8dp">
+    android:paddingVertical="9dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
         <TextView
             android:id="@+id/tvAiPresetName"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textSize="15sp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/studio_text"
+            android:textSize="13sp"
             android:textStyle="bold" />
+
         <TextView
-            android:id="@+id/tvAiPresetSelected"
-            android:layout_width="wrap_content"
+            android:id="@+id/tvAiPresetDescription"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="✓"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/studio_text_muted"
+            android:textSize="11sp" />
     </LinearLayout>
 
     <TextView
-        android:id="@+id/tvAiPresetDescription"
-        android:layout_width="match_parent"
+        android:id="@+id/tvAiPresetGains"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingTop="2dp"
-        android:textSize="12sp" />
+        android:background="@drawable/bg_tab3_mini_act_normal"
+        android:fontFamily="monospace"
+        android:maxLines="1"
+        android:paddingHorizontal="7dp"
+        android:paddingVertical="3dp"
+        android:textColor="@color/studio_accent"
+        android:textSize="10sp"
+        android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/tvAiPresetGains"
-        android:layout_width="match_parent"
+        android:id="@+id/tvAiPresetSelected"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingTop="4dp"
-        android:textSize="11sp" />
+        android:layout_marginStart="6dp"
+        android:text="✓"
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
 </LinearLayout>

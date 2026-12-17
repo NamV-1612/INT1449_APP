@@ -1,145 +1,293 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="96dp"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:orientation="vertical">
 
+        <!-- Preserved subtle/hidden legacy bindings -->
         <TextView
             android:id="@+id/tab3_tv_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/nav_presets"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tab3_tv_current_headphone"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
-
-        <TextView
-            android:id="@+id/tab3_tv_sync_label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/tab3_sync_label"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/tab3_tv_sync_code"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/tab3_sync_note" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/tab3_btn_copy_sync"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minWidth="0dp"
-                android:text="@string/tab3_copy_code" />
-
-            <Button
-                android:id="@+id/tab3_btn_change_sync"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minWidth="0dp"
-                android:text="@string/tab3_change_sync" />
-        </LinearLayout>
-
-        <Button
-            android:id="@+id/tab3_btn_own_vault"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/tab3_own_vault" />
-
-        <TextView
-            android:id="@+id/tab3_tv_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:text="@string/tab3_cloud_pending" />
+            android:text="@string/nav_presets"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/tab3_tv_code_label"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
             android:labelFor="@id/tab3_edit_code"
-            android:text="@string/tab3_code_label" />
+            android:text="@string/tab3_code_label"
+            android:visibility="gone" />
 
+        <!-- 1. Studio Sync Header (directly on Studio gradient canvas) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <EditText
-                android:id="@+id/tab3_edit_code"
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
                 android:layout_weight="1"
-                android:hint="@string/tab3_code_hint"
-                android:imeOptions="actionDone"
-                android:inputType="textCapCharacters|textNoSuggestions"
-                android:minHeight="48dp"
-                android:singleLine="true" />
+                android:orientation="vertical">
 
-            <Button
-                android:id="@+id/tab3_btn_download"
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/tab3_status_dot"
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_status_dot" />
+
+                    <TextView
+                        android:id="@+id/tab3_tv_sync_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.04"
+                        android:maxLines="1"
+                        android:text="@string/tab3_cloud_live"
+                        android:textColor="@color/studio_text_muted"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tab3_tv_sync_code"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.06"
+                    android:maxLines="1"
+                    android:text="NAM-2026"
+                    android:textColor="@color/studio_text"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:text="@string/tab3_sync_note"
+                    android:textColor="@color/studio_text_muted"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tab3_btn_copy_sync"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/tab3_copy_code"
+                android:elevation="2dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                app:backgroundTint="@color/studio_card"
+                app:cornerRadius="11dp"
+                app:icon="@drawable/ic_tab3_copy"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="15dp"
+                app:iconTint="@color/studio_text_muted"
+                app:strokeColor="@color/studio_sheet_stroke"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tab3_btn_change_sync"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/tab3_change_sync"
+                android:elevation="2dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                app:backgroundTint="@color/studio_card"
+                app:cornerRadius="11dp"
+                app:icon="@drawable/ic_tab3_edit"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="15dp"
+                app:iconTint="@color/studio_text"
+                app:strokeColor="@color/studio_sheet_stroke"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tab3_btn_own_vault"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/tab3_download" />
+                android:layout_height="36dp"
+                android:contentDescription="@string/tab3_own_vault"
+                android:elevation="2dp"
+                android:fontFamily="monospace"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="11dp"
+                android:text="@string/tab3_own_vault_pill"
+                android:textAllCaps="true"
+                android:textColor="@color/studio_accent"
+                android:textSize="10.5sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/studio_card"
+                app:cornerRadius="999dp"
+                app:strokeColor="@color/studio_sheet_stroke"
+                app:strokeWidth="1dp" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/tab3_btn_save"
+        <TextView
+            android:id="@+id/tab3_tv_current_headphone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/tab3_save_current" />
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/studio_accent"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
 
+        <TextView
+            android:id="@+id/tab3_tv_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/tab3_cloud_pending"
+            android:textColor="@color/studio_text_muted"
+            android:textSize="11sp" />
+
+        <!-- 2. Share / Sync Code Input Card + Accent Import Button -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_top_pill"
+                android:elevation="2dp">
+
+                <EditText
+                    android:id="@+id/tab3_edit_code"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@null"
+                    android:hint="@string/tab3_code_hint"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:maxLines="1"
+                    android:paddingHorizontal="13dp"
+                    android:singleLine="true"
+                    android:textColor="@color/studio_text"
+                    android:textColorHint="@color/studio_text_muted"
+                    android:textSize="12.5sp" />
+            </FrameLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tab3_btn_download"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="15dp"
+                android:text="@string/tab3_download"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/studio_accent"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+
+        <!-- 3. Save Current Preset CTA Button (Charcoal Slate #4A4E57 / #393E4A) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tab3_btn_save"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="0dp"
+            android:text="@string/tab3_save_current"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/studio_slate"
+            app:cornerRadius="14dp" />
+
+        <!-- 4. Foldered Presets List -->
         <TextView
             android:id="@+id/tab3_tv_presets_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="16sp"
+            android:layout_marginTop="14dp"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.06"
+            android:textAllCaps="true"
+            android:textColor="@color/studio_text_muted"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tab3_tv_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_tab3_input_14"
+            android:gravity="center"
+            android:padding="18dp"
             android:text="@string/tab3_empty"
+            android:textColor="@color/studio_text_muted"
+            android:textSize="12.5sp"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/tab3_rv_presets"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:nestedScrollingEnabled="false" />
+            android:layout_marginTop="4dp"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
+            android:paddingBottom="12dp" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

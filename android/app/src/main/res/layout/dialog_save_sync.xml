@@ -1,43 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:paddingHorizontal="22dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="10dp">
 
     <TextView
         android:id="@+id/tab3_tv_save_headphone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp" />
+        android:layout_marginBottom="10dp"
+        android:fontFamily="monospace"
+        android:textColor="@color/studio_accent"
+        android:textSize="11.5sp"
+        android:textStyle="bold" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:labelFor="@id/tab3_edit_name"
-        android:text="@string/tab3_name_label" />
+        android:text="@string/tab3_name_label"
+        android:textColor="@color/studio_text_muted"
+        android:textSize="11.5sp"
+        android:textStyle="bold" />
 
-    <EditText
-        android:id="@+id/tab3_edit_name"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/tab3_name_hint"
-        android:imeOptions="actionDone"
-        android:inputType="textCapSentences"
-        android:maxLength="60"
-        android:minHeight="48dp"
-        android:singleLine="true" />
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_tab3_input_14">
+
+        <EditText
+            android:id="@+id/tab3_edit_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@null"
+            android:hint="@string/tab3_name_hint"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:maxLength="60"
+            android:minHeight="46dp"
+            android:paddingHorizontal="13dp"
+            android:singleLine="true"
+            android:textColor="@color/studio_text"
+            android:textColorHint="@color/studio_text_muted"
+            android:textSize="13.5sp" />
+    </FrameLayout>
 
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/tab3_switch_cloud"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:minHeight="48dp"
-        android:text="@string/tab3_cloud_toggle" />
+        android:layout_marginTop="14dp"
+        android:minHeight="44dp"
+        android:text="@string/tab3_cloud_toggle"
+        android:textColor="@color/studio_text"
+        android:textSize="12.5sp"
+        android:textStyle="bold"
+        android:thumb="@drawable/bg_master_switch_thumb"
+        app:showText="false"
+        app:switchMinWidth="50dp"
+        app:thumbTint="@null"
+        app:track="@drawable/bg_master_switch_track"
+        app:trackTint="@null" />
 
     <TextView
         android:id="@+id/tab3_tv_cloud_hint"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/studio_text_muted"
+        android:textSize="11.5sp" />
 </LinearLayout>

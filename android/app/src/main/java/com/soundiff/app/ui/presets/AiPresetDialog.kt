@@ -3,14 +3,16 @@ package com.soundiff.app.ui.presets
 import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
@@ -154,6 +156,7 @@ class AiPresetDialog : DialogFragment() {
         binding.rvAiPresets.layoutManager = LinearLayoutManager(requireContext())
         binding.rvAiPresets.adapter = presetAdapter
 
+        binding.btnAiClose.setOnClickListener { dismiss() }
         binding.btnAiSend.setOnClickListener { analyze(binding.etAiDescription.text?.toString().orEmpty()) }
         binding.etAiDescription.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEND && binding.btnAiSend.isEnabled) {
@@ -175,16 +178,26 @@ class AiPresetDialog : DialogFragment() {
         }
 
         renderRecommendation()
-        return AlertDialog.Builder(requireContext()).setView(binding.root).create()
+
+        return Dialog(requireContext()).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            setContentView(binding.root)
+        }
     }
 
     override fun onStart() {
         super.onStart()
         dialog?.window?.let { window ->
-            window.setLayout(
-                (resources.displayMetrics.widthPixels * 0.94f).toInt(),
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
+            window.setBackgroundDrawableResource(android.R.color.transparent)
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            val dm = resources.displayMetrics
+            val sheetWidth = (dm.widthPixels * 0.94f).toInt()
+            val sheetHeight = (dm.heightPixels * 0.85f).toInt()
+            window.setLayout(sheetWidth, sheetHeight)
+            window.setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
+            window.attributes = window.attributes.apply {
+                y = (12f * dm.density).toInt()
+            }
         }
     }
 
@@ -319,7 +332,7 @@ class AiPresetDialog : DialogFragment() {
         if (uiState.isFromGemini) {
             binding.tvAiSourceBadge.text = getString(R.string.tab1_ai_badge_gemini)
             binding.tvAiSourceBadge.setTextColor(ContextCompat.getColor(ctx, R.color.studio_dot_green))
-            binding.tvAiSourceBadge.setBackgroundColor(ContextCompat.getColor(ctx, R.color.studio_accent_soft))
+            binding.tvAiSourceBadge.setBackgroundResource(R.drawable.bg_pick_pill)
         } else {
             binding.tvAiSourceBadge.text = getString(R.string.tab1_ai_badge_offline)
             val textColorRes = if (uiState.showFallbackNotice) {
@@ -328,7 +341,7 @@ class AiPresetDialog : DialogFragment() {
                 R.color.studio_text_muted
             }
             binding.tvAiSourceBadge.setTextColor(ContextCompat.getColor(ctx, textColorRes))
-            binding.tvAiSourceBadge.setBackgroundColor(ContextCompat.getColor(ctx, R.color.studio_card_soft))
+            binding.tvAiSourceBadge.setBackgroundResource(R.drawable.bg_search_box)
         }
 
         if (!uiState.isFromGemini && uiState.showFallbackNotice) {
@@ -449,14 +462,37 @@ private class AiPresetAdapter(
     inner class PresetViewHolder(private val row: ItemAiPresetBinding) : RecyclerView.ViewHolder(row.root) {
         fun bind(preset: CatalogPreset) {
             val context = row.root.context
+            val isSelected = preset.id == selectedId
+            val basicGains = EqUiState.computeBasicFromPro(preset.gainsDb.toFloatArray())
+
             row.tvAiPresetName.text = context.getString(preset.nameRes)
             row.tvAiPresetDescription.text = context.getString(preset.descriptionRes)
             row.tvAiPresetGains.text = context.getString(
-                R.string.tab3_ai_gain_badge,
-                *preset.gainsDb.map { String.format(Locale.US, "%+.1f", it) }.toTypedArray()
+                R.string.tab3_preset_db_badge,
+                basicGains[0],
+                basicGains[1],
+                basicGains[2]
             )
-            row.tvAiPresetSelected.visibility = if (preset.id == selectedId) TextView.VISIBLE else TextView.GONE
-            row.root.isSelected = preset.id == selectedId
+
+            val white = ContextCompat.getColor(context, R.color.white)
+            val accent = ContextCompat.getColor(context, R.color.studio_accent)
+            if (isSelected) {
+                row.aiPresetRow.setBackgroundResource(R.drawable.bg_selected_bronze)
+                row.tvAiPresetName.setTextColor(white)
+                row.tvAiPresetDescription.setTextColor(ContextCompat.getColor(context, R.color.studio_sel_muted))
+                row.tvAiPresetGains.setBackgroundResource(R.drawable.bg_sel_pill)
+                row.tvAiPresetGains.setTextColor(white)
+                row.tvAiPresetSelected.visibility = TextView.VISIBLE
+            } else {
+                row.aiPresetRow.setBackgroundResource(R.drawable.bg_tab3_preset_normal)
+                row.tvAiPresetName.setTextColor(ContextCompat.getColor(context, R.color.studio_text))
+                row.tvAiPresetDescription.setTextColor(ContextCompat.getColor(context, R.color.studio_text_muted))
+                row.tvAiPresetGains.setBackgroundResource(R.drawable.bg_tab3_mini_act_normal)
+                row.tvAiPresetGains.setTextColor(accent)
+                row.tvAiPresetSelected.visibility = TextView.GONE
+            }
+
+            row.root.isSelected = isSelected
             row.root.setOnClickListener { onClick(preset) }
         }
     }

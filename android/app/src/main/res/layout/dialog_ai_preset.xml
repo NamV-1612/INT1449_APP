@@ -1,532 +1,758 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:fillViewport="true"
-    android:overScrollMode="ifContentScrolls">
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tab3_sheet_28"
+    android:elevation="12dp"
+    android:orientation="vertical"
+    android:paddingHorizontal="18dp"
+    android:paddingTop="15dp"
+    android:paddingBottom="15dp">
+
+    <!-- 1. Fixed Top Header + Hardware Mod Chips + Prompt Input + Quick Chips -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_brand_wave_box">
+
+            <ImageView
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_tab3_spark"
+                app:tint="@color/studio_accent" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/tab3_ai_title"
+            android:textColor="@color/studio_text"
+            android:textSize="17.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvAiSourceBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_pick_pill"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="4dp"
+            android:text="@string/tab1_ai_badge_offline"
+            android:textColor="@color/studio_text_muted"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnAiClose"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_search_box"
+            android:clickable="true"
+            android:contentDescription="@string/tab3_ai_close_cd"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_chevron_down"
+            app:tint="@color/studio_text_muted" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvAiContextSummary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/studio_text_muted"
+        android:textSize="11.5sp" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupAiHardware"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:contentDescription="@string/tab1_ai_mod_label"
+        app:chipSpacingHorizontal="6dp"
+        app:chipSpacingVertical="2dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAiModStock"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="@string/tab1_ai_mod_stock"
+            android:textSize="10.5sp"
+            app:chipCornerRadius="999dp"
+            app:chipEndPadding="6dp"
+            app:chipMinHeight="28dp"
+            app:chipMinTouchTargetSize="32dp"
+            app:chipStartPadding="6dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAiModNoFilter"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab1_ai_mod_nofilter"
+            android:textSize="10.5sp"
+            app:chipCornerRadius="999dp"
+            app:chipEndPadding="6dp"
+            app:chipMinHeight="28dp"
+            app:chipMinTouchTargetSize="32dp"
+            app:chipStartPadding="6dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAiModFoam"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab1_ai_mod_foam"
+            android:textSize="10.5sp"
+            app:chipCornerRadius="999dp"
+            app:chipEndPadding="6dp"
+            app:chipMinHeight="28dp"
+            app:chipMinTouchTargetSize="32dp"
+            app:chipStartPadding="6dp" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <!-- Single-row rounded 14dp Prompt Input + Send Button -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_tab3_input_14"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingVertical="5dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="6dp">
+
+        <EditText
+            android:id="@+id/etAiDescription"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="@string/tab3_ai_input_hint"
+            android:imeOptions="actionSend"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLines="2"
+            android:minHeight="36dp"
+            android:textColor="@color/studio_text"
+            android:textColorHint="@color/studio_text_muted"
+            android:textSize="12.5sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAiSend"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="11dp"
+            android:text="@string/tab3_ai_send"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/studio_accent"
+            app:cornerRadius="10dp"
+            app:icon="@drawable/ic_tab3_send"
+            app:iconGravity="textEnd"
+            app:iconPadding="4dp"
+            app:iconSize="13dp"
+            app:iconTint="@color/white" />
+    </LinearLayout>
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupAiSuggestions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:contentDescription="@string/tab3_ai_quick_suggestions"
+        app:chipSpacingHorizontal="6dp"
+        app:chipSpacingVertical="2dp">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAiBass"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="false"
+            android:text="@string/tab3_ai_chip_bass"
+            android:textSize="10.5sp"
+            app:chipCornerRadius="999dp"
+            app:chipEndPadding="6dp"
+            app:chipMinHeight="28dp"
+            app:chipMinTouchTargetSize="32dp"
+            app:chipStartPadding="6dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAiVocal"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="false"
+            android:text="@string/tab3_ai_chip_vocal"
+            android:textSize="10.5sp"
+            app:chipCornerRadius="999dp"
+            app:chipEndPadding="6dp"
+            app:chipMinHeight="28dp"
+            app:chipMinTouchTargetSize="32dp"
+            app:chipStartPadding="6dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAiComfort"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="false"
+            android:text="@string/tab3_ai_chip_comfort"
+            android:textSize="10.5sp"
+            app:chipCornerRadius="999dp"
+            app:chipEndPadding="6dp"
+            app:chipMinHeight="28dp"
+            app:chipMinTouchTargetSize="32dp"
+            app:chipStartPadding="6dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAiGaming"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="false"
+            android:text="@string/tab3_ai_chip_gaming"
+            android:textSize="10.5sp"
+            app:chipCornerRadius="999dp"
+            app:chipEndPadding="6dp"
+            app:chipMinHeight="28dp"
+            app:chipMinTouchTargetSize="32dp"
+            app:chipStartPadding="6dp" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <LinearLayout
+        android:id="@+id/llAiLoading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:id="@+id/progressAiLoading"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminate="true" />
+
+        <TextView
+            android:id="@+id/tvAiLoadingStatus"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/tab1_ai_loading"
+            android:textColor="@color/studio_accent"
+            android:textSize="11.5sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvAiFallbackNotice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_tab3_input_14"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="7dp"
+        android:text="@string/tab1_ai_fallback_notice"
+        android:textColor="@color/studio_dot_warn"
+        android:textSize="11sp"
+        android:visibility="gone" />
+
+    <!-- 2. Scrollable Middle Area (bounded cleanly so bottom bar never gets clipped) -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.05"
+                android:text="@string/tab3_ai_catalog_heading"
+                android:textAllCaps="true"
+                android:textColor="@color/studio_text_muted"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvAiPresets"
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:layout_marginTop="5dp"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="true"
+                android:overScrollMode="ifContentScrolls" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="4dp"
+                app:cardBackgroundColor="@color/studio_card_soft"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/studio_hairline"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.04"
+                        android:text="@string/tab3_ai_match_heading"
+                        android:textAllCaps="true"
+                        android:textColor="@color/studio_accent"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvAiMatchedPreset"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:textColor="@color/studio_text"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvAiMatchedGains"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/studio_text_muted"
+                        android:textSize="10.5sp" />
+
+                    <TextView
+                        android:id="@+id/tvAiCompareHeading"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:text="@string/tab1_ai_compare_heading"
+                        android:textColor="@color/studio_text"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.1"
+                            android:text="@string/tab1_ai_col_band"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="10.5sp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:text="@string/tab1_ai_col_before"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="10.5sp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:text="@string/tab1_ai_col_after"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="10.5sp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.9"
+                            android:gravity="end"
+                            android:text="@string/tab1_ai_col_delta"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="10.5sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="4dp"
+                        android:background="@color/studio_hairline" />
+
+                    <!-- 60 Hz -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingVertical="2dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.1"
+                            android:fontFamily="monospace"
+                            android:text="@string/tab1_ai_freq_60"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand60Before"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand60After"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand60Delta"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.9"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- 230 Hz -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingVertical="2dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.1"
+                            android:fontFamily="monospace"
+                            android:text="@string/tab1_ai_freq_230"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand230Before"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand230After"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand230Delta"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.9"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- 910 Hz -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingVertical="2dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.1"
+                            android:fontFamily="monospace"
+                            android:text="@string/tab1_ai_freq_910"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand910Before"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand910After"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand910Delta"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.9"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- 3.6 kHz -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingVertical="2dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.1"
+                            android:fontFamily="monospace"
+                            android:text="@string/tab1_ai_freq_3k6"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand3k6Before"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand3k6After"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand3k6Delta"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.9"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- 14 kHz -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingVertical="2dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.1"
+                            android:fontFamily="monospace"
+                            android:text="@string/tab1_ai_freq_14k"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand14kBefore"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand14kAfter"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAiBand14kDelta"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.9"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvAiExplanation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:lineSpacingExtra="2dp"
+                        android:textColor="@color/studio_text"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- 3. Pinned Fixed Action Bar (never overflows off bottom of small screens) -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="10dp"
+        android:background="@color/studio_hairline" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:orientation="horizontal">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/tab3_ai_title"
-                android:textColor="@color/studio_text"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/tvAiSourceBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@color/studio_card_soft"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="@string/tab1_ai_badge_offline"
-                android:textColor="@color/studio_text_muted"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvAiContextSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/studio_text_muted"
-            android:textSize="12sp" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupAiHardware"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:contentDescription="@string/tab1_ai_mod_label"
-            app:chipSpacingHorizontal="6dp"
-            app:chipSpacingVertical="2dp"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipAiModStock"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/tab1_ai_mod_stock"
-                android:textSize="11sp" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipAiModNoFilter"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/tab1_ai_mod_nofilter"
-                android:textSize="11sp" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipAiModFoam"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/tab1_ai_mod_foam"
-                android:textSize="11sp" />
-        </com.google.android.material.chip.ChipGroup>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <EditText
-                android:id="@+id/etAiDescription"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="@string/tab3_ai_input_hint"
-                android:imeOptions="actionSend"
-                android:inputType="textCapSentences|textMultiLine"
-                android:maxLines="3" />
-            <Button
-                android:id="@+id/btnAiSend"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:minWidth="0dp"
-                android:text="@string/tab3_ai_send" />
-        </LinearLayout>
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupAiSuggestions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:contentDescription="@string/tab3_ai_quick_suggestions"
-            app:chipSpacingHorizontal="6dp"
-            app:chipSpacingVertical="4dp">
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipAiBass"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="false"
-                android:text="@string/tab3_ai_chip_bass" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipAiVocal"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="false"
-                android:text="@string/tab3_ai_chip_vocal" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipAiComfort"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="false"
-                android:text="@string/tab3_ai_chip_comfort" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipAiGaming"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="false"
-                android:text="@string/tab3_ai_chip_gaming" />
-        </com.google.android.material.chip.ChipGroup>
-
-        <LinearLayout
-            android:id="@+id/llAiLoading"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:visibility="gone">
-            <ProgressBar
-                android:id="@+id/progressAiLoading"
-                style="?android:attr/progressBarStyleSmall"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:indeterminate="true" />
-            <TextView
-                android:id="@+id/tvAiLoadingStatus"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="@string/tab1_ai_loading"
-                android:textColor="@color/studio_accent"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvAiFallbackNotice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@color/studio_card_soft"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="8dp"
-            android:text="@string/tab1_ai_fallback_notice"
-            android:textColor="@color/studio_dot_warn"
-            android:textSize="12sp"
-            android:visibility="gone" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/tab3_ai_catalog_heading"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAiAnotherSuggestion"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:minHeight="0dp"
+            android:text="@string/tab3_ai_another"
+            android:textAllCaps="false"
             android:textColor="@color/studio_text"
-            android:textStyle="bold" />
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvAiPresets"
-            android:layout_width="match_parent"
-            android:layout_height="148dp"
-            android:layout_marginTop="4dp"
-            android:clipToPadding="false"
-            android:overScrollMode="ifContentScrolls" />
+            android:textSize="12.5sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/studio_card_soft"
+            app:cornerRadius="14dp" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/studio_card_soft"
-            app:strokeColor="@color/studio_hairline"
-            app:strokeWidth="1dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/tab3_ai_match_heading"
-                    android:textColor="@color/studio_text_muted"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-                <TextView
-                    android:id="@+id/tvAiMatchedPreset"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="@color/studio_text"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-                <TextView
-                    android:id="@+id/tvAiMatchedGains"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="@color/studio_text_muted"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/tvAiCompareHeading"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/tab1_ai_compare_heading"
-                    android:textColor="@color/studio_text"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.1"
-                        android:text="@string/tab1_ai_col_band"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="11sp" />
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:text="@string/tab1_ai_col_before"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="11sp" />
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:text="@string/tab1_ai_col_after"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="11sp" />
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.9"
-                        android:gravity="end"
-                        android:text="@string/tab1_ai_col_delta"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="4dp"
-                    android:background="@color/studio_hairline" />
-
-                <!-- 60 Hz -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingVertical="2dp"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.1"
-                        android:text="@string/tab1_ai_freq_60"
-                        android:textColor="@color/studio_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvAiBand60Before"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="12sp" />
-                    <TextView
-                        android:id="@+id/tvAiBand60After"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="@color/studio_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvAiBand60Delta"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.9"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <!-- 230 Hz -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingVertical="2dp"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.1"
-                        android:text="@string/tab1_ai_freq_230"
-                        android:textColor="@color/studio_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvAiBand230Before"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="12sp" />
-                    <TextView
-                        android:id="@+id/tvAiBand230After"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="@color/studio_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvAiBand230Delta"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.9"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <!-- 910 Hz -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingVertical="2dp"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.1"
-                        android:text="@string/tab1_ai_freq_910"
-                        android:textColor="@color/studio_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvAiBand910Before"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="12sp" />
-                    <TextView
-                        android:id="@+id/tvAiBand910After"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="@color/studio_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvAiBand910Delta"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.9"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <!-- 3.6 kHz -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingVertical="2dp"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.1"
-                        android:text="@string/tab1_ai_freq_3k6"
-                        android:textColor="@color/studio_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvAiBand3k6Before"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="12sp" />
-                    <TextView
-                        android:id="@+id/tvAiBand3k6After"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="@color/studio_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvAiBand3k6Delta"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.9"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <!-- 14 kHz -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingVertical="2dp"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.1"
-                        android:text="@string/tab1_ai_freq_14k"
-                        android:textColor="@color/studio_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvAiBand14kBefore"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="12sp" />
-                    <TextView
-                        android:id="@+id/tvAiBand14kAfter"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="@color/studio_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvAiBand14kDelta"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.9"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tvAiExplanation"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textColor="@color/studio_text"
-                    android:textSize="13sp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="end|center_vertical"
-            android:orientation="horizontal">
-            <Button
-                android:id="@+id/btnAiAnotherSuggestion"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/tab3_ai_another" />
-            <Button
-                android:id="@+id/btnAiApply"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/tab3_ai_apply" />
-        </LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAiApply"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1.15"
+            android:ellipsize="end"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:minHeight="0dp"
+            android:text="@string/tab3_ai_apply"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="12.5sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/studio_accent"
+            app:cornerRadius="14dp" />
     </LinearLayout>
-</ScrollView>
+
+</LinearLayout>

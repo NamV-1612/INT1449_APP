@@ -1,175 +1,208 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/studio_bg_top"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:background="@drawable/bg_studio_gradient">
 
-    <!-- Top bar: Dong + Tieu de + Buoc 1/5..5/5 -->
+    <com.soundiff.app.ui.common.TopoBgView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="18dp">
 
-        <Button
-            android:id="@+id/tab2_ab_btn_close"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:paddingHorizontal="8dp"
-            android:text="@string/tab2_ab_back_arrow"
-            android:textColor="@color/studio_text"
-            android:textSize="18sp" />
-
-        <TextView
-            android:id="@+id/tab2_ab_tv_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="@string/tab2_ab_title"
-            android:textColor="@color/studio_text"
-            android:textSize="17sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tab2_ab_tv_step_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="48dp"
-            android:gravity="end"
-            android:text="1/10"
-            android:textColor="@color/studio_text_muted"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Thanh tien do 10 buoc -->
-    <ProgressBar
-        android:id="@+id/tab2_ab_progress_bar"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="6dp"
-        android:layout_marginTop="8dp"
-        android:max="10"
-        android:progress="1"
-        android:progressBackgroundTint="@color/studio_track"
-        android:progressTint="@color/studio_accent" />
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
-
+        <!-- 1. Studio Top Bar: Round Back Button + Centered Title + 1/10..10/10 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="14dp"
-            android:paddingBottom="12dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tab2_ab_btn_close"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:contentDescription="@string/tab2_ab_cancel"
+                android:elevation="2dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                app:backgroundTint="@color/studio_card"
+                app:cornerRadius="999dp"
+                app:icon="@drawable/ic_tab2_back"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="17dp"
+                app:iconTint="@color/studio_text"
+                app:strokeColor="@color/studio_sheet_stroke"
+                app:strokeWidth="1dp" />
 
             <TextView
-                android:id="@+id/tab2_ab_tv_step_title"
-                android:layout_width="match_parent"
+                android:id="@+id/tab2_ab_tv_title"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/tab2_ab_title"
                 android:textColor="@color/studio_text"
-                android:textSize="21sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tab2_ab_tv_step_hint"
-                android:layout_width="match_parent"
+                android:id="@+id/tab2_ab_tv_step_count"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/tab2_ab_hint"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:minWidth="42dp"
+                android:text="1/10"
                 android:textColor="@color/studio_text_muted"
-                android:textSize="13sp" />
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-            <!-- Thanh nhac thu + 1 nut Play/Pause duy nhat -->
-            <com.google.android.material.card.MaterialCardView
+        <!-- 2. 10-Segment Pill Progress Bar -->
+        <LinearLayout
+            android:id="@+id/tab2_ab_progress_segments"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/tab2_ab_seg_1"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_accent_pill" />
+
+            <View
+                android:id="@+id/tab2_ab_seg_2"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_accent_pill" />
+
+            <View
+                android:id="@+id/tab2_ab_seg_3"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_accent_pill" />
+
+            <View
+                android:id="@+id/tab2_ab_seg_4"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_accent_pill" />
+
+            <View
+                android:id="@+id/tab2_ab_seg_5"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_accent_pill" />
+
+            <View
+                android:id="@+id/tab2_ab_seg_6"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_accent_pill" />
+
+            <View
+                android:id="@+id/tab2_ab_seg_7"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_accent_pill" />
+
+            <View
+                android:id="@+id/tab2_ab_seg_8"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_accent_pill" />
+
+            <View
+                android:id="@+id/tab2_ab_seg_9"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_accent_pill" />
+
+            <View
+                android:id="@+id/tab2_ab_seg_10"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_accent_pill" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/tab2_ab_progress_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:max="10"
+            android:progress="1"
+            android:visibility="gone" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                app:cardBackgroundColor="@color/studio_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/studio_hairline"
-                app:strokeWidth="1dp">
+                android:orientation="vertical"
+                android:paddingTop="14dp"
+                android:paddingBottom="10dp">
 
+                <!-- Step Heading -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="12dp">
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_top_pill"
+                        android:elevation="2dp">
 
-                        <TextView
-                            android:id="@+id/tab2_ab_tv_track_freq"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/studio_text"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tab2_ab_tv_preview_status"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:textColor="@color/studio_accent"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <Button
-                        android:id="@+id/tab2_ab_btn_play_pause"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/tab2_ab_play" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- The Mau A -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/tab2_ab_card_a"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/studio_card"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/studio_accent"
-                app:strokeWidth="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:id="@+id/tab2_ab_badge_a"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:background="@color/studio_accent_soft"
-                        android:gravity="center"
-                        android:text="A"
-                        android:textColor="@color/studio_text"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_tab2_ab"
+                            app:tint="@color/studio_accent" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -179,217 +212,455 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/tab2_ab_tv_tag_a"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tab2_ab_tv_step_title"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/studio_text_muted"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tab2_ab_tv_title_a"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
+                            android:letterSpacing="-0.02"
                             android:textColor="@color/studio_text"
-                            android:textSize="16sp"
+                            android:textSize="19sp"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/tab2_ab_tv_sub_a"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tab2_ab_tv_step_hint"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
+                            android:text="@string/tab2_ab_hint"
                             android:textColor="@color/studio_text_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <!-- The Mau B + 2 nut tinh chinh -1.0 / +1.0 dB -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/tab2_ab_card_b"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/studio_card"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/studio_hairline"
-                app:strokeWidth="1dp">
-
+                <!-- 3. Isolated Audition Track Bar (16dp card) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_tab2_track_16"
+                    android:elevation="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="13dp"
+                    android:paddingVertical="10dp">
+
+                    <FrameLayout
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_brand_wave_box">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_tab2_music"
+                            app:tint="@color/studio_accent" />
+                    </FrameLayout>
 
                     <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tab2_ab_tv_track_freq"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_text"
+                            android:textSize="12.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tab2_ab_tv_preview_status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:fontFamily="monospace"
+                            android:maxLines="1"
+                            android:textColor="@color/studio_accent"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/tab2_ab_btn_play_pause"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="@string/tab2_ab_play"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/studio_accent"
+                        app:cornerRadius="999dp"
+                        app:icon="@drawable/ic_tab2_play"
+                        app:iconPadding="4dp"
+                        app:iconSize="13dp"
+                        app:iconTint="@color/white" />
+                </LinearLayout>
+
+                <!-- 4a. Sample Card A (20dp rounded, bronze gradient when chosen) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/tab2_ab_card_a"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/studio_card"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="@color/studio_sheet_stroke"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:id="@+id/tab2_ab_inner_a"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="15dp"
+                        android:paddingVertical="14dp">
 
                         <TextView
-                            android:id="@+id/tab2_ab_badge_b"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@color/studio_accent_soft"
+                            android:id="@+id/tab2_ab_badge_a"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:background="@drawable/bg_search_box"
                             android:gravity="center"
-                            android:text="B"
-                            android:textColor="@color/studio_accent"
-                            android:textSize="18sp"
+                            android:text="A"
+                            android:textColor="@color/studio_text"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginHorizontal="12dp"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
                             <TextView
-                                android:id="@+id/tab2_ab_tv_tag_b"
+                                android:id="@+id/tab2_ab_tv_tag_a"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/studio_accent"
-                                android:textSize="11sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tab2_ab_tv_title_b"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:textColor="@color/studio_text"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tab2_ab_tv_sub_b"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
+                                android:fontFamily="monospace"
+                                android:letterSpacing="0.05"
                                 android:textColor="@color/studio_text_muted"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-                    </LinearLayout>
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
 
-                    <SeekBar
-                        android:id="@+id/tab2_ab_seek_b"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:max="48"
-                        android:progress="40"
-                        android:progressTint="@color/studio_accent"
-                        android:thumbTint="@color/studio_accent" />
+                            <TextView
+                                android:id="@+id/tab2_ab_tv_title_a"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textColor="@color/studio_text"
+                                android:textSize="15.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tab2_ab_tv_sub_a"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="monospace"
+                                android:textColor="@color/studio_text_muted"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <FrameLayout
+                            android:id="@+id/tab2_ab_wave_pill_a"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_sel_pill"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="6dp"
+                            android:visibility="gone">
+
+                            <com.soundiff.app.ui.common.MiniWaveView
+                                android:id="@+id/tab2_ab_wave_a"
+                                android:layout_width="13dp"
+                                android:layout_height="13dp" />
+                        </FrameLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 4b. Sample Card B (20dp rounded, SeekBar + -1.0 / +1.0 dB buttons) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/tab2_ab_card_b"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/studio_card"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="@color/studio_sheet_stroke"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
+                        android:id="@+id/tab2_ab_inner_b"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
+                        android:orientation="vertical"
+                        android:paddingHorizontal="15dp"
+                        android:paddingVertical="14dp">
 
-                        <Button
-                            android:id="@+id/tab2_ab_btn_minus"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
-                            android:layout_weight="1"
-                            android:text="@string/tab2_ab_minus_1db" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                        <Button
-                            android:id="@+id/tab2_ab_btn_plus"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
+                            <TextView
+                                android:id="@+id/tab2_ab_badge_b"
+                                android:layout_width="42dp"
+                                android:layout_height="42dp"
+                                android:background="@drawable/bg_search_box"
+                                android:gravity="center"
+                                android:text="B"
+                                android:textColor="@color/studio_accent"
+                                android:textSize="17sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginHorizontal="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tab2_ab_tv_tag_b"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:letterSpacing="0.05"
+                                    android:textColor="@color/studio_accent"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tab2_ab_tv_title_b"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:textColor="@color/studio_text"
+                                    android:textSize="15.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tab2_ab_tv_sub_b"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="monospace"
+                                    android:textColor="@color/studio_text_muted"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+
+                            <FrameLayout
+                                android:id="@+id/tab2_ab_wave_pill_b"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_sel_pill"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="6dp"
+                                android:visibility="gone">
+
+                                <com.soundiff.app.ui.common.MiniWaveView
+                                    android:id="@+id/tab2_ab_wave_b"
+                                    android:layout_width="13dp"
+                                    android:layout_height="13dp" />
+                            </FrameLayout>
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/tab2_ab_seek_b"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/tab2_ab_plus_1db" />
+                            android:layout_marginTop="10dp"
+                            android:max="48"
+                            android:progress="40"
+                            android:progressDrawable="@drawable/seekbar_tactile_track"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_tactile_thumb" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/tab2_ab_btn_minus"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="0dp"
+                                android:layout_height="36dp"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:minHeight="0dp"
+                                android:paddingHorizontal="8dp"
+                                android:text="@string/tab2_ab_minus_1db"
+                                android:textAllCaps="false"
+                                android:textColor="@color/studio_text"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/studio_card_soft"
+                                app:cornerRadius="11dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/tab2_ab_btn_plus"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="0dp"
+                                android:layout_height="36dp"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:minHeight="0dp"
+                                android:paddingHorizontal="8dp"
+                                android:text="@string/tab2_ab_plus_1db"
+                                android:textAllCaps="false"
+                                android:textColor="@color/studio_text"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/studio_card_soft"
+                                app:cornerRadius="11dp" />
+                        </LinearLayout>
                     </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                </com.google.android.material.card.MaterialCardView>
 
-            <!-- Chi so dB buoc nay + Tai nghe dang chon -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="bottom"
-                android:orientation="horizontal"
-                android:paddingHorizontal="4dp">
-
+                <!-- 5. Big dB Readout + Active Headphone + Expected 5-Band Summary -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginTop="16dp"
+                    android:gravity="bottom"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="4dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.05"
+                            android:text="@string/tab2_ab_delta_label"
+                            android:textAllCaps="true"
+                            android:textColor="@color/studio_text_muted"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tab2_ab_tv_delta_big"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:letterSpacing="-0.03"
+                            android:text="+0.0 dB"
+                            android:textColor="@color/studio_accent"
+                            android:textSize="32sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tab2_ab_tv_headphone"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/tab2_ab_delta_label"
+                        android:ellipsize="end"
+                        android:fontFamily="monospace"
+                        android:maxLines="1"
                         android:textColor="@color/studio_text_muted"
                         android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tab2_ab_tv_delta_big"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="+0.0 dB"
-                        android:textColor="@color/studio_accent"
-                        android:textSize="28sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/tab2_ab_tv_headphone"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tab2_ab_tv_summary"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="monospace"
+                    android:paddingHorizontal="4dp"
                     android:textColor="@color/studio_text_muted"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textSize="10.5sp" />
             </LinearLayout>
+        </ScrollView>
 
-            <TextView
-                android:id="@+id/tab2_ab_tv_summary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:paddingHorizontal="4dp"
-                android:textColor="@color/studio_text_muted"
-                android:textSize="12sp" />
+        <!-- 6. Bottom Prev / Next (Apply) Buttons (14dp corners) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tab2_ab_btn_prev"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:elevation="2dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="0dp"
+                android:text="@string/tab2_ab_cancel"
+                android:textAllCaps="false"
+                android:textColor="@color/studio_text"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/studio_card"
+                app:cornerRadius="14dp"
+                app:strokeColor="@color/studio_sheet_stroke"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tab2_ab_btn_next"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1.35"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="0dp"
+                android:text="@string/tab2_ab_next"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/studio_slate"
+                app:cornerRadius="14dp" />
         </LinearLayout>
-    </ScrollView>
 
-    <!-- Hang nut dieu huong duoi cung -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/tab2_ab_btn_prev"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:text="@string/tab2_ab_cancel" />
-
-        <Button
-            android:id="@+id/tab2_ab_btn_next"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.3"
-            android:text="@string/tab2_ab_next" />
     </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>
