@@ -1,8 +1,12 @@
 package com.soundiff.app.ui.presets
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.soundiff.app.R
 import com.soundiff.app.databinding.ItemPresetBinding
@@ -64,10 +68,33 @@ internal class PresetFoldersAdapter(
             val context = binding.root.context
             val name = row.folder.presets.first().settings.headphone?.name
                 ?: context.getString(R.string.tab3_default_headphone)
-            binding.tab3TvFolderName.text = context.getString(
-                R.string.tab3_folder_title, if (row.expanded) "▼" else "▶",
-                name, row.folder.presets.size
+            val hasActive = appliedId != null && row.folder.presets.any { it.id == appliedId }
+
+            binding.tab3TvFolderName.text = name
+            binding.tab3TvFolderCount.text = context.getString(
+                R.string.tab3_folder_count_fmt,
+                row.folder.presets.size
             )
+            binding.tab3IvFolderChevron.setImageResource(
+                if (row.expanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down
+            )
+
+            val accent = ContextCompat.getColor(context, R.color.studio_accent)
+            if (hasActive) {
+                binding.tab3FolderCard.setBackgroundResource(R.drawable.bg_tab3_folder_card_active)
+                binding.tab3FolderIconBox.setBackgroundResource(R.drawable.bg_tab3_icon_box_active)
+                binding.tab3IvFolderIcon.visibility = View.GONE
+                binding.tab3FolderMiniWave.visibility = View.VISIBLE
+                binding.tab3FolderMiniWave.setWaveColor(accent)
+                binding.tab3FolderMiniWave.setAnimated(true)
+            } else {
+                binding.tab3FolderCard.setBackgroundResource(R.drawable.bg_tab3_folder_card)
+                binding.tab3FolderIconBox.setBackgroundResource(R.drawable.bg_search_box)
+                binding.tab3FolderMiniWave.setAnimated(false)
+                binding.tab3FolderMiniWave.visibility = View.GONE
+                binding.tab3IvFolderIcon.visibility = View.VISIBLE
+            }
+
             binding.root.setOnClickListener { onToggle(row.folder.key) }
         }
     }
@@ -76,6 +103,9 @@ internal class PresetFoldersAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(preset: SavedPreset) {
             val context = binding.root.context
+            val isApplied = preset.id == appliedId
+            val density = context.resources.displayMetrics.density
+
             binding.tab3TvPresetName.text = preset.name
             binding.tab3TvPresetMode.setText(
                 if (preset.settings.isProMode) R.string.tab3_mode_pro else R.string.tab3_mode_basic
@@ -85,19 +115,81 @@ internal class PresetFoldersAdapter(
                 if (preset.settings.isProMode) R.string.tab3_pro_values else R.string.tab3_basic_values,
                 *gains.toTypedArray()
             )
-            binding.tab3TvApplied.visibility =
-                if (preset.id == appliedId) View.VISIBLE else View.GONE
+            // Keep tab3_tv_applied hidden per Studio spec (active indicator uses gradient + animated MiniWave)
+            binding.tab3TvApplied.visibility = View.GONE
+
+            binding.tab3TvSource.setText(
+                if (preset.cloud == null) R.string.tab3_source_local else R.string.tab3_source_cloud
+            )
+
+            val white = ContextCompat.getColor(context, R.color.white)
+            val selMuted = ContextCompat.getColor(context, R.color.studio_sel_muted)
+            val textPrimary = ContextCompat.getColor(context, R.color.studio_text)
+            val textMuted = ContextCompat.getColor(context, R.color.studio_text_muted)
+            val accent = ContextCompat.getColor(context, R.color.studio_accent)
+            val cardColor = ContextCompat.getColor(context, R.color.studio_card)
+            val glassBtnColor = Color.argb(54, 255, 255, 255)
+
+            if (isApplied) {
+                binding.tab3PresetCard.setBackgroundResource(R.drawable.bg_selected_bronze)
+                binding.tab3PresetCard.elevation = 4f * density
+                binding.tab3PresetIconBox.setBackgroundResource(R.drawable.bg_item_icon_box_selected)
+                binding.tab3IvPresetSource.visibility = View.GONE
+                binding.tab3PresetMiniWave.visibility = View.VISIBLE
+                binding.tab3PresetMiniWave.setWaveColor(white)
+                binding.tab3PresetMiniWave.setAnimated(true)
+
+                binding.tab3TvPresetName.setTextColor(white)
+                binding.tab3TvSource.setTextColor(selMuted)
+                binding.tab3TvPresetSep.setTextColor(selMuted)
+                binding.tab3TvPresetMode.setTextColor(selMuted)
+                binding.tab3TvPresetValues.setTextColor(selMuted)
+
+                binding.tab3BtnApply.visibility = View.GONE
+                binding.tab3BtnShare.backgroundTintList = ColorStateList.valueOf(glassBtnColor)
+                binding.tab3BtnShare.iconTint = ColorStateList.valueOf(white)
+                binding.tab3BtnDelete.backgroundTintList = ColorStateList.valueOf(glassBtnColor)
+                binding.tab3BtnDelete.iconTint = ColorStateList.valueOf(white)
+            } else {
+                binding.tab3PresetCard.setBackgroundResource(R.drawable.bg_tab3_preset_normal)
+                binding.tab3PresetCard.elevation = 0f
+                binding.tab3PresetIconBox.setBackgroundResource(R.drawable.bg_item_icon_box_normal)
+                binding.tab3PresetMiniWave.setAnimated(false)
+                binding.tab3PresetMiniWave.visibility = View.GONE
+                binding.tab3IvPresetSource.visibility = View.VISIBLE
+                binding.tab3IvPresetSource.setImageResource(
+                    if (preset.cloud == null) R.drawable.ic_tab3_phone else R.drawable.ic_cloud
+                )
+                ImageViewCompat.setImageTintList(binding.tab3IvPresetSource, ColorStateList.valueOf(accent))
+
+                binding.tab3TvPresetName.setTextColor(textPrimary)
+                binding.tab3TvSource.setTextColor(textMuted)
+                binding.tab3TvPresetSep.setTextColor(textMuted)
+                binding.tab3TvPresetMode.setTextColor(textMuted)
+                binding.tab3TvPresetValues.setTextColor(textMuted)
+
+                binding.tab3BtnApply.visibility = View.VISIBLE
+                binding.tab3BtnShare.backgroundTintList = ColorStateList.valueOf(cardColor)
+                binding.tab3BtnShare.iconTint = ColorStateList.valueOf(textMuted)
+                binding.tab3BtnDelete.backgroundTintList = ColorStateList.valueOf(cardColor)
+                binding.tab3BtnDelete.iconTint = ColorStateList.valueOf(textMuted)
+            }
+
+            val canDelete = !busy && (preset.cloud == null || preset.cloud.ownerUid == uid)
             binding.tab3BtnApply.isEnabled = !busy
-            binding.tab3BtnDelete.isEnabled = !busy && (preset.cloud == null || preset.cloud.ownerUid == uid)
+            binding.tab3PresetCard.isEnabled = !busy
+            binding.tab3BtnDelete.isEnabled = canDelete
+            binding.tab3BtnDelete.alpha = if (canDelete) 1f else 0.35f
             binding.tab3BtnShare.visibility = if (preset.cloud != null) View.VISIBLE else View.GONE
             binding.tab3BtnShare.isEnabled = !busy
-            binding.tab3TvSource.setText(if (preset.cloud == null) R.string.tab3_source_local else R.string.tab3_source_cloud)
+
             binding.tab3BtnShare.setOnClickListener { onShare(preset) }
             binding.tab3BtnApply.contentDescription =
                 context.getString(R.string.tab3_apply_named, preset.name)
             binding.tab3BtnDelete.contentDescription =
                 context.getString(R.string.tab3_delete_named, preset.name)
             binding.tab3BtnApply.setOnClickListener { onApply(preset) }
+            binding.tab3PresetCard.setOnClickListener { onApply(preset) }
             binding.tab3BtnDelete.setOnClickListener { onDelete(preset) }
         }
     }

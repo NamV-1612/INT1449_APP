@@ -3,12 +3,15 @@ package com.soundiff.app.ui.presets
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -19,7 +22,6 @@ import com.soundiff.app.R
 import com.soundiff.app.databinding.DialogSaveSyncBinding
 import com.soundiff.app.databinding.DialogSyncCodeBinding
 import com.soundiff.app.databinding.FragmentPresetsBinding
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 class PresetsFragment : Fragment() {
@@ -37,14 +39,24 @@ class PresetsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         adapter = PresetFoldersAdapter(
-            onToggle = vault::toggleFolder, onApply = vault::apply,
-            onDelete = ::confirmDelete, onShare = { it.cloud?.shareCode?.let(::showShareCode) }
+            onToggle = vault::toggleFolder,
+            onApply = vault::apply,
+            onDelete = ::confirmDelete,
+            onShare = { it.cloud?.shareCode?.let(::showShareCode) }
         )
         binding.tab3RvPresets.layoutManager = LinearLayoutManager(requireContext())
         binding.tab3RvPresets.adapter = adapter
         binding.tab3BtnSave.setOnClickListener { showSaveDialog() }
         binding.tab3BtnDownload.setOnClickListener {
             vault.downloadOrConnect(binding.tab3EditCode.text.toString())
+        }
+        binding.tab3EditCode.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE && binding.tab3BtnDownload.isEnabled) {
+                vault.downloadOrConnect(binding.tab3EditCode.text.toString())
+                true
+            } else {
+                false
+            }
         }
         binding.tab3BtnCopySync.setOnClickListener { copyCode(vault.state.value.syncCode) }
         binding.tab3BtnChangeSync.setOnClickListener { showSyncDialog() }
@@ -66,15 +78,29 @@ class PresetsFragment : Fragment() {
     }
 
     private fun render(state: VaultUiState) {
+        val ctx = requireContext()
         binding.tab3BtnSave.isEnabled = state.loaded && !state.busy
         binding.tab3BtnDownload.isEnabled = state.loaded && !state.busy
         binding.tab3BtnChangeSync.isEnabled = state.loaded && !state.busy
         binding.tab3BtnOwnVault.isEnabled = state.loaded && !state.busy
         binding.tab3BtnCopySync.isEnabled = state.syncCode.isNotBlank()
+
         binding.tab3TvStatus.setText(if (state.busy) R.string.tab3_cloud_working else state.status)
+        val isOnlineConnected = state.status == R.string.tab3_cloud_connected || state.writable
+        binding.tab3TvSyncLabel.setText(
+            if (isOnlineConnected) R.string.tab3_cloud_live else R.string.tab3_sync_label
+        )
+        val dotColor = ContextCompat.getColor(
+            ctx,
+            if (isOnlineConnected) R.color.studio_dot_green else R.color.studio_dot_warn
+        )
+        binding.tab3StatusDot.backgroundTintList = ColorStateList.valueOf(dotColor)
+
         binding.tab3TvSyncCode.text = state.syncCode
-        binding.tab3TvCurrentHeadphone.text = getString(R.string.tab3_current_headphone,
-            state.headphoneName ?: getString(R.string.tab3_default_headphone))
+        binding.tab3TvCurrentHeadphone.text = getString(
+            R.string.tab3_current_headphone,
+            state.headphoneName ?: getString(R.string.tab3_default_headphone)
+        )
         binding.tab3TvEmpty.visibility =
             if (state.loaded && state.presets.isEmpty()) View.VISIBLE else View.GONE
         binding.tab3TvPresetsLabel.text = getString(R.string.tab3_presets_count, state.presets.size)
@@ -98,6 +124,7 @@ class PresetsFragment : Fragment() {
             .setNegativeButton(R.string.tab3_cancel, null)
             .setPositiveButton(R.string.tab3_save, null)
             .create().also { saveDialog ->
+                styleStudioDialog(saveDialog)
                 saveDialog.setOnShowListener {
                     saveDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                         val name = form.tab3EditName.text.toString().trim()
@@ -125,6 +152,7 @@ class PresetsFragment : Fragment() {
             .setNegativeButton(R.string.tab3_cancel, null)
             .setPositiveButton(R.string.tab3_save_sync, null)
             .create().also { syncDialog ->
+                styleStudioDialog(syncDialog)
                 syncDialog.setOnShowListener {
                     syncDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                         val code = CloudCodes.normalize(form.tab3EditSyncCode.text.toString())
@@ -144,11 +172,18 @@ class PresetsFragment : Fragment() {
         if (vault.state.value.busy || dialog?.isShowing == true) return
         dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.tab3_delete_title)
-            .setMessage(getString(if (preset.cloud == null) R.string.tab3_delete_message
-                else R.string.tab3_delete_cloud_message, preset.name))
+            .setMessage(
+                getString(
+                    if (preset.cloud == null) R.string.tab3_delete_message else R.string.tab3_delete_cloud_message,
+                    preset.name
+                )
+            )
             .setNegativeButton(R.string.tab3_cancel, null)
             .setPositiveButton(R.string.tab3_delete) { _, _ -> vault.delete(preset) }
-            .show()
+            .create().also { deleteDialog ->
+                styleStudioDialog(deleteDialog)
+                deleteDialog.show()
+            }
     }
 
     private fun showShareCode(code: String) {
@@ -158,7 +193,14 @@ class PresetsFragment : Fragment() {
             .setMessage(getString(R.string.tab3_share_message, code))
             .setNegativeButton(R.string.tab3_close, null)
             .setPositiveButton(R.string.tab3_copy_code) { _, _ -> copyCode(code) }
-            .show()
+            .create().also { shareDialog ->
+                styleStudioDialog(shareDialog)
+                shareDialog.show()
+            }
+    }
+
+    private fun styleStudioDialog(alertDialog: AlertDialog) {
+        alertDialog.window?.setBackgroundDrawableResource(R.drawable.bg_tab3_dialog_24)
     }
 
     private fun copyCode(code: String) {
