@@ -27,7 +27,7 @@
     <color name="studio_pill_active_bg">#58554F</color>
     <color name="studio_ctx_bg">#143A3631</color>
     <color name="studio_ctx_border">#143A3631</color>
-    <color name="studio_topo_stroke">#1A423E38</color>
+    <color name="studio_topo_stroke">#30423E38</color>
     <color name="studio_glow_center">#2EA77962</color>
     <color name="studio_ring_inner">#3DA77962</color>
     <color name="studio_ring_outer">#29A77962</color>

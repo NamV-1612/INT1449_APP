@@ -29,6 +29,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.button.MaterialButton
+import com.soundiff.app.MainActivity
 import com.soundiff.app.R
 import com.soundiff.app.audio.EqStateHolder
 import com.soundiff.app.audio.EqUiState
@@ -111,6 +112,9 @@ class DeviceFragment : Fragment() {
         setupControls()
         observeEqState()
         startHeroAnimations()
+        (activity as? MainActivity)?.attachFinderOverlaySheet(binding.tab1FinderSheet) {
+            setFinderExpanded(expanded = false, animate = true)
+        }
         setFinderExpanded(expanded = isFinderExpanded, animate = false)
     }
 
@@ -348,6 +352,7 @@ class DeviceFragment : Fragment() {
         isFinderExpanded = expanded
         updateBackCallbackState()
 
+        val mainActivity = activity as? MainActivity
         val scrim = binding.tab1FinderScrim
         val sheet = binding.tab1FinderSheet
 
@@ -358,23 +363,32 @@ class DeviceFragment : Fragment() {
             hideKeyboard(binding.tab1EtSearch)
         }
 
+        if (mainActivity != null) {
+            scrim.visibility = View.GONE
+            mainActivity.setFinderOverlayVisible(visible = expanded, animate = animate)
+        }
+
         if (!animate) {
             val targetVisibility = if (expanded) View.VISIBLE else View.GONE
-            scrim.visibility = targetVisibility
-            scrim.alpha = if (expanded) 1f else 0f
+            if (mainActivity == null) {
+                scrim.visibility = targetVisibility
+                scrim.alpha = if (expanded) 1f else 0f
+            }
             sheet.visibility = targetVisibility
             sheet.translationY = 0f
             return
         }
 
         if (expanded) {
-            scrim.alpha = 0f
-            scrim.visibility = View.VISIBLE
-            scrim.animate()
-                .alpha(1f)
-                .setDuration(FINDER_OPEN_MS)
-                .setListener(null)
-                .start()
+            if (mainActivity == null) {
+                scrim.alpha = 0f
+                scrim.visibility = View.VISIBLE
+                scrim.animate()
+                    .alpha(1f)
+                    .setDuration(FINDER_OPEN_MS)
+                    .setListener(null)
+                    .start()
+            }
 
             val startOffset = (resources.displayMetrics.heightPixels * 0.55f).coerceAtLeast(320f)
             sheet.translationY = startOffset
@@ -387,20 +401,22 @@ class DeviceFragment : Fragment() {
                 .start()
         } else {
             if (sheet.visibility != View.VISIBLE) {
-                scrim.visibility = View.GONE
+                if (mainActivity == null) scrim.visibility = View.GONE
                 return
             }
-            scrim.animate()
-                .alpha(0f)
-                .setDuration(FINDER_CLOSE_MS)
-                .setListener(object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) {
-                        if (_binding != null && !isFinderExpanded) {
-                            scrim.visibility = View.GONE
+            if (mainActivity == null) {
+                scrim.animate()
+                    .alpha(0f)
+                    .setDuration(FINDER_CLOSE_MS)
+                    .setListener(object : AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: Animator) {
+                            if (_binding != null && !isFinderExpanded) {
+                                scrim.visibility = View.GONE
+                            }
                         }
-                    }
-                })
-                .start()
+                    })
+                    .start()
+            }
 
             val targetOffset = (sheet.height.takeIf { it > 0 }?.toFloat()
                 ?: (resources.displayMetrics.heightPixels * 0.7f))
@@ -754,7 +770,7 @@ class DeviceFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
+        (activity as? MainActivity)?.detachFinderOverlaySheet(binding.tab1FinderSheet)
         finderBackCallback.isEnabled = false
         stopHeroAnimations()
         binding.tab1FinderScrim.animate().cancel()
@@ -765,6 +781,7 @@ class DeviceFragment : Fragment() {
         activeToast = null
         renderedPhotoHeadphoneId = null
         _binding = null
+        super.onDestroyView()
     }
 
     companion object {

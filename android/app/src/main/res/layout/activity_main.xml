@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_studio_gradient">
@@ -11,8 +12,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Foreground Top Bar + ViewPager2 Content -->
+    <!-- Blurred Target Shell: Top Bar + 3-Tab ViewPager2 -->
     <LinearLayout
+        android:id="@+id/mainContentShell"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
@@ -54,12 +56,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
-                    android:letterSpacing="0.10"
                     android:singleLine="true"
                     android:text="@string/app_name"
-                    android:textColor="@color/studio_text"
-                    android:textSize="23sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.Soundiff.Brand"
+                    android:textColor="@color/studio_text" />
             </LinearLayout>
 
             <TextView
@@ -71,16 +71,14 @@
                 android:clickable="true"
                 android:elevation="2dp"
                 android:focusable="true"
-                android:fontFamily="monospace"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:gravity="center"
-                android:letterSpacing="0.04"
                 android:minWidth="42dp"
                 android:paddingHorizontal="12dp"
                 android:text="@string/lang_code"
+                android:textAppearance="@style/TextAppearance.Soundiff.MonoBadge"
                 android:textColor="@color/studio_accent"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textSize="12sp" />
 
             <ImageButton
                 android:id="@+id/btnTheme"
@@ -98,7 +96,7 @@
                 app:tint="@color/studio_text" />
         </LinearLayout>
 
-        <!-- 3-Tab ViewPager2 extending behind Floating Island -->
+        <!-- 3-Tab ViewPager2 extending behind Global Bottom Dock -->
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/viewPager"
             android:layout_width="match_parent"
@@ -106,118 +104,278 @@
             android:layout_weight="1" />
     </LinearLayout>
 
-    <!-- Floating Island Pill Bottom Navigation -->
-    <LinearLayout
-        android:id="@+id/bottomNav"
+    <!-- Fullscreen Overlay Dim (covers TopBar + ViewPager2 behind expanded Finder Sheet) -->
+    <View
+        android:id="@+id/globalOverlayDim"
         android:layout_width="match_parent"
-        android:layout_height="54dp"
+        android:layout_height="match_parent"
+        android:background="@color/studio_scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone" />
+
+    <!-- Activity-level Wave Sheet Overlay Host (below Bottom Nav, above Global Dim) -->
+    <FrameLayout
+        android:id="@+id/globalSheetHost"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- Global Bottom Dock: Shared Mini-Player Pill + Floating Island Nav -->
+    <LinearLayout
+        android:id="@+id/bottomDock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="14dp"
-        android:background="@drawable/bg_floating_island"
-        android:elevation="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="5dp">
+        android:orientation="vertical">
 
+        <!-- Shared Global Mini-Player Pill across all 3 Tabs -->
         <LinearLayout
-            android:id="@+id/navDeviceItem"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/bg_island_active_pill"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingHorizontal="8dp">
+            android:id="@+id/globalMiniPlayer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_mini_player_pill"
+            android:elevation="4dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="11dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="6dp">
 
-            <ImageView
-                android:id="@+id/navDeviceIcon"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:contentDescription="@string/nav_devices"
-                android:src="@drawable/ic_headphones"
-                app:tint="@color/studio_island_active_fg" />
-
-            <TextView
-                android:id="@+id/navDeviceLabel"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/nav_devices"
-                android:textColor="@color/studio_island_active_fg"
-                android:textSize="11.5sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/globalMiniArtBox"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_search_box">
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tab2_music"
+                        app:tint="@color/studio_accent" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/globalMiniTrackTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="9dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/tab2_audio_idle"
+                    android:textColor="@color/studio_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/globalMiniExpandBtn"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_top_circle"
+                    android:clickable="true"
+                    android:contentDescription="@string/player_mini_expand_cd"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:padding="8dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_chevron_up"
+                    app:tint="@color/studio_text" />
+
+                <ImageButton
+                    android:id="@+id/globalMiniPlayBtn"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_accent_square"
+                    android:clickable="true"
+                    android:contentDescription="@string/tab2_btn_play_sample"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:padding="8dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_tab2_play"
+                    app:tint="@color/white" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/globalMiniSeekRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/globalMiniCurTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="00:00"
+                    android:textAppearance="@style/TextAppearance.Soundiff.MonoValue"
+                    android:textColor="@color/studio_text_muted"
+                    android:textSize="9.5sp" />
+
+                <SeekBar
+                    android:id="@+id/globalMiniSeek"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="6dp"
+                    android:layout_weight="1"
+                    android:enabled="false"
+                    android:max="100"
+                    android:minHeight="16dp"
+                    android:paddingHorizontal="6dp"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/seekbar_mini_track"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_mini_thumb" />
+
+                <TextView
+                    android:id="@+id/globalMiniDurTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="00:00"
+                    android:textAppearance="@style/TextAppearance.Soundiff.MonoValue"
+                    android:textColor="@color/studio_text_muted"
+                    android:textSize="9.5sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/navEqItem"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingHorizontal="8dp">
+        <!-- Floating Island Pill Bottom Navigation with Sliding Active Pill -->
+        <FrameLayout
+            android:id="@+id/bottomNav"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_floating_island"
+            android:elevation="8dp"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="5dp">
 
-            <ImageView
-                android:id="@+id/navEqIcon"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:contentDescription="@string/nav_sound"
-                android:src="@drawable/ic_sliders"
-                app:tint="@color/studio_island_muted" />
+            <View
+                android:id="@+id/navActivePill"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_island_active_pill" />
 
-            <TextView
-                android:id="@+id/navEqLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/nav_sound"
-                android:textColor="@color/studio_island_muted"
-                android:textSize="11.5sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-        </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="horizontal">
 
-        <LinearLayout
-            android:id="@+id/navPresetsItem"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingHorizontal="8dp">
+                <LinearLayout
+                    android:id="@+id/navDeviceItem"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="6dp">
 
-            <ImageView
-                android:id="@+id/navPresetsIcon"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:contentDescription="@string/nav_presets"
-                android:src="@drawable/ic_cloud"
-                app:tint="@color/studio_island_muted" />
+                    <ImageView
+                        android:id="@+id/navDeviceIcon"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@string/nav_devices"
+                        android:src="@drawable/ic_headphones"
+                        app:tint="@color/studio_island_active_fg" />
 
-            <TextView
-                android:id="@+id/navPresetsLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/nav_presets"
-                android:textColor="@color/studio_island_muted"
-                android:textSize="11.5sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-        </LinearLayout>
+                    <TextView
+                        android:id="@+id/navDeviceLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:text="@string/nav_devices"
+                        android:textColor="@color/studio_island_active_fg"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navEqItem"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="6dp">
+
+                    <ImageView
+                        android:id="@+id/navEqIcon"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@string/nav_sound"
+                        android:src="@drawable/ic_sliders"
+                        app:tint="@color/studio_island_muted" />
+
+                    <TextView
+                        android:id="@+id/navEqLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:text="@string/nav_sound"
+                        android:textColor="@color/studio_island_muted"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navPresetsItem"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="6dp">
+
+                    <ImageView
+                        android:id="@+id/navPresetsIcon"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@string/nav_presets"
+                        android:src="@drawable/ic_cloud"
+                        app:tint="@color/studio_island_muted" />
+
+                    <TextView
+                        android:id="@+id/navPresetsLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:text="@string/nav_presets"
+                        android:textColor="@color/studio_island_muted"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 
 </FrameLayout>

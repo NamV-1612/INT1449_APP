@@ -55,7 +55,7 @@
                             android:id="@+id/tab1_tv_status"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
+                            android:fontFamily="@font/jetbrains_mono"
                             android:letterSpacing="0.04"
                             android:maxLines="1"
                             android:text="@string/tab1_status_auto_eq"
@@ -70,12 +70,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:ellipsize="end"
-                        android:letterSpacing="-0.02"
                         android:maxLines="1"
                         android:text="@string/tab1_headphone_placeholder"
-                        android:textColor="@color/studio_text"
-                        android:textSize="25sp"
-                        android:textStyle="bold" />
+                        android:textAppearance="@style/TextAppearance.Soundiff.HeroTitle"
+                        android:textColor="@color/studio_text" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.SwitchCompat
@@ -194,7 +192,7 @@
                 android:id="@+id/tab1_tv_env_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
+                android:fontFamily="@font/jetbrains_mono"
                 android:letterSpacing="0.06"
                 android:paddingStart="2dp"
                 android:text="@string/tab1_env_label"
@@ -322,7 +320,7 @@
 
             <ImageView
                 android:layout_width="match_parent"
-                android:layout_height="30dp"
+                android:layout_height="34dp"
                 android:contentDescription="@null"
                 android:importantForAccessibility="no"
                 android:scaleType="fitXY"
@@ -331,12 +329,13 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="-1dp"
                 android:background="@color/studio_sheet_bg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="20dp"
                 android:paddingTop="4dp"
-                android:paddingBottom="84dp">
+                android:paddingBottom="152dp">
 
                 <LinearLayout
                     android:id="@+id/tab1_peek_search_box"
@@ -412,7 +411,7 @@
 
         <ImageView
             android:layout_width="match_parent"
-            android:layout_height="32dp"
+            android:layout_height="34dp"
             android:contentDescription="@null"
             android:importantForAccessibility="no"
             android:scaleType="fitXY"
@@ -421,6 +420,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
+            android:layout_marginTop="-1dp"
             android:layout_weight="1"
             android:background="@color/studio_sheet_bg"
             android:orientation="vertical"
@@ -465,9 +465,8 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="@string/tab1_finder_title"
-                        android:textColor="@color/studio_text"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        android:textAppearance="@style/TextAppearance.Soundiff.SheetTitle"
+                        android:textColor="@color/studio_text" />
 
                     <TextView
                         android:id="@+id/tab1_tv_finder_sub"
@@ -475,7 +474,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="1dp"
                         android:ellipsize="end"
-                        android:fontFamily="monospace"
+                        android:fontFamily="@font/jetbrains_mono"
                         android:maxLines="1"
                         android:text="@string/tab1_loading_catalog"
                         android:textColor="@color/studio_text_muted"

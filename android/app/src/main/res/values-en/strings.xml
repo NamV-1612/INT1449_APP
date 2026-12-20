@@ -425,4 +425,16 @@
     <string name="tab3_folder_count_fmt">%1$d presets</string>
     <string name="tab3_preset_db_badge">%1$+.1f / %2$+.1f / %3$+.1f</string>
     <string name="tab3_ai_close_cd">Close AI dialog</string>
+
+    <!-- Global Mini-Player & Player Drawer + Wave Confirm -->
+    <string name="player_drawer_title">Player &amp; Audio Source</string>
+    <string name="player_drawer_collapse">Collapse</string>
+    <string name="player_drawer_pick_mp3">Pick MP3 / WAV from device</string>
+    <string name="player_drawer_sample_sub">Sample EQ test track</string>
+    <string name="player_drawer_external_sub">Follows Master EQ switch automatically when sample audio pauses</string>
+    <string name="player_drawer_external_auto">AUTO ON</string>
+    <string name="player_drawer_external_standby">STANDBY</string>
+    <string name="player_drawer_external_off">OFF</string>
+    <string name="player_global_running">External app EQ active</string>
+    <string name="player_mini_expand_cd">Open player drawer</string>
 </resources>
