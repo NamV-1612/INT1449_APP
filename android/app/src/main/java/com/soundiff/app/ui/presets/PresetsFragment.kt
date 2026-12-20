@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -18,10 +17,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.soundiff.app.R
 import com.soundiff.app.databinding.DialogSaveSyncBinding
 import com.soundiff.app.databinding.DialogSyncCodeBinding
 import com.soundiff.app.databinding.FragmentPresetsBinding
+import com.soundiff.app.ui.common.WaveBottomSheetHelper
 import kotlinx.coroutines.launch
 
 class PresetsFragment : Fragment() {
@@ -29,7 +30,7 @@ class PresetsFragment : Fragment() {
     private val binding get() = _binding!!
     private val vault: PresetVaultViewModel by viewModels()
     private lateinit var adapter: PresetFoldersAdapter
-    private var dialog: AlertDialog? = null
+    private var dialog: BottomSheetDialog? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentPresetsBinding.inflate(inflater, container, false)
@@ -118,27 +119,20 @@ class PresetsFragment : Fragment() {
         form.tab3TvCloudHint.setText(
             if (state.writable) R.string.tab3_share_after_save else R.string.tab3_cloud_save_unavailable
         )
-        dialog = AlertDialog.Builder(requireContext())
-            .setTitle(R.string.tab3_save)
-            .setView(form.root)
-            .setNegativeButton(R.string.tab3_cancel, null)
-            .setPositiveButton(R.string.tab3_save, null)
-            .create().also { saveDialog ->
-                styleStudioDialog(saveDialog)
-                saveDialog.setOnShowListener {
-                    saveDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                        val name = form.tab3EditName.text.toString().trim()
-                        if (name.isBlank()) {
-                            form.tab3EditName.error = getString(R.string.tab3_name_required)
-                        } else {
-                            val online = form.tab3SwitchCloud.isChecked
-                            saveDialog.dismiss()
-                            vault.save(name, online)
-                        }
-                    }
-                }
-                saveDialog.show()
+        val sheet = WaveBottomSheetHelper.createDialog(requireContext(), form.root)
+        form.tab3BtnCancelSave.setOnClickListener { sheet.dismiss() }
+        form.tab3BtnConfirmSave.setOnClickListener {
+            val name = form.tab3EditName.text.toString().trim()
+            if (name.isBlank()) {
+                form.tab3EditName.error = getString(R.string.tab3_name_required)
+            } else {
+                val online = form.tab3SwitchCloud.isChecked
+                sheet.dismiss()
+                vault.save(name, online)
             }
+        }
+        dialog = sheet
+        sheet.show()
     }
 
     private fun showSyncDialog() {
@@ -146,61 +140,52 @@ class PresetsFragment : Fragment() {
         val form = DialogSyncCodeBinding.inflate(layoutInflater)
         form.tab3EditSyncCode.setText(vault.state.value.ownCode)
         form.tab3EditSyncCode.selectAll()
-        dialog = AlertDialog.Builder(requireContext())
-            .setTitle(R.string.tab3_change_sync)
-            .setView(form.root)
-            .setNegativeButton(R.string.tab3_cancel, null)
-            .setPositiveButton(R.string.tab3_save_sync, null)
-            .create().also { syncDialog ->
-                styleStudioDialog(syncDialog)
-                syncDialog.setOnShowListener {
-                    syncDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                        val code = CloudCodes.normalize(form.tab3EditSyncCode.text.toString())
-                        if (!CloudCodes.isSync(code)) {
-                            form.tab3EditSyncCode.error = getString(R.string.tab3_invalid_sync_code)
-                        } else {
-                            syncDialog.dismiss()
-                            vault.customizeOwnSyncCode(code)
-                        }
-                    }
-                }
-                syncDialog.show()
+        val sheet = WaveBottomSheetHelper.createDialog(requireContext(), form.root)
+        form.tab3BtnCancelSync.setOnClickListener { sheet.dismiss() }
+        form.tab3BtnCancelSyncRow.setOnClickListener { sheet.dismiss() }
+        form.tab3BtnConfirmSync.setOnClickListener {
+            val code = CloudCodes.normalize(form.tab3EditSyncCode.text.toString())
+            if (!CloudCodes.isSync(code)) {
+                form.tab3EditSyncCode.error = getString(R.string.tab3_invalid_sync_code)
+            } else {
+                sheet.dismiss()
+                vault.customizeOwnSyncCode(code)
             }
+        }
+        dialog = sheet
+        sheet.show()
     }
 
     private fun confirmDelete(preset: SavedPreset) {
         if (vault.state.value.busy || dialog?.isShowing == true) return
-        dialog = AlertDialog.Builder(requireContext())
-            .setTitle(R.string.tab3_delete_title)
-            .setMessage(
-                getString(
-                    if (preset.cloud == null) R.string.tab3_delete_message else R.string.tab3_delete_cloud_message,
-                    preset.name
-                )
-            )
-            .setNegativeButton(R.string.tab3_cancel, null)
-            .setPositiveButton(R.string.tab3_delete) { _, _ -> vault.delete(preset) }
-            .create().also { deleteDialog ->
-                styleStudioDialog(deleteDialog)
-                deleteDialog.show()
-            }
+        val msg = getString(
+            if (preset.cloud == null) R.string.tab3_delete_message else R.string.tab3_delete_cloud_message,
+            preset.name
+        )
+        dialog = WaveBottomSheetHelper.showConfirmWaveDialog(
+            context = requireContext(),
+            title = getString(R.string.tab3_delete_title),
+            message = msg,
+            positiveLabel = getString(R.string.tab3_delete),
+            negativeLabel = getString(R.string.tab3_cancel),
+            isDestructive = true
+        ) {
+            vault.delete(preset)
+        }
     }
 
     private fun showShareCode(code: String) {
         dialog?.dismiss()
-        dialog = AlertDialog.Builder(requireContext())
-            .setTitle(R.string.tab3_share_title)
-            .setMessage(getString(R.string.tab3_share_message, code))
-            .setNegativeButton(R.string.tab3_close, null)
-            .setPositiveButton(R.string.tab3_copy_code) { _, _ -> copyCode(code) }
-            .create().also { shareDialog ->
-                styleStudioDialog(shareDialog)
-                shareDialog.show()
-            }
-    }
-
-    private fun styleStudioDialog(alertDialog: AlertDialog) {
-        alertDialog.window?.setBackgroundDrawableResource(R.drawable.bg_tab3_dialog_24)
+        dialog = WaveBottomSheetHelper.showConfirmWaveDialog(
+            context = requireContext(),
+            title = getString(R.string.tab3_share_title),
+            message = getString(R.string.tab3_share_message, code),
+            positiveLabel = getString(R.string.tab3_copy_code),
+            negativeLabel = getString(R.string.tab3_close),
+            isDestructive = false
+        ) {
+            copyCode(code)
+        }
     }
 
     private fun copyCode(code: String) {

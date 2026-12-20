@@ -3,12 +3,9 @@ package com.soundiff.app.ui.presets
 import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
-import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
@@ -31,6 +28,7 @@ import com.soundiff.app.data.PresetCatalog
 import com.soundiff.app.data.PresetTrait
 import com.soundiff.app.databinding.DialogAiPresetBinding
 import com.soundiff.app.databinding.ItemAiPresetBinding
+import com.soundiff.app.ui.common.WaveBottomSheetHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -179,26 +177,11 @@ class AiPresetDialog : DialogFragment() {
 
         renderRecommendation()
 
-        return Dialog(requireContext()).apply {
-            requestWindowFeature(Window.FEATURE_NO_TITLE)
-            setContentView(binding.root)
-        }
-    }
-
-    override fun onStart() {
-        super.onStart()
-        dialog?.window?.let { window ->
-            window.setBackgroundDrawableResource(android.R.color.transparent)
-            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            val dm = resources.displayMetrics
-            val sheetWidth = (dm.widthPixels * 0.94f).toInt()
-            val sheetHeight = (dm.heightPixels * 0.85f).toInt()
-            window.setLayout(sheetWidth, sheetHeight)
-            window.setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
-            window.attributes = window.attributes.apply {
-                y = (12f * dm.density).toInt()
-            }
-        }
+        return WaveBottomSheetHelper.createDialog(
+            context = requireContext(),
+            body = binding.root,
+            maxHeightFraction = 0.88f
+        )
     }
 
     private fun bindContextSummary(listeningContext: ListeningContext) {

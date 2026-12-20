@@ -4,16 +4,46 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="22dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="10dp">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="24dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/tab3_save"
+            android:textAppearance="@style/TextAppearance.Soundiff.SheetTitle"
+            android:textColor="@color/studio_text" />
+
+        <TextView
+            android:id="@+id/tab3_btn_cancel_save"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="@string/tab3_cancel"
+            android:textAppearance="@style/TextAppearance.Soundiff.MonoBadge"
+            android:textColor="@color/studio_text_muted"
+            android:textSize="11sp" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/tab3_tv_save_headphone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
         android:layout_marginBottom="10dp"
-        android:fontFamily="monospace"
+        android:fontFamily="@font/jetbrains_mono"
         android:textColor="@color/studio_accent"
         android:textSize="11.5sp"
         android:textStyle="bold" />
@@ -75,4 +105,21 @@
         android:layout_marginTop="4dp"
         android:textColor="@color/studio_text_muted"
         android:textSize="11.5sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/tab3_btn_confirm_save"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="16dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:minHeight="0dp"
+        android:text="@string/tab3_save"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:backgroundTint="@color/studio_slate"
+        app:cornerRadius="14dp" />
 </LinearLayout>
