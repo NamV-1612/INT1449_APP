@@ -12,6 +12,7 @@ import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import com.soundiff.app.R
 
 /**
@@ -65,14 +66,22 @@ class EqCurveView @JvmOverloads constructor(
         strokeWidth = dp(2f)
     }
 
+    private val monoTypeface = if (!isInEditMode) {
+        runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono_medium) }.getOrNull()
+    } else {
+        null
+    }
+
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = dp(9.5f)
         textAlign = Paint.Align.CENTER
+        typeface = monoTypeface
     }
 
     private val dbAxisPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = dp(8.5f)
         textAlign = Paint.Align.LEFT
+        typeface = monoTypeface
     }
 
     fun setCurveData(bands5Db: FloatArray, enabled: Boolean, highlighted: Set<Int> = emptySet()) {

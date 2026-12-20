@@ -1,21 +1,15 @@
 package com.soundiff.app.ui.eq
 
-import android.Manifest
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.content.pm.PackageManager
 import android.graphics.Color
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.provider.OpenableColumns
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -23,8 +17,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.soundiff.app.R
 import com.soundiff.app.audio.AudioEngine
-import com.soundiff.app.audio.AudioEngineStatus
-import com.soundiff.app.audio.EqForegroundService
 import com.soundiff.app.audio.EqStateHolder
 import com.soundiff.app.audio.EqUiState
 import com.soundiff.app.data.HeadphoneRepository
@@ -32,8 +24,6 @@ import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.databinding.FragmentEqBinding
 import com.soundiff.app.ui.presets.AiPresetDialog
 import com.soundiff.app.ui.soundtest.SoundTestActivity
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class EqFragment : Fragment() {
@@ -46,26 +36,7 @@ class EqFragment : Fragment() {
     private var activeBandDb: Float = 3.5f
     private var highlightedBands: Set<Int> = setOf(0, 1)
     private var isSyncingMasterSwitch = false
-    private var isSyncingExternalSwitch = false
-    private var isSeekingPlayback = false
     private var lastShownBlockedReason: String? = null
-
-    private val pickAudioLauncher = registerForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            requestAudioPermissionIfNeeded()
-            audioEngine.playUri(uri, queryDisplayName(uri))
-        }
-    }
-
-    private val audioPermissionsLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { result ->
-        if (result[Manifest.permission.RECORD_AUDIO] == true) {
-            audioEngine.refreshVisualizerPermissionIfNeeded()
-        }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -83,8 +54,6 @@ class EqFragment : Fragment() {
         setupMasterToggle()
         setupModeButtons()
         setupTurn3DummyButtons()
-        setupAudioSourceControls()
-        setupPlaybackSeekBar()
         setupBasicSeekBars()
         setupProSeekBars()
         observeUiAndEngineState()
@@ -138,53 +107,6 @@ class EqFragment : Fragment() {
         binding.tab2BtnAiPreset.setOnClickListener {
             AiPresetDialog().show(parentFragmentManager, "ai_preset")
         }
-    }
-
-    private fun setupAudioSourceControls() {
-        binding.tab2BtnPlaySample.setOnClickListener {
-            requestAudioPermissionIfNeeded()
-            audioEngine.togglePlayPauseSample()
-        }
-
-        binding.tab2BtnNextSample.setOnClickListener {
-            requestAudioPermissionIfNeeded()
-            audioEngine.nextSample()
-        }
-
-        binding.tab2BtnPickMp3.setOnClickListener {
-            pickAudioLauncher.launch("audio/*")
-        }
-
-        binding.tab2SwitchExternal.setOnCheckedChangeListener { _, isChecked ->
-            if (isSyncingExternalSwitch) return@setOnCheckedChangeListener
-            if (isChecked) {
-                requestNotificationPermissionIfNeeded()
-                EqForegroundService.start(requireContext())
-            } else {
-                EqForegroundService.stop(requireContext())
-            }
-        }
-    }
-
-    private fun setupPlaybackSeekBar() {
-        binding.tab2SeekPlayback.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                if (fromUser) {
-                    val dur = audioEngine.durationMs()
-                    binding.tab2TvPlaybackTime.text = "${formatMs(progress)} / ${formatMs(dur)}"
-                }
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {
-                isSeekingPlayback = true
-            }
-
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                val targetMs = seekBar?.progress ?: 0
-                audioEngine.seekTo(targetMs)
-                isSeekingPlayback = false
-            }
-        })
     }
 
     private fun setupBasicSeekBars() {
@@ -269,8 +191,6 @@ class EqFragment : Fragment() {
                 }
                 launch {
                     audioEngine.status.collect { engineStatus ->
-                        val st = EqStateHolder.state.value
-                        renderAudioStatus(st.isPlaying, st.externalAppsEnabled, engineStatus)
                         val reason = engineStatus.session0BlockedReason
                         if (reason != null && reason != lastShownBlockedReason) {
                             lastShownBlockedReason = reason
@@ -283,14 +203,6 @@ class EqFragment : Fragment() {
                 launch {
                     audioEngine.visualizerLevel.collect { level ->
                         binding.tab2CurveView.setAudioLevel(level)
-                    }
-                }
-                launch {
-                    while (isActive) {
-                        if (!isSeekingPlayback) {
-                            updatePlaybackProgress()
-                        }
-                        delay(300L)
                     }
                 }
             }
@@ -325,20 +237,6 @@ class EqFragment : Fragment() {
             binding.tab2SwitchMasterEq.isChecked = st.eqEnabled
             isSyncingMasterSwitch = false
         }
-
-        if (binding.tab2SwitchExternal.isChecked != st.externalAppsEnabled) {
-            isSyncingExternalSwitch = true
-            binding.tab2SwitchExternal.isChecked = st.externalAppsEnabled
-            isSyncingExternalSwitch = false
-        }
-
-        binding.tab2BtnPlaySample.setText(
-            if (st.isPlaying) R.string.tab2_btn_pause_sample else R.string.tab2_btn_play_sample
-        )
-        binding.tab2BtnPlaySample.setIconResource(
-            if (st.isPlaying) R.drawable.ic_tab2_pause else R.drawable.ic_tab2_play
-        )
-        renderAudioStatus(st.isPlaying, st.externalAppsEnabled, audioEngine.status.value)
 
         // Show warning when playback routes through phone speaker instead of headphones
         val showSpeakerWarn = st.speakerWarning && (st.isPlaying || st.externalAppsEnabled)
@@ -436,102 +334,6 @@ class EqFragment : Fragment() {
             backgroundTintList = ColorStateList.valueOf(if (!isBasicActive) cardColor else Color.TRANSPARENT)
             setTextColor(if (!isBasicActive) activeText else mutedText)
             elevation = if (!isBasicActive) elev else 0f
-        }
-    }
-
-    private fun renderAudioStatus(
-        isPlaying: Boolean,
-        externalOn: Boolean,
-        engineStatus: AudioEngineStatus
-    ) {
-        val trackTitle = engineStatus.trackTitle
-        val sid = engineStatus.activeAudioSessionId
-        val bands = engineStatus.equalizerBandCount
-        val extPkg = engineStatus.externalPackageName
-
-        val statusText = when {
-            externalOn && !extPkg.isNullOrBlank() && sid > 0 ->
-                getString(R.string.tab2_audio_external_app, extPkg.substringAfterLast('.'), sid, bands)
-            externalOn && sid == 0 ->
-                getString(R.string.tab2_audio_session0_on, bands)
-            externalOn ->
-                getString(R.string.tab2_audio_waiting_external)
-            isPlaying && trackTitle.isNotBlank() ->
-                getString(R.string.tab2_audio_playing, trackTitle, sid)
-            trackTitle.isNotBlank() ->
-                getString(R.string.tab2_audio_paused, trackTitle)
-            else ->
-                getString(R.string.tab2_audio_idle)
-        }
-        binding.tab2TvAudioStatus.text = statusText
-    }
-
-    private fun updatePlaybackProgress() {
-        val dur = audioEngine.durationMs()
-        val pos = audioEngine.currentPositionMs().coerceIn(0, dur.coerceAtLeast(0))
-        if (dur > 0) {
-            binding.tab2SeekPlayback.isEnabled = true
-            if (binding.tab2SeekPlayback.max != dur) {
-                binding.tab2SeekPlayback.max = dur
-            }
-            binding.tab2SeekPlayback.progress = pos
-            binding.tab2TvPlaybackTime.text = "${formatMs(pos)} / ${formatMs(dur)}"
-        } else {
-            binding.tab2SeekPlayback.isEnabled = false
-            binding.tab2SeekPlayback.progress = 0
-            binding.tab2TvPlaybackTime.text = "00:00 / 00:00"
-        }
-    }
-
-    private fun formatMs(ms: Int): String {
-        val totalSec = (ms / 1000).coerceAtLeast(0)
-        val min = totalSec / 60
-        val sec = totalSec % 60
-        return String.format("%02d:%02d", min, sec)
-    }
-
-    private fun requestAudioPermissionIfNeeded() {
-        val needed = mutableListOf<String>()
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            needed += Manifest.permission.RECORD_AUDIO
-        }
-        if (needed.isNotEmpty()) {
-            audioPermissionsLauncher.launch(needed.toTypedArray())
-        }
-    }
-
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(
-                    requireContext(),
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                audioPermissionsLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
-            }
-        }
-    }
-
-    private fun queryDisplayName(uri: Uri): String? {
-        return try {
-            requireContext().contentResolver.query(
-                uri,
-                arrayOf(OpenableColumns.DISPLAY_NAME),
-                null,
-                null,
-                null
-            )?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    if (idx >= 0) cursor.getString(idx) else null
-                } else {
-                    null
-                }
-            }
-        } catch (_: Exception) {
-            null
         }
     }
 

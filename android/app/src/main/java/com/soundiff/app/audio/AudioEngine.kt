@@ -16,6 +16,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.soundiff.app.R
+import com.soundiff.app.data.ListeningContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,6 +51,7 @@ class AudioEngine private constructor(context: Context) {
 
     private data class DspSignature(
         val eqEnabled: Boolean,
+        val context: ListeningContext,
         val bands5Db: List<Float>,
         val bassBoostPercent: Int,
         val virtualizerPercent: Int
@@ -103,6 +105,7 @@ class AudioEngine private constructor(context: Context) {
                 .distinctUntilChangedBy { st ->
                     DspSignature(
                         eqEnabled = st.eqEnabled,
+                        context = st.context,
                         bands5Db = st.effective5BandsDb().toList(),
                         bassBoostPercent = st.bassBoostPercent,
                         virtualizerPercent = st.virtualizerPercent
@@ -110,6 +113,13 @@ class AudioEngine private constructor(context: Context) {
                 }
                 .collect {
                     applyCurrentState()
+                }
+        }
+        engineScope.launch {
+            EqStateHolder.state
+                .distinctUntilChangedBy { it.eqEnabled }
+                .collect { st ->
+                    syncExternalServiceWithMasterEq(st.eqEnabled)
                 }
         }
     }
@@ -314,8 +324,30 @@ class AudioEngine private constructor(context: Context) {
             eqEnabled = state.eqEnabled && !abTestBypass,
             target5Db = target5Db,
             bassBoostPercent = state.bassBoostPercent,
-            virtualizerPercent = state.virtualizerPercent
+            virtualizerPercent = state.virtualizerPercent,
+            listeningContext = if (abTestBypass) ListeningContext.CUSTOM else state.context
         )
+    }
+
+    /**
+     * Đồng bộ xử lý EQ ứng dụng ngoài theo công tắc EQ chính (`eqEnabled`):
+     * - Khi bật EQ và không phát nhạc mẫu nội bộ -> chạy EqForegroundService (Session 0).
+     * - Khi tắt EQ -> dừng EqForegroundService & giải phóng Session 0.
+     */
+    fun syncExternalServiceWithMasterEq(eqEnabled: Boolean = EqStateHolder.state.value.eqEnabled) {
+        if (eqEnabled && mediaPlayer?.isPlaying != true && !abTestBypass) {
+            if (!isExternalSession0) {
+                try {
+                    EqForegroundService.start(appContext)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Cannot start EqForegroundService automatically: ${e.message}")
+                }
+            }
+        } else if (!eqEnabled && isExternalSession0) {
+            isExternalSession0 = false
+            EqForegroundService.stop(appContext)
+            EqStateHolder.update { it.copy(externalAppsEnabled = false) }
+        }
     }
 
     /** Thu gan Visualizer khi nguoi dung da cap quyen RECORD_AUDIO. */
@@ -414,6 +446,9 @@ class AudioEngine private constructor(context: Context) {
         unregisterNoisyReceiver()
         abandonAudioFocus()
         EqStateHolder.update { it.copy(isPlaying = false) }
+        if (EqStateHolder.state.value.eqEnabled && !abTestBypass) {
+            syncExternalServiceWithMasterEq(true)
+        }
     }
 
     private fun attachEffects(sessionId: Int, allowVisualizer: Boolean = sessionId > 0): Boolean {
