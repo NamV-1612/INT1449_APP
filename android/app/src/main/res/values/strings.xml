@@ -425,4 +425,16 @@
     <string name="tab3_folder_count_fmt">%1$d cấu hình</string>
     <string name="tab3_preset_db_badge">%1$+.1f / %2$+.1f / %3$+.1f</string>
     <string name="tab3_ai_close_cd">Đóng hộp thoại AI</string>
+
+    <!-- Global Mini-Player & Player Drawer + Wave Confirm -->
+    <string name="player_drawer_title">Trình phát &amp; Nguồn nhạc</string>
+    <string name="player_drawer_collapse">Thu gọn</string>
+    <string name="player_drawer_pick_mp3">Chọn file nhạc MP3 / WAV từ máy</string>
+    <string name="player_drawer_sample_sub">Nhạc mẫu test EQ</string>
+    <string name="player_drawer_external_sub">Tự chạy đồng bộ theo công tắc EQ chính khi dừng nhạc mẫu</string>
+    <string name="player_drawer_external_auto">TỰ ĐỘNG BẬT</string>
+    <string name="player_drawer_external_standby">ĐANG CHỜ</string>
+    <string name="player_drawer_external_off">ĐANG TẮT</string>
+    <string name="player_global_running">EQ ứng dụng ngoài đang bật</string>
+    <string name="player_mini_expand_cd">Mở trình phát nhạc</string>
 </resources>

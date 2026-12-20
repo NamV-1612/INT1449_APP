@@ -81,7 +81,7 @@ class TopoBgView @JvmOverloads constructor(
         val r = Color.red(strokeColor)
         val g = Color.green(strokeColor)
         val b = Color.blue(strokeColor)
-        val edgeColor = Color.argb((baseAlpha * 0.18f).toInt().coerceIn(0, 255), r, g, b)
+        val edgeColor = Color.argb((baseAlpha * 0.35f).toInt().coerceIn(0, 255), r, g, b)
 
         val shader = LinearGradient(
             0f, 0f, w.toFloat(), 0f,
@@ -118,7 +118,7 @@ class TopoBgView @JvmOverloads constructor(
 
         for (layer in layers) {
             val paint = if (layer.dashed) dashedPaint else solidPaint
-            paint.strokeWidth = layer.strokeDp * density
+            paint.strokeWidth = (layer.strokeDp + 0.25f) * density
             val rawShift = (phaseProgress * layer.directionAndCyclesPerLoop * w) % w
             val translateX = if (rawShift > 0f) rawShift - w else rawShift
             canvas.save()
