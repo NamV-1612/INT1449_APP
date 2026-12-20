@@ -26,13 +26,16 @@ class Tab2UiContractsTest {
             "tab2_tv_p3k6", "tab2_seek_p3k6", "tab2_tv_p14k", "tab2_seek_p14k",
             "tab2_tv_bass_boost", "tab2_chip_bass_boost", "tab2_seek_bass_boost",
             "tab2_tv_virtualizer", "tab2_chip_virtualizer", "tab2_seek_virtualizer",
-            "tab2_tv_speaker_warning", "tab2_mini_player_card", "tab2_tv_audio_status",
-            "tab2_seek_playback", "tab2_tv_playback_time",
-            "tab2_btn_play_sample", "tab2_btn_next_sample", "tab2_btn_pick_mp3",
-            "tab2_switch_external"
+            "tab2_tv_speaker_warning"
         ).forEach { id ->
             assertTrue("Missing @+id/$id in fragment_eq.xml", eqLayout.contains("@+id/$id"))
         }
+        assertTrue(
+            "tab2_mini_player_card should be replaced by globalMiniPlayer in activity_main.xml",
+            !eqLayout.contains("@+id/tab2_mini_player_card")
+        )
+        val mainLayout = resolveResFile("layout/activity_main.xml").readText()
+        assertTrue("Missing @+id/globalMiniPlayer in activity_main.xml", mainLayout.contains("@+id/globalMiniPlayer"))
     }
 
     @Test

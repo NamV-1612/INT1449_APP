@@ -7,6 +7,7 @@ import android.media.audiofx.Virtualizer
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import com.soundiff.app.data.ListeningContext
 import kotlin.math.ln
 import kotlin.math.roundToInt
 
@@ -52,11 +53,12 @@ class DspSessionEffects {
         eqEnabled: Boolean,
         target5Db: FloatArray,
         bassBoostPercent: Int,
-        virtualizerPercent: Int
+        virtualizerPercent: Int,
+        listeningContext: ListeningContext = ListeningContext.CUSTOM
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             dynamicsProcessing?.let { dp ->
-                applyDynamicsProcessing(dp, eqEnabled, target5Db)
+                applyDynamicsProcessing(dp, eqEnabled, target5Db, listeningContext)
             }
         }
 
@@ -170,7 +172,8 @@ class DspSessionEffects {
     private fun applyDynamicsProcessing(
         dp: DynamicsProcessing,
         eqEnabled: Boolean,
-        target5Db: FloatArray
+        target5Db: FloatArray,
+        listeningContext: ListeningContext
     ) {
         try {
             dp.enabled = eqEnabled
@@ -178,7 +181,7 @@ class DspSessionEffects {
                 dp.setInputGainAllChannelsTo(0f)
                 return
             }
-            dp.setInputGainAllChannelsTo(computeAutoMakeupGainDb(target5Db))
+            dp.setInputGainAllChannelsTo(computeInputGainDb(target5Db, listeningContext))
             for (i in 0 until DP_BAND_COUNT) {
                 val gainDb = target5Db.getOrElse(i) { 0f }.coerceIn(-12f, 12f)
                 dp.setPostEqBandAllChannelsTo(
@@ -262,6 +265,22 @@ class DspSessionEffects {
         private val REF_FREQS_HZ = floatArrayOf(60f, 230f, 910f, 3600f, 14000f)
         private val DP_CUTOFFS_HZ = floatArrayOf(120f, 460f, 1800f, 7100f, 20000f)
         private val LOUDNESS_WEIGHTS = floatArrayOf(0.15f, 0.25f, 0.30f, 0.20f, 0.10f)
+
+        /**
+         * Điều chỉnh Input Gain theo ngữ cảnh nghe:
+         * - Ban đêm (`NIGHT`): tắt Auto Makeup Gain và hạ Preamp -4.0 dB để tự làm dịu âm lượng dễ ngủ.
+         * - Ngoài phố (`STREET`): tắt Auto Makeup Gain (0.0 dB) để giữ nhạc thoáng, không đẩy to át tiếng xe.
+         * - Tùy chỉnh (`CUSTOM`) & `FPS`: dùng Auto Makeup Gain cân bằng độ lớn dưới Limiter -0.1 dB.
+         */
+        internal fun computeInputGainDb(
+            target5Db: FloatArray,
+            listeningContext: ListeningContext
+        ): Float = when (listeningContext) {
+            ListeningContext.NIGHT -> -4.0f
+            ListeningContext.STREET -> 0.0f
+            ListeningContext.CUSTOM,
+            ListeningContext.FPS -> computeAutoMakeupGainDb(target5Db)
+        }
 
         /**
          * Tu dong bu do lon khi bat DynamicsProcessing (API 28+):

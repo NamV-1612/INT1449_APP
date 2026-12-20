@@ -53,15 +53,14 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/tab2_ab_title"
-                android:textColor="@color/studio_text"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Soundiff.SheetTitle"
+                android:textColor="@color/studio_text" />
 
             <TextView
                 android:id="@+id/tab2_ab_tv_step_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
+                android:fontFamily="@font/jetbrains_mono"
                 android:gravity="end"
                 android:minWidth="42dp"
                 android:text="1/10"
@@ -215,10 +214,9 @@
                             android:id="@+id/tab2_ab_tv_step_title"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:letterSpacing="-0.02"
+                            android:textAppearance="@style/TextAppearance.Soundiff.Subhead"
                             android:textColor="@color/studio_text"
-                            android:textSize="19sp"
-                            android:textStyle="bold" />
+                            android:textSize="19sp" />
 
                         <TextView
                             android:id="@+id/tab2_ab_tv_step_hint"
@@ -281,7 +279,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:ellipsize="end"
-                            android:fontFamily="monospace"
+                            android:fontFamily="@font/jetbrains_mono"
                             android:maxLines="1"
                             android:textColor="@color/studio_accent"
                             android:textSize="10.5sp"
@@ -311,9 +309,18 @@
                         app:iconTint="@color/white" />
                 </LinearLayout>
 
-                <!-- 4a. Sample Card A (20dp rounded, bronze gradient when chosen) -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/tab2_ab_card_a"
+                <!-- Centered 4a + 4b Options Stage (space-between match with HTML demo 4.6) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical"
+                    android:paddingVertical="12dp">
+
+                    <!-- 4a. Sample Card A (20dp rounded, bronze gradient when chosen) -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/tab2_ab_card_a"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
@@ -356,7 +363,7 @@
                                 android:id="@+id/tab2_ab_tv_tag_a"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="monospace"
+                                android:fontFamily="@font/jetbrains_mono"
                                 android:letterSpacing="0.05"
                                 android:textColor="@color/studio_text_muted"
                                 android:textSize="10sp"
@@ -378,7 +385,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:fontFamily="monospace"
+                                android:fontFamily="@font/jetbrains_mono"
                                 android:textColor="@color/studio_text_muted"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -450,7 +457,7 @@
                                     android:id="@+id/tab2_ab_tv_tag_b"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:fontFamily="monospace"
+                                    android:fontFamily="@font/jetbrains_mono"
                                     android:letterSpacing="0.05"
                                     android:textColor="@color/studio_accent"
                                     android:textSize="10sp"
@@ -472,7 +479,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:fontFamily="monospace"
+                                    android:fontFamily="@font/jetbrains_mono"
                                     android:textColor="@color/studio_text_muted"
                                     android:textSize="11sp" />
                             </LinearLayout>
@@ -517,7 +524,7 @@
                                 android:layout_height="36dp"
                                 android:layout_marginEnd="8dp"
                                 android:layout_weight="1"
-                                android:fontFamily="monospace"
+                                android:fontFamily="@font/jetbrains_mono"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:minWidth="0dp"
@@ -537,7 +544,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="36dp"
                                 android:layout_weight="1"
-                                android:fontFamily="monospace"
+                                android:fontFamily="@font/jetbrains_mono"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:minWidth="0dp"
@@ -553,12 +560,13 @@
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
 
                 <!-- 5. Big dB Readout + Active Headphone + Expected 5-Band Summary -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="4dp"
                     android:gravity="bottom"
                     android:orientation="horizontal"
                     android:paddingHorizontal="4dp">
@@ -572,7 +580,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
+                            android:fontFamily="@font/jetbrains_mono"
                             android:letterSpacing="0.05"
                             android:text="@string/tab2_ab_delta_label"
                             android:textAllCaps="true"
@@ -585,11 +593,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:letterSpacing="-0.03"
                             android:text="+0.0 dB"
+                            android:textAppearance="@style/TextAppearance.Soundiff.BigNumber"
                             android:textColor="@color/studio_accent"
-                            android:textSize="32sp"
-                            android:textStyle="bold" />
+                            android:textSize="32sp" />
                     </LinearLayout>
 
                     <TextView
@@ -597,7 +604,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
-                        android:fontFamily="monospace"
+                        android:fontFamily="@font/jetbrains_mono"
                         android:maxLines="1"
                         android:textColor="@color/studio_text_muted"
                         android:textSize="11sp"
@@ -609,7 +616,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:fontFamily="monospace"
+                    android:fontFamily="@font/jetbrains_mono"
                     android:paddingHorizontal="4dp"
                     android:textColor="@color/studio_text_muted"
                     android:textSize="10.5sp" />
