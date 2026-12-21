@@ -196,11 +196,11 @@
 ### 1. Lưu ý Môi trường & Công nghệ (Tránh lỗi khi Clone về)
 - **Link Repo & Lệnh khởi tạo nhanh cho thành viên:**
   ```bash
-  git clone https://github.com/NamV-1612/INT1449_APP.git
-  cd INT1449_APP
+  git clone https://github.com/NamV-1612/SOUNDIFF-INT1449.git
+  cd SOUNDIFF-INT1449
   git checkout -b feat/ui-minh      # Minh (hoặc feat/audio-nam cho Nam, feat/cloud-long cho Long)
   ```
-- **Mở đúng thư mục Android Studio:** `File -> Open` đúng tới thư mục `smart-auto-eq/android/` *(tuyệt đối không mở thư mục `smart-auto-eq` hay `INT1449_APP` ở ngoài, vì `build.gradle.kts` & `gradlew` nằm bên trong `android/`)*.
+- **Mở đúng thư mục Android Studio:** `File -> Open` đúng tới thư mục `android/` trong repo *(tuyệt đối không mở thư mục gốc `SOUNDIFF-INT1449` ở ngoài, vì `build.gradle.kts` & `gradlew` nằm bên trong `android/`)*.
 - **Gradle & JVM:** Dự án dùng **Gradle `8.7` + AGP `8.5.2` + Kotlin `1.9.24`** (yêu cầu JVM từ 8 đến 21). Nếu Android Studio bản mới báo *"Gradle 8.7 is incompatible with JVM 25"* -> bấm ngay nút xanh **`Use JVM 21`** *(hoặc vào `Settings -> Build Tools -> Gradle -> Gradle JVM` chọn JDK 17–21)*.
 - **Khóa Stack & Cấm Jetpack Compose:** Bắt buộc viết bằng **Kotlin + Android XML + ViewBinding** (`compileSdk 34`, `minSdk 26`, `targetSdk 34`, `jvmTarget 17`). **Tuyệt đối không dùng Jetpack Compose** *(vì nếu không dặn trước, AI ở máy khác rất hay tự sinh giao diện bằng Compose thay cho file `.xml`, làm gãy khung ViewPager2 + ViewBinding của nhóm)*.
 - **Tài nguyên & Dữ liệu có sẵn trên `main` (`db55339`):**

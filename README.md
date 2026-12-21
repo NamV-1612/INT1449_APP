@@ -88,8 +88,8 @@ smart-auto-eq/
 
 1. **Clone repository:**
    ```bash
-   git clone <URL_REPO_CUA_NHOM>
-   cd smart-auto-eq
+   git clone https://github.com/NamV-1612/SOUNDIFF-INT1449.git
+   cd SOUNDIFF-INT1449
    ```
 2. **Cấu hình Firebase (Bắt buộc):**
    - Tạo project trên [Firebase Console](https://console.firebase.google.com/), bật **Cloud Firestore** và **Anonymous Authentication**.
