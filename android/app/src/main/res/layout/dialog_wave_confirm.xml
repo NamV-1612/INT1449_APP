@@ -43,7 +43,6 @@
             android:textAllCaps="false"
             android:textColor="@color/studio_text"
             android:textSize="13sp"
-            android:textStyle="bold"
             app:backgroundTint="@color/studio_card_soft"
             app:cornerRadius="12dp" />
 
@@ -59,8 +58,7 @@
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="13sp"
-            android:textStyle="bold"
-            app:backgroundTint="@color/studio_slate"
+            app:backgroundTint="@color/studio_pill_active_bg"
             app:cornerRadius="12dp" />
     </LinearLayout>
 </LinearLayout>

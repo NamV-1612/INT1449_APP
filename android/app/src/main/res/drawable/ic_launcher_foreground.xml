@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Delicate acoustic halo ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,54m-29,0a29,29 0,1 1,58 0a29,29 0,1 1,-58 0"
+        android:strokeColor="#38D6A88D"
+        android:strokeWidth="1.3" />
+
+    <!-- Minimal 5-bar SOUNDIFF soundwave in warm brushed copper -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34.8,48.5 L34.8,59.5 M44.4,41.0 L44.4,67.0 M54.0,35.5 L54.0,72.5 M63.6,43.5 L63.6,64.5 M73.2,48.5 L73.2,59.5"
+        android:strokeLineCap="round"
+        android:strokeWidth="5.0">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="54"
+                android:endY="75"
+                android:startX="54"
+                android:startY="33"
+                android:type="linear">
+                <item
+                    android:color="#ECC5AC"
+                    android:offset="0" />
+                <item
+                    android:color="#C78F72"
+                    android:offset="0.55" />
+                <item
+                    android:color="#A77256"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

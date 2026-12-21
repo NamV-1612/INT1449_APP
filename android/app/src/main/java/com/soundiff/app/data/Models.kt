@@ -1,5 +1,7 @@
 package com.soundiff.app.data
 
+import java.util.Locale
+
 data class EqBand(
     val freqHz: Double,
     val gainDb: Double

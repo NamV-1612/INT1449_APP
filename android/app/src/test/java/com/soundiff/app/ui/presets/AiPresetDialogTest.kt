@@ -2,7 +2,6 @@ package com.soundiff.app.ui.presets
 
 import com.soundiff.app.R
 import com.soundiff.app.data.AiListeningSnapshot
-import com.soundiff.app.data.HardwareModTag
 import com.soundiff.app.data.PresetCatalog
 import com.soundiff.app.data.PresetTrait
 import org.junit.Assert.assertEquals
@@ -103,22 +102,21 @@ class AiPresetDialogTest {
     }
 
     @Test
-    fun advisorUsesSelectedCatalogBaselineAndAppliesNoFilterModAttenuation() {
+    fun advisorUsesSelectedCatalogBaselineInRecommendation() {
         val snapshot = AiListeningSnapshot(
             headphoneName = "KZ EDX Pro",
             headphoneType = "IEM",
             contextName = "CUSTOM",
-            current5BandsDb = floatArrayOf(3.5f, 2.5f, 1.0f, -1.0f, -1.0f),
-            hardwareMod = HardwareModTag.NO_FILTER_MOD
+            current5BandsDb = floatArrayOf(3.5f, 2.5f, 1.0f, -1.0f, -1.0f)
         )
-        val offlineRec = AiEqAdvisor.recommend("cân bằng", emptySet(), HardwareModTag.NO_FILTER_MOD)
+        val offlineRec = AiEqAdvisor.recommend("cân bằng")
         assertEquals("flat", offlineRec.presetId)
         assertEquals(listOf(0f, 0f, 0f, 0f, 0f), offlineRec.baselineGainsDb)
-        assertEquals(listOf(0f, 0f, 0f, -2.0f, -3.0f), offlineRec.finalGainsDb)
+        assertEquals(listOf(0f, 0f, 0f, 0f, 0f), offlineRec.finalGainsDb)
 
         val ui = AiPresetUiMapper.fromAdvisorRecommendation(offlineRec, showFallbackNotice = true)
         assertEquals(listOf(0f, 0f, 0f, 0f, 0f), ui.baselineGainsDb)
-        assertTrue(snapshot.hardwareMod == HardwareModTag.NO_FILTER_MOD)
+        assertEquals("KZ EDX Pro", snapshot.headphoneName)
     }
 
     @Test
@@ -138,7 +136,6 @@ class AiPresetDialogTest {
         val layoutText = layoutFile.readText()
         val requiredIds = listOf(
             "etAiDescription", "btnAiSend", "chipGroupAiSuggestions",
-            "chipGroupAiHardware", "chipAiModStock", "chipAiModNoFilter", "chipAiModFoam",
             "chipAiBass", "chipAiVocal", "chipAiComfort", "chipAiGaming",
             "llAiLoading", "progressAiLoading", "tvAiSourceBadge",
             "tvAiContextSummary", "tvAiFallbackNotice", "rvAiPresets",
@@ -165,7 +162,6 @@ class AiPresetDialogTest {
             "tab1_ai_fallback_notice", "tab1_ai_fallback_missing_key",
             "tab1_ai_fallback_network", "tab1_ai_fallback_quota",
             "tab1_ai_fallback_empty_prompt", "tab1_ai_current_mode_hint",
-            "tab1_ai_mod_label", "tab1_ai_mod_stock", "tab1_ai_mod_nofilter", "tab1_ai_mod_foam",
             "tab1_ai_compare_heading_base", "tab1_ai_compare_heading_current"
         )
         requiredStrings.forEach { key ->

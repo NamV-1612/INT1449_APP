@@ -137,6 +137,22 @@ class HeadphoneCatalogTest {
         assertTrue(sortedZa.zipWithNext().all { (a, b) -> a.name.lowercase() >= b.name.lowercase() })
     }
 
+    @Test
+    fun defaultDrawableMapsAllThreeHeadphoneCategoriesToStudioPhotos() {
+        assertEquals(
+            com.soundiff.app.R.drawable.hp_iem,
+            HeadphoneRepository.defaultDrawableForType("In-ear")
+        )
+        assertEquals(
+            com.soundiff.app.R.drawable.hp_tws,
+            HeadphoneRepository.defaultDrawableForType("TWS")
+        )
+        assertEquals(
+            com.soundiff.app.R.drawable.hp_overear,
+            HeadphoneRepository.defaultDrawableForType("Chụp tai")
+        )
+    }
+
     private fun assertFalseNewlines(text: String) {
         assertTrue("Expected single-line minified JSON", !text.contains('\n') && !text.contains('\r'))
     }
@@ -144,4 +160,8 @@ class HeadphoneCatalogTest {
     private fun locateFile(vararg candidates: String): File =
         candidates.map(::File).firstOrNull { it.isFile }
             ?: error("Could not locate any of: ${candidates.joinToString()} from ${File(".").absolutePath}")
+
+    private fun locateDir(vararg candidates: String): File =
+        candidates.map(::File).firstOrNull { it.isDirectory }
+            ?: error("Could not locate dir among: ${candidates.joinToString()} from ${File(".").absolutePath}")
 }

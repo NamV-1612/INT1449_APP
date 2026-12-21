@@ -2,7 +2,6 @@ package com.soundiff.app.ui.presets
 
 import com.soundiff.app.data.AiListeningSnapshot
 import com.soundiff.app.data.CatalogPreset
-import com.soundiff.app.data.HardwareModTag
 import com.soundiff.app.data.PresetCatalog
 import com.soundiff.app.data.PresetTrait
 import kotlinx.coroutines.CancellationException
@@ -68,7 +67,7 @@ object AiEqAdvisor {
         geminiRequester: suspend (String, AiListeningSnapshot, String, Set<String>) -> GeminiEqClient.Result
     ): Recommendation {
         if (description.isBlank()) {
-            return recommend(description, excludedPresetIds, snapshot.hardwareMod).copy(
+            return recommend(description, excludedPresetIds).copy(
                 isFromGemini = false,
                 fallbackReason = "empty_prompt"
             )
@@ -91,8 +90,7 @@ object AiEqAdvisor {
             )
             is GeminiEqClient.Result.Failure -> recommend(
                 description = description,
-                excludedPresetIds = excludedPresetIds,
-                hardwareMod = snapshot.hardwareMod
+                excludedPresetIds = excludedPresetIds
             ).copy(
                 isFromGemini = false,
                 fallbackReason = geminiResult.reason
@@ -102,8 +100,7 @@ object AiEqAdvisor {
 
     fun recommend(
         description: String,
-        excludedPresetIds: Set<String> = emptySet(),
-        hardwareMod: HardwareModTag = HardwareModTag.STOCK
+        excludedPresetIds: Set<String> = emptySet()
     ): Recommendation {
         val matchedSignals = matchSignals(description)
 
@@ -120,9 +117,8 @@ object AiEqAdvisor {
         val selected = ranked.firstOrNull { it.id !in excludedPresetIds } ?: ranked.first()
         val traits = matchedSignals.map { it.trait }.toSet()
         val adjustment = List(PresetCatalog.bandsHz.size) { band ->
-            val raw = matchedSignals.sumOf { it.delta[band].toDouble() }.toFloat() +
-                hardwareMod.offlineDeltaDb.getOrElse(band) { 0f }
-            raw.coerceIn(CatalogPreset.MIN_GAIN_DB, CatalogPreset.MAX_GAIN_DB)
+            matchedSignals.sumOf { it.delta[band].toDouble() }.toFloat()
+                .coerceIn(CatalogPreset.MIN_GAIN_DB, CatalogPreset.MAX_GAIN_DB)
         }
         val finalGains = combineAndClamp(selected.gainsDb, adjustment)
         return Recommendation(
@@ -170,7 +166,7 @@ object AiEqAdvisor {
         }
 
         val preset = PresetCatalog.get(result.basePresetId)
-            ?: return recommend(description, excludedPresetIds, snapshot.hardwareMod).copy(
+            ?: return recommend(description, excludedPresetIds).copy(
                 isFromGemini = false,
                 fallbackReason = "invalid_preset_id"
             )

@@ -95,7 +95,7 @@ class EqStateSyncTest {
 
     @Test
     fun withAutoNegativeEq_normalizesPositivePeakToZeroAndSyncsBasic() {
-        val boosted = EqUiState(context = ListeningContext.CUSTOM)
+        val boosted = EqUiState(context = ListeningContext.CUSTOM, bassBoostPercent = 100)
             .withProBand(0, 6.0f)
             .withProBand(1, 4.0f)
             .withProBand(2, 1.0f)
@@ -105,13 +105,23 @@ class EqStateSyncTest {
         val normalized = boosted.withAutoNegativeEq()
         assertArrayEquals(floatArrayOf(0.0f, -2.0f, -5.0f, -7.0f, -9.0f), normalized.proOffsets, 0.001f)
         assertArrayEquals(floatArrayOf(-1.0f, -5.0f, -8.0f), normalized.basicOffsets, 0.001f)
+        assertEquals(EqUiState.SAFE_BASS_BOOST_TARGET, normalized.bassBoostPercent)
 
-        // Already <= 0 dB -> unchanged
+        // Already <= 0 dB and safe Bass Boost -> unchanged
         assertArrayEquals(normalized.proOffsets, normalized.withAutoNegativeEq().proOffsets, 0.001f)
+        assertEquals(EqUiState.SAFE_BASS_BOOST_TARGET, normalized.withAutoNegativeEq().bassBoostPercent)
+
+        // Only Bass Boost 100% with flat <= 0 dB EQ -> still lowers Bass Boost
+        val bassOnly = EqUiState(context = ListeningContext.CUSTOM, bassBoostPercent = 100)
+            .withProBand(0, 0.0f)
+            .withProBand(1, 0.0f)
+            .withProBand(2, -1.0f)
+        assertEquals(EqUiState.SAFE_BASS_BOOST_TARGET, bassOnly.withAutoNegativeEq().bassBoostPercent)
 
         // Locked context -> unchanged
         val locked = boosted.copy(context = ListeningContext.NIGHT)
         assertArrayEquals(boosted.proOffsets, locked.withAutoNegativeEq().proOffsets, 0.001f)
+        assertEquals(100, locked.withAutoNegativeEq().bassBoostPercent)
     }
 
     @Test
@@ -124,5 +134,17 @@ class EqStateSyncTest {
         assertArrayEquals(expected, loaded.displayedProOffsets(), 0.001f)
         assertArrayEquals(expected, loaded.effective5BandsDb(), 0.001f)
         assertArrayEquals(EqUiState.computeBasicFromPro(expected), loaded.basicOffsets, 0.001f)
+    }
+
+    @Test
+    fun withSelectedHeadphone_disabledApplyCurvePreservesUserOffsets() {
+        val hp = sampleHeadphone()
+        val custom = EqUiState(context = ListeningContext.CUSTOM, hasUserEditedCustomEq = true)
+            .withProBand(0, -6.0f)
+        val switched = custom.withSelectedHeadphone(hp, applyCurveToCustom = false)
+
+        assertEquals(hp.id, switched.selectedHeadphone?.id)
+        assertArrayEquals(custom.proOffsets, switched.proOffsets, 0.001f)
+        assertTrue(switched.hasUserEditedCustomEq)
     }
 }

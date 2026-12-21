@@ -7,11 +7,11 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.soundiff.app.R
 import com.soundiff.app.audio.AudioEngine
 import com.soundiff.app.audio.AudioEngineStatus
-import com.soundiff.app.audio.EqStateHolder
+import com.soundiff.app.ui.common.WaveBottomSheetHelper
+import com.soundiff.app.ui.common.WaveModalHandle
 
 /**
  * Ngăn kéo trình phát âm thanh dùng chung cho cả 3 tab (mở từ Global Mini-Player Pill).
@@ -22,21 +22,20 @@ object PlayerDrawerBottomSheet {
     fun show(
         context: Context,
         onPickLocalAudio: () -> Unit
-    ): BottomSheetDialog {
+    ): WaveModalHandle {
         val inflater = LayoutInflater.from(context)
         val body = inflater.inflate(R.layout.bottom_sheet_player_drawer, null, false)
         val audioEngine = AudioEngine.getInstance(context)
-        val state = EqStateHolder.state.value
         val status = audioEngine.status.value
 
-        val dialog = WaveBottomSheetHelper.createDialog(context, body)
+        val sheet = WaveBottomSheetHelper.showModal(context, body)
 
         body.findViewById<View>(R.id.btnPlayerCollapse).setOnClickListener {
-            dialog.dismiss()
+            sheet.dismiss()
         }
 
         body.findViewById<View>(R.id.btnPlayerPickLocal).setOnClickListener {
-            dialog.dismiss()
+            sheet.dismiss()
             onPickLocalAudio()
         }
 
@@ -48,25 +47,10 @@ object PlayerDrawerBottomSheet {
             audioEngine = audioEngine,
             status = status
         ) {
-            dialog.dismiss()
+            sheet.dismiss()
         }
 
-        val badge = body.findViewById<TextView>(R.id.tvPlayerExternalBadge)
-        val badgeTextRes = when {
-            !state.eqEnabled -> R.string.player_drawer_external_off
-            state.externalAppsEnabled -> R.string.player_drawer_external_auto
-            else -> R.string.player_drawer_external_standby
-        }
-        badge.setText(badgeTextRes)
-        badge.setTextColor(
-            ContextCompat.getColor(
-                context,
-                if (state.eqEnabled) R.color.studio_accent else R.color.studio_text_muted
-            )
-        )
-
-        dialog.show()
-        return dialog
+        return sheet
     }
 
     private fun renderSampleTracks(

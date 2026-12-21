@@ -15,43 +15,13 @@ data class AiQuickPrompt(
 )
 
 /**
- * Tinh trang phan cung / mod tai nghe de AI tinh chinh dai tan sat thuc te hon.
- */
-enum class HardwareModTag(
-    val id: String,
-    @StringRes val labelResId: Int,
-    val promptInstruction: String,
-    val offlineDeltaDb: List<Float>
-) {
-    STOCK(
-        id = "stock",
-        labelResId = R.string.tab1_ai_mod_stock,
-        promptInstruction = "Stock (unmodified nozzle filters and stock earpads/eartips).",
-        offlineDeltaDb = listOf(0f, 0f, 0f, 0f, 0f)
-    ),
-    NO_FILTER_MOD(
-        id = "no_filter_mod",
-        labelResId = R.string.tab1_ai_mod_nofilter,
-        promptInstruction = "Nozzle filter removed / open filter mod: upper mids and treble (3.6kHz-14kHz, especially 6kHz-9kHz peak) are noticeably brighter and harsher, so cut 3.6kHz and 14kHz an extra 2.0-4.0 dB to prevent piercing sibilance.",
-        offlineDeltaDb = listOf(0f, 0f, 0f, -2.0f, -3.0f)
-    ),
-    FOAM_TIPS(
-        id = "foam_tips",
-        labelResId = R.string.tab1_ai_mod_foam,
-        promptInstruction = "Foam eartips installed: foam already damps upper-treble spikes and adds slight mid-bass warmth, so avoid over-cutting 14kHz or bloating 230Hz.",
-        offlineDeltaDb = listOf(0f, -0.5f, 0.5f, 0f, 0.5f)
-    )
-}
-
-/**
- * Ảnh chụp ngữ cảnh nghe hiện tại (tai nghe, môi trường, mod phần cứng, 5 dải dB hiệu dụng) gửi cho bộ tư vấn AI.
+ * Ảnh chụp ngữ cảnh nghe hiện tại (tai nghe, môi trường, 5 dải dB hiệu dụng) gửi cho bộ tư vấn AI.
  */
 data class AiListeningSnapshot(
     val headphoneName: String,
     val headphoneType: String,
     val contextName: String,
-    val current5BandsDb: FloatArray,
-    val hardwareMod: HardwareModTag = HardwareModTag.STOCK
+    val current5BandsDb: FloatArray
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -59,7 +29,6 @@ data class AiListeningSnapshot(
         return headphoneName == other.headphoneName &&
             headphoneType == other.headphoneType &&
             contextName == other.contextName &&
-            hardwareMod == other.hardwareMod &&
             current5BandsDb.contentEquals(other.current5BandsDb)
     }
 
@@ -67,7 +36,6 @@ data class AiListeningSnapshot(
         var result = headphoneName.hashCode()
         result = 31 * result + headphoneType.hashCode()
         result = 31 * result + contextName.hashCode()
-        result = 31 * result + hardwareMod.hashCode()
         result = 31 * result + current5BandsDb.contentHashCode()
         return result
     }
@@ -155,12 +123,9 @@ object AiPromptContext {
     )
 
     /**
-     * Trích xuất tên tai nghe, loại (IEM / TWS / Chụp tai), môi trường, tình trạng mod và 5 dải `effective5BandsDb()`.
+     * Trích xuất tên tai nghe, loại (IEM / TWS / Chụp tai), môi trường và 5 dải `effective5BandsDb()`.
      */
-    fun buildSnapshot(
-        state: EqUiState,
-        hardwareMod: HardwareModTag = HardwareModTag.STOCK
-    ): AiListeningSnapshot {
+    fun buildSnapshot(state: EqUiState): AiListeningSnapshot {
         val headphone = state.selectedHeadphone
         val rawName = headphone?.name?.trim().orEmpty()
         val headphoneName = rawName.ifEmpty { DEFAULT_HEADPHONE_NAME }
@@ -175,8 +140,7 @@ object AiPromptContext {
             headphoneName = headphoneName,
             headphoneType = headphoneType,
             contextName = state.context.name,
-            current5BandsDb = state.effective5BandsDb().copyOf(),
-            hardwareMod = hardwareMod
+            current5BandsDb = state.effective5BandsDb().copyOf()
         )
     }
 

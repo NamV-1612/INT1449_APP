@@ -2,6 +2,7 @@ package com.soundiff.app.ui.soundtest
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.media.AudioManager
 import android.os.Bundle
 import android.view.View
 import android.widget.SeekBar
@@ -18,6 +19,7 @@ import com.soundiff.app.R
 import com.soundiff.app.audio.AudioEngine
 import com.soundiff.app.audio.EqStateHolder
 import com.soundiff.app.databinding.ActivitySoundTestBinding
+import com.soundiff.app.ui.common.SoundiffFonts
 import kotlinx.coroutines.launch
 
 /**
@@ -131,16 +133,17 @@ class SoundTestActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySoundTestBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        volumeControlStream = AudioManager.STREAM_MUSIC
 
         segmentViews = listOf(
             binding.tab2AbSeg1, binding.tab2AbSeg2, binding.tab2AbSeg3, binding.tab2AbSeg4, binding.tab2AbSeg5,
             binding.tab2AbSeg6, binding.tab2AbSeg7, binding.tab2AbSeg8, binding.tab2AbSeg9, binding.tab2AbSeg10
         )
 
-        // Tam dung nhac Tab 2 va tam bypass Session 0 de am thanh A/B khong bi chong EQ kep
+        // Tam bypass Session 0 truoc khi tam dung nhac Tab 2 de khong khoi dong nham ForegroundService
         val engine = AudioEngine.getInstance(this)
-        engine.pauseIfPlaying()
         engine.setAbTestBypass(true)
+        engine.pauseIfPlaying()
         audioPlayer = SoundTestAudioPlayer(this)
 
         setupListeners()
@@ -410,7 +413,12 @@ class SoundTestActivity : AppCompatActivity() {
         }
 
         val displayDelta = if (isA) aDb else deltaB
-        binding.tab2AbTvDeltaBig.text = String.format("%+.1f dB", displayDelta)
+        binding.tab2AbTvDeltaBig.text = SoundiffFonts.formatDbWithUnit(
+            context = this,
+            db = displayDelta,
+            unitColor = accent,
+            unitSizeSp = 11
+        )
         binding.tab2AbTvHeadphone.text =
             (EqStateHolder.state.value.selectedHeadphone?.name ?: getString(R.string.tab2_default_hp)).uppercase()
 

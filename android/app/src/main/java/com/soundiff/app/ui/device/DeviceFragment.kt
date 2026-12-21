@@ -7,30 +7,29 @@ import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.BitmapFactory
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
-import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.soundiff.app.MainActivity
 import com.soundiff.app.R
+import com.soundiff.app.audio.AudioEngine
 import com.soundiff.app.audio.EqStateHolder
 import com.soundiff.app.audio.EqUiState
 import com.soundiff.app.data.HeadphoneFilter
@@ -39,6 +38,8 @@ import com.soundiff.app.data.HeadphoneRepository
 import com.soundiff.app.data.HeadphoneSort
 import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.databinding.FragmentDeviceBinding
+import com.soundiff.app.ui.common.StudioMotion
+import com.soundiff.app.ui.common.StudioToast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -64,6 +65,8 @@ class DeviceFragment : Fragment() {
     private var isUpdatingSwitchUi = false
     private var isLoadingCatalog = false
     private var renderedPhotoHeadphoneId: String? = null
+    private var lastRenderedContext: ListeningContext? = null
+    private var activeDragMaxShift = 0f
     private var statePersistJob: Job? = null
     private var filterJob: Job? = null
 
@@ -76,26 +79,6 @@ class DeviceFragment : Fragment() {
         }
     }
 
-    private val photoPickerLauncher =
-        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-            if (uri == null) return@registerForActivityResult
-            val activeHeadphone = EqStateHolder.state.value.selectedHeadphone ?: return@registerForActivityResult
-            val appCtx = requireContext().applicationContext
-            viewLifecycleOwner.lifecycleScope.launch {
-                val savedFile = withContext(Dispatchers.IO) {
-                    HeadphoneRepository.saveCustomPhoto(appCtx, activeHeadphone.id, uri)
-                }
-                if (_binding == null) return@launch
-                if (savedFile != null) {
-                    renderedPhotoHeadphoneId = null
-                    renderHeadphonePhoto(activeHeadphone)
-                    showToast(getString(R.string.tab1_toast_photo_updated, activeHeadphone.name))
-                } else {
-                    showToast(getString(R.string.tab1_toast_photo_error))
-                }
-            }
-        }
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentDeviceBinding.inflate(inflater, container, false)
         return binding.root
@@ -103,7 +86,7 @@ class DeviceFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.tab1IvPhoto.clipToOutline = true
+        binding.tab1IvPhoto.clipToOutline = false
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, finderBackCallback)
 
         restoreUiFilterState(savedInstanceState)
@@ -112,8 +95,11 @@ class DeviceFragment : Fragment() {
         setupControls()
         observeEqState()
         startHeroAnimations()
-        (activity as? MainActivity)?.attachFinderOverlaySheet(binding.tab1FinderSheet) {
-            setFinderExpanded(expanded = false, animate = true)
+        (activity as? MainActivity)?.let { main ->
+            main.attachFinderOverlaySheet(binding.tab1FinderSheet) {
+                setFinderExpanded(expanded = false, animate = true)
+            }
+            main.observeDockHeight(::applyDockMetrics)
         }
         setFinderExpanded(expanded = isFinderExpanded, animate = false)
     }
@@ -172,6 +158,8 @@ class DeviceFragment : Fragment() {
         }
         binding.tab1RvHeadphones.apply {
             layoutManager = LinearLayoutManager(requireContext())
+            setHasFixedSize(true)
+            setItemViewCacheSize(12)
             adapter = headphoneAdapter
         }
     }
@@ -267,19 +255,11 @@ class DeviceFragment : Fragment() {
     }
 
     private fun setupControls() {
-        val photoClickListener = View.OnClickListener {
-            photoPickerLauncher.launch("image/*")
-        }
-        binding.tab1IvPhoto.setOnClickListener(photoClickListener)
-        binding.tab1BtnPickPhoto.setOnClickListener(photoClickListener)
-
-        binding.tab1BtnResetPhoto.setOnClickListener {
-            val activeHeadphone = EqStateHolder.state.value.selectedHeadphone ?: return@setOnClickListener
-            HeadphoneRepository.clearCustomPhoto(requireContext(), activeHeadphone.id)
-            renderedPhotoHeadphoneId = null
-            renderHeadphonePhoto(activeHeadphone)
-            showToast(getString(R.string.tab1_toast_photo_reset))
-        }
+        StudioMotion.attachPressFeedback(
+            binding.tab1BtnSort,
+            binding.tab1BtnCloseFinder,
+            scaleDown = 0.95f
+        )
 
         val openFinderListener = View.OnClickListener {
             setFinderExpanded(expanded = true, animate = true)
@@ -294,7 +274,11 @@ class DeviceFragment : Fragment() {
         binding.tab1FinderScrim.setOnClickListener(closeFinderListener)
         binding.tab1BtnCloseFinder.setOnClickListener(closeFinderListener)
 
+        attachPeekDragHandler()
+        attachFinderSheetDragHandler()
+
         profileButtons().forEach { (button, contextMode, labelRes) ->
+            StudioMotion.attachPressFeedback(button, scaleDown = 0.95f)
             button.setOnClickListener {
                 if (!EqStateHolder.state.value.eqEnabled) return@setOnClickListener
                 HeadphoneRepository.saveListeningContext(requireContext(), contextMode)
@@ -348,16 +332,80 @@ class DeviceFragment : Fragment() {
         }
     }
 
-    private fun setFinderExpanded(expanded: Boolean, animate: Boolean) {
+    private fun attachPeekDragHandler() {
+        binding.tab1DrawerPeek.onDragStart = {
+            binding.tab1FinderSheet.animate().cancel()
+            binding.tab1DrawerPeek.animate().cancel()
+            activeDragMaxShift = computeExactPeekShiftPx()
+            binding.tab1FinderSheet.visibility = View.VISIBLE
+            binding.tab1FinderSheet.alpha = 1f
+            binding.tab1FinderSheet.translationY = activeDragMaxShift
+            (activity as? MainActivity)?.beginFinderDrag()
+        }
+        binding.tab1DrawerPeek.onDragDelta = { deltaY ->
+            val maxShift = activeDragMaxShift.coerceAtLeast(1f)
+            applyFinderDragTranslation(maxShift + deltaY, maxShift)
+        }
+        binding.tab1DrawerPeek.onDragEnd = { vy ->
+            val maxShift = activeDragMaxShift.coerceAtLeast(1f)
+            val sheetY = binding.tab1FinderSheet.translationY
+            val shouldExpand = sheetY < maxShift * 0.82f || vy < -450f
+            setFinderExpanded(
+                expanded = shouldExpand,
+                animate = true,
+                fromCurrentTranslation = true
+            )
+        }
+    }
+
+    private fun attachFinderSheetDragHandler() {
+        binding.tab1FinderSheet.scrollableChild = binding.tab1RvHeadphones
+        binding.tab1FinderSheet.onDragStart = {
+            binding.tab1FinderSheet.animate().cancel()
+            binding.tab1DrawerPeek.animate().cancel()
+            activeDragMaxShift = computeExactPeekShiftPx()
+            (activity as? MainActivity)?.beginFinderDrag()
+        }
+        binding.tab1FinderSheet.onDragDelta = { deltaY ->
+            val maxShift = activeDragMaxShift.coerceAtLeast(1f)
+            applyFinderDragTranslation(deltaY, maxShift)
+        }
+        binding.tab1FinderSheet.onDragEnd = { vy ->
+            val maxShift = activeDragMaxShift.coerceAtLeast(1f)
+            val sheetY = binding.tab1FinderSheet.translationY
+            val shouldCollapse = sheetY > maxShift * 0.20f || vy > 450f
+            setFinderExpanded(
+                expanded = !shouldCollapse,
+                animate = true,
+                fromCurrentTranslation = true
+            )
+        }
+    }
+
+    private fun applyFinderDragTranslation(translationY: Float, maxShift: Float) {
+        val clamped = translationY.coerceIn(0f, maxShift)
+        val openFraction = if (maxShift > 0f) (1f - clamped / maxShift).coerceIn(0f, 1f) else 0f
+        binding.tab1FinderSheet.translationY = clamped
+        binding.tab1DrawerPeek.alpha = (1f - openFraction * 1.85f).coerceIn(0f, 1f)
+        (activity as? MainActivity)?.setFinderOverlayProgress(openFraction)
+    }
+
+    private fun setFinderExpanded(
+        expanded: Boolean,
+        animate: Boolean,
+        fromCurrentTranslation: Boolean = false
+    ) {
         isFinderExpanded = expanded
         updateBackCallbackState()
 
         val mainActivity = activity as? MainActivity
         val scrim = binding.tab1FinderScrim
         val sheet = binding.tab1FinderSheet
+        val peek = binding.tab1DrawerPeek
 
         scrim.animate().cancel()
         sheet.animate().cancel()
+        peek.animate().cancel()
 
         if (!expanded) {
             hideKeyboard(binding.tab1EtSearch)
@@ -376,6 +424,9 @@ class DeviceFragment : Fragment() {
             }
             sheet.visibility = targetVisibility
             sheet.translationY = 0f
+            sheet.alpha = 1f
+            peek.alpha = if (expanded) 0f else 1f
+            if (!expanded) mainActivity?.finishFinderOverlayHide()
             return
         }
 
@@ -390,17 +441,45 @@ class DeviceFragment : Fragment() {
                     .start()
             }
 
-            val startOffset = (resources.displayMetrics.heightPixels * 0.55f).coerceAtLeast(320f)
-            sheet.translationY = startOffset
-            sheet.visibility = View.VISIBLE
-            sheet.animate()
-                .translationY(0f)
-                .setDuration(FINDER_OPEN_MS)
-                .setInterpolator(DecelerateInterpolator(1.6f))
+            peek.animate()
+                .setStartDelay(0L)
                 .setListener(null)
+                .alpha(0f)
+                .setDuration(140L)
+                .setInterpolator(StudioMotion.EASE_OUT)
                 .start()
+
+            sheet.visibility = View.VISIBLE
+            sheet.alpha = 1f
+            if (fromCurrentTranslation && sheet.height > 0) {
+                val maxShift = computeExactPeekShiftPx().coerceAtLeast(1f)
+                val remaining = (sheet.translationY / maxShift).coerceIn(0.25f, 1f)
+                sheet.animate()
+                    .withLayer()
+                    .translationY(0f)
+                    .alpha(1f)
+                    .setDuration((FINDER_OPEN_MS * remaining).toLong().coerceAtLeast(140L))
+                    .setInterpolator(StudioMotion.EASE_OUT)
+                    .setListener(null)
+                    .start()
+            } else {
+                sheet.doOnPreDraw {
+                    if (_binding == null || !isFinderExpanded) return@doOnPreDraw
+                    sheet.translationY = computeExactPeekShiftPx()
+                    sheet.animate()
+                        .withLayer()
+                        .translationY(0f)
+                        .alpha(1f)
+                        .setDuration(FINDER_OPEN_MS)
+                        .setInterpolator(StudioMotion.EASE_OUT)
+                        .setListener(null)
+                        .start()
+                }
+            }
         } else {
             if (sheet.visibility != View.VISIBLE) {
+                peek.alpha = 1f
+                mainActivity?.finishFinderOverlayHide()
                 if (mainActivity == null) scrim.visibility = View.GONE
                 return
             }
@@ -418,17 +497,36 @@ class DeviceFragment : Fragment() {
                     .start()
             }
 
-            val targetOffset = (sheet.height.takeIf { it > 0 }?.toFloat()
-                ?: (resources.displayMetrics.heightPixels * 0.7f))
+            val targetOffset = computeExactPeekShiftPx()
+            val remaining = if (fromCurrentTranslation && targetOffset > 0f) {
+                ((targetOffset - sheet.translationY) / targetOffset).coerceIn(0.25f, 1f)
+            } else {
+                1f
+            }
+            val duration = (FINDER_CLOSE_MS * remaining).toLong().coerceAtLeast(130L)
+            if (!fromCurrentTranslation) {
+                peek.alpha = 0f
+            }
+            peek.animate()
+                .alpha(1f)
+                .setStartDelay(if (fromCurrentTranslation) 0L else 70L)
+                .setDuration(if (fromCurrentTranslation) duration else (duration * 0.85f).toLong().coerceAtLeast(110L))
+                .setInterpolator(StudioMotion.EASE_OUT)
+                .start()
+
             sheet.animate()
+                .withLayer()
                 .translationY(targetOffset)
-                .setDuration(FINDER_CLOSE_MS)
-                .setInterpolator(AccelerateDecelerateInterpolator())
+                .setDuration(duration)
+                .setInterpolator(StudioMotion.EASE_OUT)
                 .setListener(object : AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: Animator) {
                         if (_binding != null && !isFinderExpanded) {
                             sheet.visibility = View.GONE
                             sheet.translationY = 0f
+                            sheet.alpha = 1f
+                            peek.alpha = 1f
+                            mainActivity?.finishFinderOverlayHide()
                         }
                     }
                 })
@@ -455,6 +553,7 @@ class DeviceFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                AudioEngine.getInstance(requireContext()).refreshOutputDeviceWarning()
                 EqStateHolder.state.collect { state ->
                     val selected = state.selectedHeadphone
                     binding.tab1TvHeadphoneName.text =
@@ -497,35 +596,87 @@ class DeviceFragment : Fragment() {
         showToast(getString(R.string.tab1_toast_loaded_hp, headphone.name))
     }
 
-    private fun renderHeadphonePhoto(headphone: HeadphoneProfile?) {
-        renderedPhotoHeadphoneId = headphone?.id
-        if (headphone == null) {
-            binding.tab1IvPhoto.setImageResource(R.drawable.hp_iem)
-            binding.tab1BtnResetPhoto.visibility = View.GONE
-            return
-        }
-
-        val ctx = requireContext()
-        val customFile = HeadphoneRepository.getCustomPhotoFile(ctx, headphone.id)
-        if (customFile.exists() && customFile.length() > 0L) {
-            binding.tab1BtnResetPhoto.visibility = View.VISIBLE
-            val targetId = headphone.id
-            viewLifecycleOwner.lifecycleScope.launch {
-                val bitmap = withContext(Dispatchers.IO) {
-                    BitmapFactory.decodeFile(customFile.absolutePath)
-                }
-                if (_binding == null || renderedPhotoHeadphoneId != targetId) return@launch
-                if (bitmap != null) {
-                    binding.tab1IvPhoto.setImageBitmap(bitmap)
-                } else {
-                    binding.tab1IvPhoto.setImageResource(HeadphoneRepository.defaultDrawableForType(headphone.type))
-                    binding.tab1BtnResetPhoto.visibility = View.GONE
-                }
+    private fun applyDockMetrics(dockHeightPx: Int, navHeightWithMarginPx: Int) {
+        val b = _binding ?: return
+        val density = resources.displayMetrics.density
+        if (dockHeightPx > 0) {
+            val extraGap = (10f * density).toInt()
+            val desiredBottom = dockHeightPx + extraGap
+            val body = b.tab1PeekBody
+            if (body.paddingBottom != desiredBottom) {
+                body.setPadding(body.paddingLeft, body.paddingTop, body.paddingRight, desiredBottom)
             }
-        } else {
-            binding.tab1IvPhoto.setImageResource(HeadphoneRepository.defaultDrawableForType(headphone.type))
-            binding.tab1BtnResetPhoto.visibility = View.GONE
         }
+        if (navHeightWithMarginPx > 0) {
+            val listGap = navHeightWithMarginPx + (10f * density).toInt()
+            val lp = b.tab1ListContainer.layoutParams as? ViewGroup.MarginLayoutParams
+            if (lp != null && lp.bottomMargin != listGap) {
+                lp.bottomMargin = listGap
+                b.tab1ListContainer.layoutParams = lp
+            }
+        }
+    }
+
+    private fun computeExactPeekShiftPx(): Float {
+        val sheet = _binding?.tab1FinderSheet ?: return computeFinderPeekShiftPx()
+        val peek = _binding?.tab1DrawerPeek ?: return computeFinderPeekShiftPx()
+        if (peek.height <= 0) return computeFinderPeekShiftPx()
+
+        val peekLoc = IntArray(2)
+        peek.getLocationOnScreen(peekLoc)
+
+        val main = activity as? MainActivity
+        val restSheetTopY = when {
+            sheet.height > 0 && (sheet.parent as? View)?.let { it.height > 0 } == true -> {
+                val host = sheet.parent as View
+                val hostLoc = IntArray(2)
+                host.getLocationOnScreen(hostLoc)
+                hostLoc[1] + host.height - sheet.height
+            }
+            main != null -> main.rootBottomOnScreenPx() - main.finderOverlayHeightPx()
+            else -> return computeFinderPeekShiftPx()
+        }
+        return (peekLoc[1] - restSheetTopY).toFloat()
+            .coerceAtLeast(160f * resources.displayMetrics.density)
+    }
+
+    private fun computeFinderPeekShiftPx(): Float {
+        val sheetH = _binding?.tab1FinderSheet?.height?.takeIf { it > 0 }
+            ?: (activity as? MainActivity)?.finderOverlayHeightPx()
+            ?: (resources.displayMetrics.heightPixels * 0.76f).toInt()
+        val peekH = _binding?.tab1DrawerPeek?.height?.takeIf { it > 0 }
+            ?: (236f * resources.displayMetrics.density).toInt()
+        return (sheetH - peekH).coerceAtLeast((160f * resources.displayMetrics.density).toInt()).toFloat()
+    }
+
+    private fun renderHeadphonePhoto(headphone: HeadphoneProfile?) {
+        val targetId = headphone?.id
+        if (renderedPhotoHeadphoneId == targetId && targetId != null) return
+        val shouldAnimate = renderedPhotoHeadphoneId != null
+        renderedPhotoHeadphoneId = targetId
+        val drawableRes = if (headphone == null) {
+            R.drawable.hp_iem
+        } else {
+            HeadphoneRepository.defaultDrawableForType(headphone.type)
+        }
+        binding.tab1IvPhoto.setImageResource(drawableRes)
+        if (shouldAnimate) {
+            binding.tab1IvPhoto.animateColorReveal(durationMs = 560L)
+            animateHeroPhotoSwap()
+        }
+    }
+
+    private fun animateHeroPhotoSwap() {
+        val iv = _binding?.tab1IvPhoto ?: return
+        iv.animate().cancel()
+        iv.scaleX = 0.97f
+        iv.scaleY = 0.97f
+        iv.animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(420L)
+            .setInterpolator(StudioMotion.EASE_OUT)
+            .start()
     }
 
     private fun scheduleFilterRefresh(debounceMs: Long) {
@@ -566,11 +717,18 @@ class DeviceFragment : Fragment() {
         activeContext: ListeningContext,
         speakerWarning: Boolean
     ) {
-        val statusRes = if (eqEnabled) R.string.tab1_status_auto_eq else R.string.tab1_status_original
+        val isHeadphoneConnected = !speakerWarning
+        val statusRes = when {
+            eqEnabled && isHeadphoneConnected -> R.string.tab1_status_auto_eq
+            eqEnabled && !isHeadphoneConnected -> R.string.tab1_status_disconnected_auto_eq
+            !eqEnabled && isHeadphoneConnected -> R.string.tab1_status_original
+            else -> R.string.tab1_status_disconnected_original
+        }
         binding.tab1TvStatus.setText(statusRes)
+        binding.tab1SpeakerWarn.visibility = if (speakerWarning) View.VISIBLE else View.GONE
 
         val ctx = requireContext()
-        val dotColor = if (eqEnabled && !speakerWarning) {
+        val dotColor = if (eqEnabled && isHeadphoneConnected) {
             ContextCompat.getColor(ctx, R.color.studio_dot_green)
         } else {
             ContextCompat.getColor(ctx, R.color.studio_dot_warn)
@@ -589,17 +747,43 @@ class DeviceFragment : Fragment() {
         val lockedTrack = ContextCompat.getColor(ctx, R.color.studio_track)
         val strokePx = (1f * density).toInt().coerceAtLeast(1)
 
+        val contextChanged = lastRenderedContext != null && lastRenderedContext != activeContext
+        lastRenderedContext = activeContext
+
+        val selectedBorder = ContextCompat.getColor(ctx, R.color.studio_sel_border)
         profileButtons().forEach { (button, contextMode, _) ->
             button.isEnabled = eqEnabled
+            button.elevation = 0f
+            button.stateListAnimator = null
             val isSelected = contextMode == activeContext
             when {
                 eqEnabled && isSelected -> {
                     button.alpha = 1f
                     button.backgroundTintList = ColorStateList.valueOf(accent)
-                    button.strokeWidth = 0
+                    button.strokeWidth = strokePx
+                    button.strokeColor = ColorStateList.valueOf(selectedBorder)
                     button.setTextColor(white)
                     button.iconTint = ColorStateList.valueOf(white)
-                    button.elevation = 4f * density
+                    if (contextChanged) {
+                        button.animate().setListener(null).cancel()
+                        button.scaleX = 0.94f
+                        button.scaleY = 0.94f
+                        button.animate()
+                            .scaleX(1.03f)
+                            .scaleY(1.03f)
+                            .setDuration(130L)
+                            .setInterpolator(StudioMotion.EASE_OUT)
+                            .withEndAction {
+                                if (!button.isAttachedToWindow) return@withEndAction
+                                button.animate()
+                                    .scaleX(1f)
+                                    .scaleY(1f)
+                                    .setDuration(150L)
+                                    .setInterpolator(StudioMotion.SPRING)
+                                    .start()
+                            }
+                            .start()
+                    }
                 }
                 eqEnabled -> {
                     button.alpha = 1f
@@ -608,7 +792,6 @@ class DeviceFragment : Fragment() {
                     button.strokeColor = ColorStateList.valueOf(ctxBorder)
                     button.setTextColor(textMuted)
                     button.iconTint = ColorStateList.valueOf(textMuted)
-                    button.elevation = 0f
                 }
                 isSelected -> {
                     button.alpha = 0.88f
@@ -617,7 +800,6 @@ class DeviceFragment : Fragment() {
                     button.strokeColor = ColorStateList.valueOf(ctxBorder)
                     button.setTextColor(textMuted)
                     button.iconTint = ColorStateList.valueOf(textMuted)
-                    button.elevation = 0f
                 }
                 else -> {
                     button.alpha = 0.44f
@@ -626,9 +808,26 @@ class DeviceFragment : Fragment() {
                     button.strokeColor = ColorStateList.valueOf(ctxBorder)
                     button.setTextColor(textMuted)
                     button.iconTint = ColorStateList.valueOf(textMuted)
-                    button.elevation = 0f
                 }
             }
+        }
+        if (contextChanged && eqEnabled) {
+            binding.tab1PhotoSlot.animate().setListener(null).cancel()
+            binding.tab1PhotoSlot.animate()
+                .scaleX(1.04f)
+                .scaleY(1.04f)
+                .setDuration(140L)
+                .setInterpolator(StudioMotion.EASE_OUT)
+                .withEndAction {
+                    val slot = _binding?.tab1PhotoSlot ?: return@withEndAction
+                    slot.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(220L)
+                        .setInterpolator(StudioMotion.SPRING)
+                        .start()
+                }
+                .start()
         }
     }
 
@@ -643,17 +842,18 @@ class DeviceFragment : Fragment() {
             val isSelected = filterMode == currentFilter
             button.backgroundTintList = ColorStateList.valueOf(if (isSelected) activeBg else Color.TRANSPARENT)
             button.setTextColor(if (isSelected) activeText else mutedText)
-            button.elevation = if (isSelected) 2f * density else 0f
+            button.elevation = 0f
+            button.stateListAnimator = null
         }
     }
 
     private fun updateSortButtonUi() {
-        val textRes = if (currentSort == HeadphoneSort.NAME_ZA) {
-            R.string.tab1_btn_sort_za
-        } else {
-            R.string.tab1_btn_sort_az
+        val descRes = when (currentSort) {
+            HeadphoneSort.DEFAULT -> R.string.tab1_sort_default
+            HeadphoneSort.NAME_AZ -> R.string.tab1_sort_az
+            HeadphoneSort.NAME_ZA -> R.string.tab1_sort_za
         }
-        binding.tab1BtnSort.setText(textRes)
+        binding.tab1BtnSort.contentDescription = getString(descRes)
 
         val ctx = requireContext()
         val isActive = currentSort != HeadphoneSort.DEFAULT
@@ -666,7 +866,6 @@ class DeviceFragment : Fragment() {
             if (isActive) R.color.white else R.color.studio_text
         )
         binding.tab1BtnSort.backgroundTintList = ColorStateList.valueOf(bgColor)
-        binding.tab1BtnSort.setTextColor(fgColor)
         binding.tab1BtnSort.iconTint = ColorStateList.valueOf(fgColor)
     }
 
@@ -763,14 +962,14 @@ class DeviceFragment : Fragment() {
     }
 
     private fun showToast(message: String) {
-        activeToast?.cancel()
-        activeToast = Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).apply {
-            show()
-        }
+        StudioToast.show(requireContext(), message)
     }
 
     override fun onDestroyView() {
-        (activity as? MainActivity)?.detachFinderOverlaySheet(binding.tab1FinderSheet)
+        (activity as? MainActivity)?.let { main ->
+            main.observeDockHeight(null)
+            main.detachFinderOverlaySheet(binding.tab1FinderSheet)
+        }
         finderBackCallback.isEnabled = false
         stopHeroAnimations()
         binding.tab1FinderScrim.animate().cancel()
@@ -780,6 +979,7 @@ class DeviceFragment : Fragment() {
         activeToast?.cancel()
         activeToast = null
         renderedPhotoHeadphoneId = null
+        lastRenderedContext = null
         _binding = null
         super.onDestroyView()
     }
@@ -790,7 +990,7 @@ class DeviceFragment : Fragment() {
         private const val KEY_FINDER_EXPANDED = "tab1_finder_expanded"
         private const val DEBOUNCE_THRESHOLD = 200
         private const val SEARCH_DEBOUNCE_MS = 180L
-        private const val FINDER_OPEN_MS = 240L
-        private const val FINDER_CLOSE_MS = 200L
+        private const val FINDER_OPEN_MS = 260L
+        private const val FINDER_CLOSE_MS = 210L
     }
 }

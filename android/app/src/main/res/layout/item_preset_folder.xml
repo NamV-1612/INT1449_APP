@@ -8,7 +8,7 @@
     android:layout_marginBottom="4dp"
     android:background="@drawable/bg_tab3_folder_card"
     android:clickable="true"
-    android:elevation="2dp"
+    android:elevation="0dp"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
@@ -31,7 +31,7 @@
             android:contentDescription="@null"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_tab3_folder"
-            app:tint="@color/studio_text_muted" />
+            app:tint="@color/studio_tab3_warm_accent" />
 
         <com.soundiff.app.ui.common.MiniWaveView
             android:id="@+id/tab3_folder_mini_wave"

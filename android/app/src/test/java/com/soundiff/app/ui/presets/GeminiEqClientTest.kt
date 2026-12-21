@@ -49,6 +49,7 @@ class GeminiEqClientTest {
 
         val genConfig = root.getAsJsonObject("generationConfig")
         assertEquals("application/json", genConfig.get("responseMimeType").asString)
+        assertEquals("minimal", genConfig.getAsJsonObject("thinkingConfig").get("thinkingLevel").asString)
         val schemaProps = genConfig.getAsJsonObject("responseSchema").getAsJsonObject("properties")
         val presetEnums = schemaProps.getAsJsonObject("basePresetId").getAsJsonArray("enum")
         assertEquals(PresetCatalog.all.size + 1, presetEnums.size())
@@ -259,8 +260,9 @@ class GeminiEqClientTest {
     }
 
     @Test
-    fun fallsBackFromBusyGemini4HydrogenToFlashLiteOn503() = runBlocking {
+    fun fallsBackFromBusyPrimaryHeliumModelToSecondaryOn503() = runBlocking {
         val calledUrls = mutableListOf<String>()
+        val requestBodies = mutableListOf<String>()
         val validBody = """
             {"candidates":[{"content":{"parts":[{"text":"{\"basePresetId\":\"comfort\",\"adjustmentsDb\":[0,0,0,-1,-1.5],\"explanation\":\"Giảm chói nhẹ.\"}"}]}}]}
         """.trimIndent()
@@ -271,9 +273,10 @@ class GeminiEqClientTest {
             languageTag = "vi",
             excludedPresetIds = emptySet(),
             apiKey = "test-key",
-            transport = { url, _, _ ->
+            transport = { url, _, body ->
                 calledUrls += url
-                if (url.contains("gemini-4-hydrogen")) {
+                requestBodies += body
+                if (url.contains("gemini-helium:") || url.contains("gemini-4-helium:")) {
                     GeminiEqClient.HttpResponse(503, "model busy")
                 } else {
                     GeminiEqClient.HttpResponse(200, validBody)
@@ -282,8 +285,11 @@ class GeminiEqClientTest {
         )
 
         assertTrue(result is GeminiEqClient.Result.Success)
-        assertEquals(2, calledUrls.size)
-        assertTrue(calledUrls[0].contains("gemini-4-hydrogen"))
-        assertTrue(calledUrls[1].contains("gemini-3.5-flash-lite"))
+        assertEquals(3, calledUrls.size)
+        assertTrue(calledUrls[0].contains("gemini-helium:"))
+        assertTrue(calledUrls[1].contains("gemini-4-helium:"))
+        assertTrue(calledUrls[2].contains("gemini-flash-lite-latest:"))
+        assertTrue(requestBodies[0].contains("thinkingConfig"))
+        assertTrue(!requestBodies[2].contains("thinkingConfig"))
     }
 }

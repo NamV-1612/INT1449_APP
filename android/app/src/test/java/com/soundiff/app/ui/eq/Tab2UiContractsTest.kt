@@ -25,11 +25,14 @@ class Tab2UiContractsTest {
             "tab2_tv_p230", "tab2_seek_p230", "tab2_tv_p910", "tab2_seek_p910",
             "tab2_tv_p3k6", "tab2_seek_p3k6", "tab2_tv_p14k", "tab2_seek_p14k",
             "tab2_tv_bass_boost", "tab2_chip_bass_boost", "tab2_seek_bass_boost",
-            "tab2_tv_virtualizer", "tab2_chip_virtualizer", "tab2_seek_virtualizer",
-            "tab2_tv_speaker_warning"
+            "tab2_tv_virtualizer", "tab2_chip_virtualizer", "tab2_seek_virtualizer"
         ).forEach { id ->
             assertTrue("Missing @+id/$id in fragment_eq.xml", eqLayout.contains("@+id/$id"))
         }
+        assertTrue(
+            "tab2_tv_speaker_warning should be removed from fragment_eq.xml",
+            !eqLayout.contains("@+id/tab2_tv_speaker_warning")
+        )
         assertTrue(
             "tab2_mini_player_card should be replaced by globalMiniPlayer in activity_main.xml",
             !eqLayout.contains("@+id/tab2_mini_player_card")

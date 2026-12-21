@@ -3,13 +3,15 @@ package com.soundiff.app.ui.eq
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.SeekBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -22,6 +24,9 @@ import com.soundiff.app.audio.EqUiState
 import com.soundiff.app.data.HeadphoneRepository
 import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.databinding.FragmentEqBinding
+import com.soundiff.app.ui.common.SoundiffFonts
+import com.soundiff.app.ui.common.StudioMotion
+import com.soundiff.app.ui.common.StudioToast
 import com.soundiff.app.ui.presets.AiPresetDialog
 import com.soundiff.app.ui.soundtest.SoundTestActivity
 import kotlinx.coroutines.launch
@@ -37,6 +42,8 @@ class EqFragment : Fragment() {
     private var highlightedBands: Set<Int> = setOf(0, 1)
     private var isSyncingMasterSwitch = false
     private var lastShownBlockedReason: String? = null
+    private var lastRenderedProMode: Boolean? = null
+    private var lastAppliedLockBlur: Boolean? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -56,6 +63,15 @@ class EqFragment : Fragment() {
         setupTurn3DummyButtons()
         setupBasicSeekBars()
         setupProSeekBars()
+        StudioMotion.attachPressFeedback(
+            binding.tab2BtnAbTest,
+            binding.tab2BtnAiPreset,
+            binding.tab2BtnAutoNeg,
+            binding.tab2BtnBasic,
+            binding.tab2BtnPro,
+            binding.tab2BtnSwitchCustom,
+            scaleDown = 0.96f
+        )
         observeUiAndEngineState()
     }
 
@@ -78,26 +94,13 @@ class EqFragment : Fragment() {
             highlightedBands = setOf(0)
             EqStateHolder.update { it.copy(isProMode = true) }
         }
-        binding.tab2BtnSwitchCustom.setOnClickListener {
+        val returnToCustom = View.OnClickListener {
             HeadphoneRepository.saveListeningContext(requireContext(), ListeningContext.CUSTOM)
             EqStateHolder.update { it.copy(context = ListeningContext.CUSTOM) }
-            Toast.makeText(requireContext(), R.string.tab2_toast_switched_custom, Toast.LENGTH_SHORT).show()
+            StudioToast.show(requireContext(), R.string.tab2_toast_switched_custom)
         }
-        binding.tab2BtnAutoNeg.setOnClickListener {
-            val current = EqStateHolder.state.value
-            if (!current.eqEnabled || current.isContextLocked) return@setOnClickListener
-            val maxGain = current.proOffsets.maxOrNull() ?: 0f
-            if (maxGain <= 0f) {
-                Toast.makeText(requireContext(), R.string.tab2_toast_auto_neg_already, Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            EqStateHolder.update { it.withAutoNegativeEq() }
-            Toast.makeText(
-                requireContext(),
-                getString(R.string.tab2_toast_auto_neg_applied, maxGain),
-                Toast.LENGTH_SHORT
-            ).show()
-        }
+        binding.tab2BtnSwitchCustom.setOnClickListener(returnToCustom)
+        binding.tab2ContextBanner.setOnClickListener(returnToCustom)
     }
 
     private fun setupTurn3DummyButtons() {
@@ -105,7 +108,7 @@ class EqFragment : Fragment() {
             startActivity(Intent(requireContext(), SoundTestActivity::class.java))
         }
         binding.tab2BtnAiPreset.setOnClickListener {
-            AiPresetDialog().show(parentFragmentManager, "ai_preset")
+            AiPresetDialog.show(requireContext(), viewLifecycleOwner)
         }
     }
 
@@ -194,7 +197,7 @@ class EqFragment : Fragment() {
                         val reason = engineStatus.session0BlockedReason
                         if (reason != null && reason != lastShownBlockedReason) {
                             lastShownBlockedReason = reason
-                            Toast.makeText(requireContext(), reason, Toast.LENGTH_LONG).show()
+                            StudioToast.show(requireContext(), reason)
                         } else if (reason == null) {
                             lastShownBlockedReason = null
                         }
@@ -238,10 +241,6 @@ class EqFragment : Fragment() {
             isSyncingMasterSwitch = false
         }
 
-        // Show warning when playback routes through phone speaker instead of headphones
-        val showSpeakerWarn = st.speakerWarning && (st.isPlaying || st.externalAppsEnabled)
-        binding.tab2TvSpeakerWarning.visibility = if (showSpeakerWarn) View.VISIBLE else View.GONE
-
         // Update 5-band smooth curve monitor
         binding.tab2CurveView.setCurveData(
             bands5Db = st.effective5BandsDb(),
@@ -249,17 +248,41 @@ class EqFragment : Fragment() {
             highlighted = highlightedBands
         )
 
-        // Auto profile lock banner (Night / Street / FPS)
+        // Auto profile lock blur overlay over entire EQ body (Graph -> High band)
+        val isLockedOverlay = st.eqEnabled && st.isContextLocked
         val slidersEditable = st.eqEnabled && !st.isContextLocked
-        if (st.eqEnabled && st.isContextLocked) {
-            binding.tab2ContextBanner.visibility = View.VISIBLE
+        if (lastAppliedLockBlur != isLockedOverlay) {
+            lastAppliedLockBlur = isLockedOverlay
+            if (isLockedOverlay) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    binding.tab2EqBody.setRenderEffect(
+                        RenderEffect.createBlurEffect(16f, 16f, Shader.TileMode.CLAMP)
+                    )
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                binding.tab2EqBody.setRenderEffect(null)
+            }
+        }
+        if (isLockedOverlay) {
             binding.tab2TvContextBannerTitle.text = getString(R.string.tab2_context_banner_title_fmt, ctxLabel)
+            if (binding.tab2ContextBanner.visibility != View.VISIBLE) {
+                binding.tab2ContextBanner.animate().setListener(null).cancel()
+                binding.tab2ContextBanner.alpha = 0f
+                binding.tab2ContextBanner.visibility = View.VISIBLE
+                binding.tab2ContextBanner.animate()
+                    .alpha(1f)
+                    .setDuration(200L)
+                    .setInterpolator(StudioMotion.EASE_OUT)
+                    .start()
+            }
+            binding.tab2EqBody.alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.72f else 0.22f
         } else {
+            binding.tab2ContextBanner.animate().setListener(null).cancel()
             binding.tab2ContextBanner.visibility = View.GONE
+            binding.tab2EqBody.alpha = if (st.eqEnabled) 1.0f else 0.45f
         }
 
-        binding.tab2EqBody.alpha = if (st.eqEnabled) 1.0f else 0.45f
-        binding.tab2SlidersContainer.alpha = if (!st.eqEnabled || slidersEditable) 1.0f else 0.48f
+        binding.tab2SlidersContainer.alpha = 1.0f
         val allSliders = listOf(
             binding.tab2SeekBass, binding.tab2SeekMid, binding.tab2SeekTreble,
             binding.tab2SeekP60, binding.tab2SeekP230, binding.tab2SeekP910,
@@ -270,10 +293,36 @@ class EqFragment : Fragment() {
         binding.tab2BtnAutoNeg.isEnabled = slidersEditable
         binding.tab2BtnAutoNeg.alpha = if (slidersEditable) 1f else 0.55f
 
-        // Toggle Basic <-> Pro group + style Segmented Pill
-        binding.tab2BasicGroup.visibility = if (st.isProMode) View.GONE else View.VISIBLE
-        binding.tab2ProGroup.visibility = if (st.isProMode) View.VISIBLE else View.GONE
-        styleModeSegment(!st.isProMode)
+        // Toggle Basic <-> Pro group + style Segmented Pill (only animate when mode actually changes)
+        val prevMode = lastRenderedProMode
+        if (prevMode != st.isProMode) {
+            lastRenderedProMode = st.isProMode
+            val incoming = if (st.isProMode) binding.tab2ProGroup else binding.tab2BasicGroup
+            val outgoing = if (st.isProMode) binding.tab2BasicGroup else binding.tab2ProGroup
+            outgoing.animate().setListener(null).cancel()
+            incoming.animate().setListener(null).cancel()
+            outgoing.visibility = View.GONE
+            incoming.visibility = View.VISIBLE
+            if (prevMode != null) {
+                val shiftPx = 22f * resources.displayMetrics.density * (if (st.isProMode) 1f else -1f)
+                incoming.alpha = 0.2f
+                incoming.translationX = shiftPx
+                incoming.animate()
+                    .alpha(1f)
+                    .translationX(0f)
+                    .setDuration(240L)
+                    .setInterpolator(StudioMotion.EASE_OUT)
+                    .withEndAction {
+                        incoming.alpha = 1f
+                        incoming.translationX = 0f
+                    }
+                    .start()
+            } else {
+                incoming.alpha = 1f
+                incoming.translationX = 0f
+            }
+            styleModeSegment(!st.isProMode)
+        }
 
         val shownPro = st.displayedProOffsets()
         val shownBasic = st.displayedBasicOffsets()
@@ -292,7 +341,12 @@ class EqFragment : Fragment() {
         activeBandDb = displayDb
         activeBandLabel = displayLabel
         binding.tab2TvAdjustingLbl.text = getString(R.string.tab2_adjusting_fmt, displayLabel.uppercase())
-        binding.tab2TvBigDb.text = String.format("%+.1f dB", displayDb)
+        binding.tab2TvBigDb.text = SoundiffFonts.formatDbWithUnit(
+            context = ctx,
+            db = displayDb,
+            unitColor = ContextCompat.getColor(ctx, R.color.studio_accent),
+            unitSizeSp = 11
+        )
 
         // Sync Basic sliders + value chips
         updateBasicBandRow(binding.tab2TvBass, binding.tab2ChipBass, binding.tab2SeekBass, getString(R.string.tab2_band_bass_short), shownBasic[0])
@@ -323,17 +377,24 @@ class EqFragment : Fragment() {
         val cardColor = ContextCompat.getColor(ctx, R.color.studio_card)
         val activeText = ContextCompat.getColor(ctx, R.color.studio_text)
         val mutedText = ContextCompat.getColor(ctx, R.color.studio_text_muted)
-        val elev = 2f * resources.displayMetrics.density
+        val strokeColor = ContextCompat.getColor(ctx, R.color.studio_sheet_stroke)
+        val strokePx = (1f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
 
         binding.tab2BtnBasic.apply {
             backgroundTintList = ColorStateList.valueOf(if (isBasicActive) cardColor else Color.TRANSPARENT)
             setTextColor(if (isBasicActive) activeText else mutedText)
-            elevation = if (isBasicActive) elev else 0f
+            strokeWidth = if (isBasicActive) strokePx else 0
+            this.strokeColor = ColorStateList.valueOf(strokeColor)
+            elevation = 0f
+            stateListAnimator = null
         }
         binding.tab2BtnPro.apply {
             backgroundTintList = ColorStateList.valueOf(if (!isBasicActive) cardColor else Color.TRANSPARENT)
             setTextColor(if (!isBasicActive) activeText else mutedText)
-            elevation = if (!isBasicActive) elev else 0f
+            strokeWidth = if (!isBasicActive) strokePx else 0
+            this.strokeColor = ColorStateList.valueOf(strokeColor)
+            elevation = 0f
+            stateListAnimator = null
         }
     }
 
@@ -361,6 +422,13 @@ class EqFragment : Fragment() {
     private fun dbToProgress(db: Float): Int = ((db + 12f) * 2f).toInt().coerceIn(0, 48)
 
     override fun onDestroyView() {
+        _binding?.let {
+            it.tab2BasicGroup.animate().setListener(null).cancel()
+            it.tab2ProGroup.animate().setListener(null).cancel()
+            it.tab2ContextBanner.animate().setListener(null).cancel()
+        }
+        lastRenderedProMode = null
+        lastAppliedLockBlur = null
         super.onDestroyView()
         _binding = null
     }

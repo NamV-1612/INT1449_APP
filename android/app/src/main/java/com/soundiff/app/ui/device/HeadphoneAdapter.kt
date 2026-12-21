@@ -30,8 +30,12 @@ class HeadphoneAdapter(
 
     fun updateSelectedId(activeId: String?) {
         if (selectedId == activeId) return
+        val prevId = selectedId
         selectedId = activeId
-        notifyDataSetChanged()
+        val prevIndex = if (prevId != null) items.indexOfFirst { it.id == prevId } else -1
+        val nextIndex = if (activeId != null) items.indexOfFirst { it.id == activeId } else -1
+        if (prevIndex >= 0) notifyItemChanged(prevIndex)
+        if (nextIndex >= 0 && nextIndex != prevIndex) notifyItemChanged(nextIndex)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -77,7 +81,7 @@ class HeadphoneAdapter(
 
             if (isSelected) {
                 binding.tab1ItemRoot.setBackgroundResource(R.drawable.bg_selected_bronze)
-                binding.tab1ItemRoot.elevation = 4f * density
+                binding.tab1ItemRoot.elevation = 0f
                 binding.tab1ItemIconBox.setBackgroundResource(R.drawable.bg_item_icon_box_selected)
                 ImageViewCompat.setImageTintList(binding.tab1ItemTypeIcon, ColorStateList.valueOf(white))
                 binding.tab1ItemName.setTextColor(white)

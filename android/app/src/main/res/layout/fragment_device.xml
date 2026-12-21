@@ -28,7 +28,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingBottom="6dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -55,13 +56,12 @@
                             android:id="@+id/tab1_tv_status"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/jetbrains_mono"
+                            android:fontFamily="@font/jetbrains_mono_semibold"
                             android:letterSpacing="0.04"
                             android:maxLines="1"
                             android:text="@string/tab1_status_auto_eq"
                             android:textColor="@color/studio_text_muted"
-                            android:textSize="10.5sp"
-                            android:textStyle="bold" />
+                            android:textSize="10.5sp" />
                     </LinearLayout>
 
                     <TextView
@@ -70,10 +70,16 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:ellipsize="end"
-                        android:maxLines="1"
+                        android:includeFontPadding="false"
+                        android:lineSpacingMultiplier="0.96"
+                        android:maxLines="2"
                         android:text="@string/tab1_headphone_placeholder"
                         android:textAppearance="@style/TextAppearance.Soundiff.HeroTitle"
-                        android:textColor="@color/studio_text" />
+                        android:textColor="@color/studio_text"
+                        app:autoSizeMaxTextSize="32sp"
+                        app:autoSizeMinTextSize="20sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.SwitchCompat
@@ -98,6 +104,7 @@
                 android:id="@+id/tab1_photo_section"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginTop="4dp"
                 android:layout_weight="1"
                 android:minHeight="186dp">
 
@@ -122,16 +129,13 @@
                     android:layout_gravity="center"
                     android:background="@drawable/bg_hero_glow">
 
-                    <ImageView
+                    <com.soundiff.app.ui.device.HeroRevealImageView
                         android:id="@+id/tab1_iv_photo"
-                        android:layout_width="162dp"
-                        android:layout_height="162dp"
+                        android:layout_width="168dp"
+                        android:layout_height="168dp"
                         android:layout_gravity="center"
-                        android:background="@drawable/bg_circle_mask"
-                        android:clickable="true"
                         android:contentDescription="@string/tab1_photo_desc"
-                        android:focusable="true"
-                        android:scaleType="centerCrop"
+                        android:scaleType="fitCenter"
                         android:src="@drawable/hp_iem" />
 
                     <TextView
@@ -140,51 +144,36 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="bottom|center_horizontal"
                         android:layout_marginBottom="4dp"
-                        android:background="@drawable/bg_hero_badge"
-                        android:clickable="true"
-                        android:contentDescription="@string/tab1_cd_pick_photo"
-                        android:drawablePadding="4dp"
-                        android:elevation="3dp"
-                        android:focusable="true"
-                        android:fontFamily="monospace"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:gravity="center_vertical"
-                        android:maxLines="1"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
                         android:text="@string/tab1_btn_pick_photo"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="9.5sp"
-                        android:textStyle="bold"
-                        app:drawableStartCompat="@drawable/ic_photo_add"
-                        app:drawableTint="@color/studio_text_muted" />
+                        android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/tab1_btn_reset_photo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="top|end"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginEnd="4dp"
-                        android:background="@drawable/bg_hero_badge"
-                        android:clickable="true"
-                        android:contentDescription="@string/tab1_cd_reset_photo"
-                        android:drawablePadding="4dp"
-                        android:elevation="3dp"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:gravity="center_vertical"
-                        android:maxLines="1"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="4dp"
                         android:text="@string/tab1_btn_reset_photo"
-                        android:textColor="@color/studio_text_muted"
-                        android:textSize="9.5sp"
-                        android:textStyle="bold"
-                        android:visibility="gone"
-                        app:drawableStartCompat="@drawable/ic_reset"
-                        app:drawableTint="@color/studio_text_muted" />
+                        android:visibility="gone" />
                 </FrameLayout>
+
+                <!-- Speaker warning floated over top of hero stage so header + photo never jump -->
+                <TextView
+                    android:id="@+id/tab1_speaker_warn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_speaker_warn_pill"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/inter_semibold"
+                    android:maxLines="1"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="5dp"
+                    android:text="@string/tab1_speaker_warn"
+                    android:textColor="@color/studio_dot_warn"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <!-- 3. Listening Environment: 4 Frosted Glass Tiles (Icon + Label) -->
@@ -192,14 +181,13 @@
                 android:id="@+id/tab1_tv_env_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/jetbrains_mono"
+                android:fontFamily="@font/jetbrains_mono_semibold"
                 android:letterSpacing="0.06"
                 android:paddingStart="2dp"
                 android:text="@string/tab1_env_label"
                 android:textAllCaps="true"
                 android:textColor="@color/studio_text_muted"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="10sp" />
 
             <LinearLayout
                 android:id="@+id/tab1_profile_row"
@@ -215,7 +203,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
+                    android:elevation="0dp"
+                    android:stateListAnimator="@null"
                     android:ellipsize="end"
+                    android:fontFamily="@font/inter_semibold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:maxLines="1"
@@ -226,7 +217,6 @@
                     android:text="@string/tab1_profile_custom"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    android:textStyle="bold"
                     app:cornerRadius="14dp"
                     app:icon="@drawable/ic_sliders"
                     app:iconGravity="top"
@@ -240,7 +230,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
+                    android:elevation="0dp"
+                    android:stateListAnimator="@null"
                     android:ellipsize="end"
+                    android:fontFamily="@font/inter_semibold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:maxLines="1"
@@ -251,7 +244,6 @@
                     android:text="@string/tab1_profile_night"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    android:textStyle="bold"
                     app:cornerRadius="14dp"
                     app:icon="@drawable/ic_moon"
                     app:iconGravity="top"
@@ -265,7 +257,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
+                    android:elevation="0dp"
+                    android:stateListAnimator="@null"
                     android:ellipsize="end"
+                    android:fontFamily="@font/inter_semibold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:maxLines="1"
@@ -276,7 +271,6 @@
                     android:text="@string/tab1_profile_street"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    android:textStyle="bold"
                     app:cornerRadius="14dp"
                     app:icon="@drawable/ic_walk"
                     app:iconGravity="top"
@@ -289,7 +283,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:elevation="0dp"
+                    android:stateListAnimator="@null"
                     android:ellipsize="end"
+                    android:fontFamily="@font/inter_semibold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:maxLines="1"
@@ -300,7 +297,6 @@
                     android:text="@string/tab1_profile_fps"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    android:textStyle="bold"
                     app:cornerRadius="14dp"
                     app:icon="@drawable/ic_target"
                     app:iconGravity="top"
@@ -310,7 +306,7 @@
         </LinearLayout>
 
         <!-- 4. Collapsed Bottom Wave Finder Peek Sheet -->
-        <LinearLayout
+        <com.soundiff.app.ui.device.FinderPeekLayout
             android:id="@+id/tab1_drawer_peek"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -327,6 +323,7 @@
                 android:src="@drawable/bg_wave_cap" />
 
             <LinearLayout
+                android:id="@+id/tab1_peek_body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="-1dp"
@@ -334,7 +331,7 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="20dp"
-                android:paddingTop="4dp"
+                android:paddingTop="6dp"
                 android:paddingBottom="152dp">
 
                 <LinearLayout
@@ -385,7 +382,7 @@
                         app:tint="@color/white" />
                 </FrameLayout>
             </LinearLayout>
-        </LinearLayout>
+        </com.soundiff.app.ui.device.FinderPeekLayout>
     </LinearLayout>
 
     <!-- Scrim Behind Expanded Wave Finder Overlay -->
@@ -398,12 +395,12 @@
         android:focusable="true"
         android:visibility="gone" />
 
-    <!-- Expanded ~86% Height Wave Finder Sheet -->
-    <LinearLayout
+    <!-- Expanded ~76% Height Wave Finder Sheet -->
+    <com.soundiff.app.ui.device.FinderSheetLayout
         android:id="@+id/tab1_finder_sheet"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="48dp"
+        android:layout_gravity="bottom"
         android:clickable="true"
         android:focusable="true"
         android:orientation="vertical"
@@ -474,19 +471,18 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="1dp"
                         android:ellipsize="end"
-                        android:fontFamily="@font/jetbrains_mono"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
                         android:maxLines="1"
                         android:text="@string/tab1_loading_catalog"
                         android:textColor="@color/studio_text_muted"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
+                        android:textSize="10sp" />
                 </LinearLayout>
 
                 <ImageButton
                     android:id="@+id/tab1_btn_close_finder"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:background="@drawable/bg_search_box"
+                    android:background="@drawable/bg_top_pill"
                     android:clickable="true"
                     android:contentDescription="@string/tab1_cd_close_finder"
                     android:focusable="true"
@@ -543,21 +539,19 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tab1_btn_sort"
                     style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
+                    android:layout_width="42dp"
                     android:layout_height="42dp"
+                    android:contentDescription="@string/tab1_sort_az"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="11dp"
-                    android:text="@string/tab1_btn_sort_az"
-                    android:textAllCaps="false"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold"
+                    android:padding="0dp"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_sort_az"
-                    app:iconPadding="4dp"
-                    app:iconSize="15dp" />
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="16dp" />
             </LinearLayout>
 
             <!-- 4 Headphone Type Filter Chips -->
@@ -571,98 +565,95 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tab1_btn_filter_all"
                     style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="0dp"
-                    android:layout_height="34dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
                     android:ellipsize="end"
+                    android:fontFamily="@font/inter_semibold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="12dp"
                     android:text="@string/tab1_filter_all"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    android:textStyle="bold"
                     app:cornerRadius="10dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tab1_btn_filter_iem"
                     style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="0dp"
-                    android:layout_height="34dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
                     android:ellipsize="end"
+                    android:fontFamily="@font/inter_semibold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="12dp"
                     android:text="@string/tab1_filter_iem"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    android:textStyle="bold"
                     app:cornerRadius="10dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tab1_btn_filter_tws"
                     style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="0dp"
-                    android:layout_height="34dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
                     android:ellipsize="end"
+                    android:fontFamily="@font/inter_semibold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="12dp"
                     android:text="@string/tab1_filter_tws"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    android:textStyle="bold"
                     app:cornerRadius="10dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tab1_btn_filter_overear"
                     style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="0dp"
-                    android:layout_height="34dp"
-                    android:layout_weight="1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
                     android:ellipsize="end"
+                    android:fontFamily="@font/inter_semibold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="12dp"
                     android:text="@string/tab1_filter_overear"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    android:textStyle="bold"
                     app:cornerRadius="10dp" />
             </LinearLayout>
 
-            <!-- Scrollable Headphone Catalog -->
+            <!-- Scrollable Headphone Catalog (stops cleanly above bottomNav) -->
             <FrameLayout
                 android:id="@+id/tab1_list_container"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_marginTop="10dp"
+                android:layout_marginBottom="82dp"
                 android:layout_weight="1">
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/tab1_rv_headphones"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:clipToPadding="false"
+                    android:clipToPadding="true"
                     android:paddingTop="2dp"
-                    android:paddingBottom="90dp"
+                    android:paddingBottom="8dp"
                     tools:listitem="@layout/item_headphone" />
 
                 <TextView
@@ -678,6 +669,6 @@
                     android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
-    </LinearLayout>
+    </com.soundiff.app.ui.device.FinderSheetLayout>
 
 </FrameLayout>

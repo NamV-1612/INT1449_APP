@@ -17,7 +17,16 @@
         <item name="android:navigationBarColor">@color/studio_bg_bottom</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
-        <item name="android:fontFamily">@font/inter</item>
-        <item name="fontFamily">@font/inter</item>
+        <item name="viewInflaterClass">com.soundiff.app.ui.common.SoundiffViewInflater</item>
+        <item name="android:textViewStyle">@style/Widget.Soundiff.TextView</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Soundiff.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Soundiff.Body</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Soundiff.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Soundiff.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Soundiff.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Soundiff.LabelSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Soundiff.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Soundiff.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Soundiff.TitleSmall</item>
     </style>
 </resources>

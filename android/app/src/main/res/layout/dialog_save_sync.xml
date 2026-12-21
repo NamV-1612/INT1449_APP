@@ -43,19 +43,18 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:layout_marginBottom="10dp"
-        android:fontFamily="@font/jetbrains_mono"
+        android:fontFamily="@font/jetbrains_mono_bold"
         android:textColor="@color/studio_accent"
-        android:textSize="11.5sp"
-        android:textStyle="bold" />
+        android:textSize="11.5sp" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_semibold"
         android:labelFor="@id/tab3_edit_name"
         android:text="@string/tab3_name_label"
         android:textColor="@color/studio_text_muted"
-        android:textSize="11.5sp"
-        android:textStyle="bold" />
+        android:textSize="11.5sp" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -81,22 +80,39 @@
             android:textSize="13.5sp" />
     </FrameLayout>
 
-    <androidx.appcompat.widget.SwitchCompat
-        android:id="@+id/tab3_switch_cloud"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
-        android:minHeight="44dp"
-        android:text="@string/tab3_cloud_toggle"
-        android:textColor="@color/studio_text"
-        android:textSize="12.5sp"
-        android:textStyle="bold"
-        android:thumb="@drawable/bg_master_switch_thumb"
-        app:showText="false"
-        app:switchMinWidth="50dp"
-        app:thumbTint="@null"
-        app:track="@drawable/bg_master_switch_track"
-        app:trackTint="@null" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_cloud"
+            app:tint="@color/studio_accent" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/tab3_switch_cloud"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/inter_semibold"
+            android:minHeight="44dp"
+            android:text="@string/tab3_cloud_toggle"
+            android:textColor="@color/studio_text"
+            android:textSize="12.5sp"
+            android:thumb="@drawable/bg_master_switch_thumb"
+            app:showText="false"
+            app:switchMinWidth="50dp"
+            app:thumbTint="@null"
+            app:track="@drawable/bg_master_switch_track"
+            app:trackTint="@null" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/tab3_tv_cloud_hint"
@@ -119,7 +135,6 @@
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="13sp"
-        android:textStyle="bold"
-        app:backgroundTint="@color/studio_slate"
+        app:backgroundTint="@color/studio_pill_active_bg"
         app:cornerRadius="14dp" />
 </LinearLayout>

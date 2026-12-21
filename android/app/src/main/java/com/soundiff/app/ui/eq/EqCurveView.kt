@@ -1,5 +1,6 @@
 package com.soundiff.app.ui.eq
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -14,6 +15,8 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.soundiff.app.R
+import com.soundiff.app.ui.common.StudioMotion
+import kotlin.math.abs
 
 /**
  * Soft Stone Studio 5-band cubic Bezier EQ curve monitor (60 / 230 / 910 / 3.6k / 14k Hz).
@@ -27,9 +30,11 @@ class EqCurveView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private var bandsDb: FloatArray = floatArrayOf(3.5f, 3.5f, 1.5f, -1.0f, -1.0f)
+    private var renderedBandsDb: FloatArray = floatArrayOf(3.5f, 3.5f, 1.5f, -1.0f, -1.0f)
     private var eqEnabled: Boolean = true
     private var highlightedIndices: Set<Int> = emptySet()
     private var audioLevel: Float = 0f
+    private var curveAnimator: ValueAnimator? = null
 
     private val curvePath = Path()
     private val fillPath = Path()
@@ -67,7 +72,7 @@ class EqCurveView @JvmOverloads constructor(
     }
 
     private val monoTypeface = if (!isInEditMode) {
-        runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono_medium) }.getOrNull()
+        runCatching { ResourcesCompat.getFont(context, R.font.space_grotesk_medium) }.getOrNull()
     } else {
         null
     }
@@ -93,10 +98,40 @@ class EqCurveView @JvmOverloads constructor(
             highlightedIndices != highlighted
         if (!changed) return
 
+        val prevEffective = renderedBandsDb.copyOf()
+        val nextEffective = FloatArray(5) { idx -> if (enabled) next[idx] else 0f }
+        val maxDelta = (0 until 5).maxOf { abs(nextEffective[it] - prevEffective[it]) }
+        val shouldAnimate = isAttachedToWindow && width > 0 && (eqEnabled != enabled || maxDelta > 0.9f)
+
         bandsDb = next
         eqEnabled = enabled
         highlightedIndices = highlighted
-        invalidate()
+
+        curveAnimator?.cancel()
+        if (shouldAnimate) {
+            curveAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 200L
+                interpolator = StudioMotion.EASE_OUT
+                addUpdateListener { anim ->
+                    val t = anim.animatedFraction
+                    for (i in 0 until 5) {
+                        renderedBandsDb[i] = prevEffective[i] + (nextEffective[i] - prevEffective[i]) * t
+                    }
+                    invalidate()
+                }
+                start()
+            }
+        } else {
+            renderedBandsDb = nextEffective
+            invalidate()
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        curveAnimator?.cancel()
+        curveAnimator = null
+        renderedBandsDb = FloatArray(5) { idx -> if (eqEnabled) bandsDb[idx] else 0f }
+        super.onDetachedFromWindow()
     }
 
     fun setAudioLevel(level: Float) {
@@ -149,7 +184,7 @@ class EqCurveView @JvmOverloads constructor(
 
         for (i in 0 until 5) {
             val x = chartLeft + chartWidth * (i / 4f)
-            val db = if (eqEnabled) bandsDb[i] else 0f
+            val db = renderedBandsDb[i]
             val normalized = (12f - db) / 24f
             val y = chartTop + chartHeight * normalized
             points[i].set(x, y)
@@ -158,19 +193,21 @@ class EqCurveView @JvmOverloads constructor(
             canvas.drawText(FREQ_LABELS[i], x, height - dp(5f), labelPaint)
         }
 
-        // Smooth cubic Bezier path extending softly from left edge to right edge
-        val edgeStartX = chartLeft - dp(4f)
-        val edgeEndX = chartRight + dp(4f)
+        // Smooth cubic Bezier path with gentle soft taper at left/right edges
+        val edgeStartX = chartLeft - dp(10f)
+        val edgeEndX = chartRight + dp(10f)
+        val edgeStartY = zeroY + (points[0].y - zeroY) * 0.45f
+        val edgeEndY = zeroY + (points[4].y - zeroY) * 0.45f
         curvePath.reset()
         fillPath.reset()
 
-        curvePath.moveTo(edgeStartX, zeroY)
+        curvePath.moveTo(edgeStartX, edgeStartY)
         fillPath.moveTo(edgeStartX, chartBottom)
-        fillPath.lineTo(edgeStartX, zeroY)
+        fillPath.lineTo(edgeStartX, edgeStartY)
 
         val firstMidX = (edgeStartX + points[0].x) / 2f
-        curvePath.cubicTo(firstMidX, zeroY, firstMidX, points[0].y, points[0].x, points[0].y)
-        fillPath.cubicTo(firstMidX, zeroY, firstMidX, points[0].y, points[0].x, points[0].y)
+        curvePath.cubicTo(firstMidX, edgeStartY, firstMidX, points[0].y, points[0].x, points[0].y)
+        fillPath.cubicTo(firstMidX, edgeStartY, firstMidX, points[0].y, points[0].x, points[0].y)
 
         for (i in 0 until 4) {
             val p0 = points[i]
@@ -181,8 +218,8 @@ class EqCurveView @JvmOverloads constructor(
         }
 
         val lastMidX = (points[4].x + edgeEndX) / 2f
-        curvePath.cubicTo(lastMidX, points[4].y, lastMidX, zeroY, edgeEndX, zeroY)
-        fillPath.cubicTo(lastMidX, points[4].y, lastMidX, zeroY, edgeEndX, zeroY)
+        curvePath.cubicTo(lastMidX, points[4].y, lastMidX, edgeEndY, edgeEndX, edgeEndY)
+        fillPath.cubicTo(lastMidX, points[4].y, lastMidX, edgeEndY, edgeEndX, edgeEndY)
         fillPath.lineTo(edgeEndX, chartBottom)
         fillPath.close()
 

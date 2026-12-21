@@ -1,6 +1,8 @@
 package com.soundiff.app.ui.common
 
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
@@ -14,11 +16,25 @@ import androidx.core.content.ContextCompat
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
+import com.soundiff.app.MainActivity
 import com.soundiff.app.R
 
 /**
+ * Tay cầm thống nhất cho mọi Wave Modal Sheet hiển thị trong MainActivity (hoặc fallback Dialog).
+ */
+class WaveModalHandle internal constructor(
+    private val isShowingProvider: () -> Boolean,
+    private val dismissAction: () -> Unit
+) {
+    val isShowing: Boolean get() = isShowingProvider()
+    fun dismiss() = dismissAction()
+}
+
+/**
  * Chuẩn hóa toàn bộ Modal / Popup thành Bottom Sheet neo đáy với mũ sóng uốn lượn 34dp
- * (bg_wave_cap_card) đồng bộ theo đặc tả Soft Stone Studio.
+ * (bg_wave_cap_card) gắn trực tiếp vào `MainActivity.globalModalHost`:
+ * - KHÔNG tạo cửa sổ Dialog tách biệt -> KHÔNG làm tối thanh thông báo / pin hệ thống.
+ * - Blur đồng bộ nền (gồm cả TopoBgView + TopBar + ViewPager2 + BottomDock) và gỡ blur tuyệt đối khi đóng.
  */
 object WaveBottomSheetHelper {
 
@@ -26,7 +42,8 @@ object WaveBottomSheetHelper {
         context: Context,
         body: View,
         sheetBgColorRes: Int = R.color.studio_card,
-        capDrawableRes: Int = R.drawable.bg_wave_cap_card
+        capDrawableRes: Int = R.drawable.bg_wave_cap_card,
+        fillHeight: Boolean = false
     ): View {
         val density = context.resources.displayMetrics.density
         val waveHeightPx = (34f * density).toInt()
@@ -36,7 +53,7 @@ object WaveBottomSheetHelper {
             orientation = LinearLayout.VERTICAL
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                if (fillHeight) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
             )
             clipChildren = false
             clipToPadding = false
@@ -52,15 +69,31 @@ object WaveBottomSheetHelper {
             setImageResource(capDrawableRes)
         }
 
-        val bodyContainer = FrameLayout(context).apply {
-            layoutParams = LinearLayout.LayoutParams(
+        val containerParams = if (fillHeight) {
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        } else {
+            LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = overlapPx
-            }
+            )
+        }.apply {
+            topMargin = overlapPx
+        }
+
+        val bodyContainer = FrameLayout(context).apply {
+            layoutParams = containerParams
             setBackgroundColor(ContextCompat.getColor(context, sheetBgColorRes))
-            addView(body)
+            addView(
+                body,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    if (fillHeight) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
         }
 
         root.addView(waveCap)
@@ -68,13 +101,37 @@ object WaveBottomSheetHelper {
         return root
     }
 
-    fun createDialog(
+    private tailrec fun Context.findMainActivity(): MainActivity? = when (this) {
+        is MainActivity -> this
+        is ContextWrapper -> baseContext.findMainActivity()
+        else -> null
+    }
+
+    fun showModal(
         context: Context,
         body: View,
-        maxHeightFraction: Float? = null
-    ): BottomSheetDialog {
+        maxHeightFraction: Float? = null,
+        cancelable: Boolean = true,
+        onDismiss: (() -> Unit)? = null
+    ): WaveModalHandle {
+        val fillHeight = maxHeightFraction != null
+        val wrapped = wrapWithWaveCap(context, body, fillHeight = fillHeight)
+        val hostActivity = context.findMainActivity()
+
+        if (hostActivity != null) {
+            val modalId = hostActivity.showWaveModal(
+                content = wrapped,
+                maxHeightFraction = maxHeightFraction,
+                cancelable = cancelable,
+                onDismiss = onDismiss
+            )
+            return WaveModalHandle(
+                isShowingProvider = { hostActivity.isWaveModalShowing(modalId) },
+                dismissAction = { hostActivity.dismissWaveModal(modalId) }
+            )
+        }
+
         val dialog = BottomSheetDialog(context, R.style.Theme_Soundiff_WaveBottomSheet)
-        val wrapped = wrapWithWaveCap(context, body)
         if (maxHeightFraction != null) {
             val screenH = context.resources.displayMetrics.heightPixels
             wrapped.layoutParams = ViewGroup.LayoutParams(
@@ -82,6 +139,7 @@ object WaveBottomSheetHelper {
                 (screenH * maxHeightFraction).toInt()
             )
         }
+        dialog.setCancelable(cancelable)
         dialog.setContentView(wrapped)
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dialog.setOnShowListener {
@@ -97,7 +155,14 @@ object WaveBottomSheetHelper {
                 }
             }
         }
-        return dialog
+        if (onDismiss != null) {
+            dialog.setOnDismissListener { onDismiss() }
+        }
+        dialog.show()
+        return WaveModalHandle(
+            isShowingProvider = { dialog.isShowing },
+            dismissAction = { dialog.dismiss() }
+        )
     }
 
     fun showConfirmWaveDialog(
@@ -108,7 +173,7 @@ object WaveBottomSheetHelper {
         negativeLabel: String,
         isDestructive: Boolean = false,
         onConfirm: () -> Unit
-    ): BottomSheetDialog {
+    ): WaveModalHandle {
         val body = LayoutInflater.from(context).inflate(R.layout.dialog_wave_confirm, null, false)
         body.findViewById<TextView>(R.id.waveConfirmTitle).text = title
         body.findViewById<TextView>(R.id.waveConfirmMessage).text = message
@@ -120,17 +185,16 @@ object WaveBottomSheetHelper {
         btnConfirm.text = positiveLabel
         val confirmBg = ContextCompat.getColor(
             context,
-            if (isDestructive) R.color.studio_slate else R.color.studio_accent
+            if (isDestructive) R.color.studio_pill_active_bg else R.color.studio_accent
         )
-        btnConfirm.setBackgroundColor(confirmBg)
+        btnConfirm.backgroundTintList = ColorStateList.valueOf(confirmBg)
 
-        val dialog = createDialog(context, body)
-        btnCancel.setOnClickListener { dialog.dismiss() }
+        val handle = showModal(context, body)
+        btnCancel.setOnClickListener { handle.dismiss() }
         btnConfirm.setOnClickListener {
-            dialog.dismiss()
+            handle.dismiss()
             onConfirm()
         }
-        dialog.show()
-        return dialog
+        return handle
     }
 }

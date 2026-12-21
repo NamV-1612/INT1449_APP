@@ -82,6 +82,8 @@ class DeviceUiContractsTest {
         val viKeys = parseResourceNames(resolveResFile("values/strings.xml"), "string")
         val enKeys = parseResourceNames(resolveResFile("values-en/strings.xml"), "string")
         listOf(
+            "tab1_status_auto_eq", "tab1_status_original",
+            "tab1_status_disconnected_auto_eq", "tab1_status_disconnected_original",
             "tab1_find_peek_fmt", "tab1_finder_title", "tab1_finder_sub_fmt",
             "tab1_loading_catalog", "tab1_cd_wave", "tab1_cd_theme",
             "tab1_cd_pick_photo", "tab1_cd_reset_photo",

@@ -7,12 +7,18 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.media.MediaPlayer
+import android.media.audiofx.AudioEffect
 import android.media.audiofx.Visualizer
 import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.soundiff.app.R
@@ -63,6 +69,7 @@ class AudioEngine private constructor(context: Context) {
     private val engineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var mediaPlayer: MediaPlayer? = null
+    private var localPcmPlayer: LocalPcmPlayer? = null
     private val dspEffects = DspSessionEffects()
     private var visualizer: Visualizer? = null
 
@@ -71,6 +78,11 @@ class AudioEngine private constructor(context: Context) {
     private var currentSampleIndex = 0
     private var currentTrackLabel: String = ""
     private var isExternalSession0 = false
+    private var internalPlayingSessionId = -1
+    private var externalSessionId = -1
+    private var externalSessionPackage: String? = null
+    @Volatile
+    private var hostForegroundReady = false
     @Volatile
     private var abTestBypass = false
 
@@ -98,7 +110,63 @@ class AudioEngine private constructor(context: Context) {
         }
     }
 
+    private val audioDeviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+            refreshOutputDeviceWarning()
+        }
+
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+            refreshOutputDeviceWarning()
+        }
+    }
+
+    private val externalSessionReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val action = intent?.action ?: return
+            val sessionId = intent.getIntExtra(AudioEffect.EXTRA_AUDIO_SESSION, -1)
+            val pkg = intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME)
+            when (action) {
+                AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION -> attachExternalAppSession(sessionId, pkg)
+                AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION -> detachExternalAppSession(sessionId)
+            }
+        }
+    }
+
+    private val playbackCallback = object : AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) {
+            val hasMedia = configs?.any { cfg ->
+                cfg.audioAttributes.usage == AudioAttributes.USAGE_MEDIA
+            } == true
+            onExternalPlaybackActivityDetected(hasMedia)
+        }
+    }
+
     init {
+        runCatching {
+            audioManager.registerAudioDeviceCallback(
+                audioDeviceCallback,
+                Handler(Looper.getMainLooper())
+            )
+            refreshOutputDeviceWarning()
+        }
+        runCatching {
+            val filter = IntentFilter().apply {
+                addAction(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)
+                addAction(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION)
+            }
+            ContextCompat.registerReceiver(
+                appContext,
+                externalSessionReceiver,
+                filter,
+                ContextCompat.RECEIVER_EXPORTED
+            )
+        }
+        runCatching {
+            audioManager.registerAudioPlaybackCallback(
+                playbackCallback,
+                Handler(Looper.getMainLooper())
+            )
+        }
         // Tu dong nap DSP moi khi EqStateHolder doi tu bat ky Tab nao (Tab 1 / Tab 2 / Tab 3 / A-B)
         engineScope.launch {
             EqStateHolder.state
@@ -129,6 +197,15 @@ class AudioEngine private constructor(context: Context) {
      * Neu dang bat nhac may thi van co the pause/resume tai day.
      */
     fun togglePlayPauseSample() {
+        val pcm = localPcmPlayer
+        if (pcm != null) {
+            if (pcm.isPlaying) {
+                pauseInternalPlayback()
+            } else {
+                resumeInternalPlayback()
+            }
+            return
+        }
         val player = mediaPlayer
         if (player != null) {
             if (player.isPlaying) {
@@ -173,7 +250,6 @@ class AudioEngine private constructor(context: Context) {
             mp.isLooping = true
             mediaPlayer = mp
             currentTrackLabel = label
-            attachEffects(mp.audioSessionId)
             startPreparedPlayback(mp, label)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to play raw track resId=$resId", e)
@@ -182,7 +258,7 @@ class AudioEngine private constructor(context: Context) {
 
     /** Tam dung nhac mau noi bo neu dang phat (dung khi dong man hinh do gu A/B). */
     fun pauseIfPlaying() {
-        if (mediaPlayer?.isPlaying == true) {
+        if (localPcmPlayer?.isPlaying == true || mediaPlayer?.isPlaying == true) {
             pauseInternalPlayback()
         }
     }
@@ -192,7 +268,12 @@ class AudioEngine private constructor(context: Context) {
         playSample(currentSampleIndex + 1)
     }
 
-    /** Phat file MP3/FLAC chon tu may thong qua SAF Uri. */
+    /** Quay lai bai nhac mau truoc do trong res/raw/. */
+    fun previousSample() {
+        playSample(currentSampleIndex - 1)
+    }
+
+    /** Phat file MP3/M4A/FLAC/WAV chon tu may thong qua SAF Uri (giai ma PCM tranh Audio Offload max volume). */
     fun playUri(uri: Uri, displayName: String?) {
         prepareInternalSessionIfNeeded()
         releaseMediaPlayerOnly()
@@ -200,10 +281,33 @@ class AudioEngine private constructor(context: Context) {
         val title = displayName?.takeIf { it.isNotBlank() }
             ?: appContext.getString(R.string.tab2_local_track_fallback)
 
+        val pcm = LocalPcmPlayer(
+            appContext = appContext,
+            uri = uri,
+            onSessionReady = { sessionId, _ ->
+                if (localPcmPlayer != null) {
+                    currentTrackLabel = title
+                    onLocalPcmSessionReady(sessionId, title)
+                }
+            },
+            onError = {
+                if (localPcmPlayer != null) {
+                    localPcmPlayer?.release()
+                    localPcmPlayer = null
+                    playUriFallbackMediaPlayer(uri, title)
+                }
+            }
+        )
+        localPcmPlayer = pcm
+        currentTrackLabel = title
+        _status.value = _status.value.copy(trackTitle = title)
+        pcm.start()
+    }
+
+    private fun playUriFallbackMediaPlayer(uri: Uri, title: String) {
         try {
             val attrs = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build()
 
             val mp = MediaPlayer().apply {
@@ -213,7 +317,6 @@ class AudioEngine private constructor(context: Context) {
                 setOnPreparedListener { prepared ->
                     if (mediaPlayer === prepared) {
                         currentTrackLabel = title
-                        attachEffects(prepared.audioSessionId)
                         startPreparedPlayback(prepared, title)
                     }
                 }
@@ -235,38 +338,37 @@ class AudioEngine private constructor(context: Context) {
 
     /**
      * Huong 1 (Session 0) + bat Session rieng tu SoundCloud/Spotify/Zing MP3.
-     * Khi bat, tu tam dung nhac mau noi bo de am thanh khong bi chong len nhau.
+     * Giu EqForegroundService song lien tuc khi EQ bat de tranh race condition huy nham EQ.
      */
     fun attachGlobalSession(enable: Boolean): Boolean {
         if (enable) {
-            pauseInternalPlayback()
-            releaseEffects()
+            if (internalPlayingSessionId > 0) return true
             isExternalSession0 = true
-            val ok = attachEffects(0, allowVisualizer = false)
-            val blockedMsg = if (!ok) appContext.getString(R.string.tab2_session0_blocked) else null
+            val targetSession = if (externalSessionId > 0) externalSessionId else 0
+            val ok = attachEffects(targetSession, allowVisualizer = false)
+            val blockedMsg = if (!ok && targetSession == 0) appContext.getString(R.string.tab2_session0_blocked) else null
             EqStateHolder.update { it.copy(externalAppsEnabled = true) }
             _status.value = _status.value.copy(
                 isGlobalSessionActive = true,
                 session0BlockedReason = blockedMsg,
-                activeAudioSessionId = if (ok) 0 else -1,
-                externalPackageName = null,
+                activeAudioSessionId = if (ok) targetSession else -1,
+                externalPackageName = if (targetSession > 0) externalSessionPackage else null,
                 equalizerBandCount = activeEqBandCount()
             )
             return ok
         } else {
             isExternalSession0 = false
-            releaseEffects()
             EqStateHolder.update { it.copy(externalAppsEnabled = false) }
-            val internalSession = mediaPlayer?.audioSessionId ?: -1
-            if (internalSession > 0) {
-                attachEffects(internalSession, allowVisualizer = true)
+            if (internalPlayingSessionId > 0) {
+                return true
             }
+            releaseEffects()
             _status.value = _status.value.copy(
                 isGlobalSessionActive = false,
                 session0BlockedReason = null,
-                activeAudioSessionId = internalSession,
+                activeAudioSessionId = -1,
                 externalPackageName = null,
-                equalizerBandCount = activeEqBandCount()
+                equalizerBandCount = 0
             )
             return true
         }
@@ -277,10 +379,15 @@ class AudioEngine private constructor(context: Context) {
      * Gan Equalizer truc tiep vao sessionId do giup hoat dong on dinh ngay ca khi may chan Session 0.
      */
     fun attachExternalAppSession(sessionId: Int, packageName: String?) {
-        if (!isExternalSession0 || sessionId <= 0) return
-        if (packageName == appContext.packageName) return
+        if (sessionId <= 0 || packageName == appContext.packageName) return
+        externalSessionId = sessionId
+        externalSessionPackage = packageName
+        if (internalPlayingSessionId > 0 || !EqStateHolder.state.value.eqEnabled || abTestBypass) return
+
+        isExternalSession0 = true
         val ok = attachEffects(sessionId, allowVisualizer = false)
         if (ok) {
+            EqStateHolder.update { it.copy(externalAppsEnabled = true) }
             _status.value = _status.value.copy(
                 isGlobalSessionActive = true,
                 session0BlockedReason = null,
@@ -292,17 +399,42 @@ class AudioEngine private constructor(context: Context) {
     }
 
     fun detachExternalAppSession(sessionId: Int) {
-        if (!isExternalSession0) return
-        if (_status.value.activeAudioSessionId != sessionId) return
-        // Quay lai du phong Session 0 khi app ngoai tam dung/dong phien
-        val ok = attachEffects(0, allowVisualizer = false)
-        _status.value = _status.value.copy(
-            isGlobalSessionActive = true,
-            session0BlockedReason = if (!ok) appContext.getString(R.string.tab2_session0_blocked) else null,
-            activeAudioSessionId = if (ok) 0 else -1,
-            externalPackageName = null,
-            equalizerBandCount = activeEqBandCount()
-        )
+        if (externalSessionId == sessionId) {
+            externalSessionId = -1
+            externalSessionPackage = null
+        }
+        if (internalPlayingSessionId > 0) return
+        if (!isExternalSession0 && _status.value.activeAudioSessionId != sessionId) return
+        if (EqStateHolder.state.value.eqEnabled && !abTestBypass) {
+            attachGlobalSession(true)
+        }
+    }
+
+    fun onForegroundServiceStarted() {
+        if (internalPlayingSessionId > 0 || !EqStateHolder.state.value.eqEnabled || abTestBypass) return
+        if (_status.value.activeAudioSessionId <= 0 && !isExternalSession0) {
+            attachGlobalSession(true)
+        } else if (externalSessionId > 0 && _status.value.activeAudioSessionId != externalSessionId) {
+            attachGlobalSession(true)
+        }
+    }
+
+    fun onForegroundServiceStopped() {
+        if (internalPlayingSessionId > 0) {
+            isExternalSession0 = false
+            EqStateHolder.update { it.copy(externalAppsEnabled = false) }
+            return
+        }
+        attachGlobalSession(false)
+    }
+
+    fun onExternalPlaybackActivityDetected(hasActiveMedia: Boolean) {
+        if (!hasActiveMedia || internalPlayingSessionId > 0 || externalSessionId > 0) return
+        val st = EqStateHolder.state.value
+        if (!st.eqEnabled || abTestBypass) return
+        if (_status.value.activeAudioSessionId != 0 || !hasActiveEqEffect()) {
+            attachGlobalSession(true)
+        }
     }
 
     /** Tam tat DSP Session 0 khi mo man hinh Do gu A/B de tranh chong EQ kep. */
@@ -310,6 +442,9 @@ class AudioEngine private constructor(context: Context) {
         if (abTestBypass == bypass) return
         abTestBypass = bypass
         applyCurrentState()
+        if (!bypass) {
+            syncExternalServiceWithMasterEq(EqStateHolder.state.value.eqEnabled)
+        }
     }
 
     /**
@@ -330,22 +465,29 @@ class AudioEngine private constructor(context: Context) {
     }
 
     /**
-     * Đồng bộ xử lý EQ ứng dụng ngoài theo công tắc EQ chính (`eqEnabled`):
-     * - Khi bật EQ và không phát nhạc mẫu nội bộ -> chạy EqForegroundService (Session 0).
-     * - Khi tắt EQ -> dừng EqForegroundService & giải phóng Session 0.
+     * Chỉ khởi chạy EqForegroundService khi Activity đã vào onStart() để tuân thủ
+     * giới hạn ForegroundService trên Android 13/14 (Samsung OneUI / OEM).
+     */
+    fun onHostForeground() {
+        hostForegroundReady = true
+        syncExternalServiceWithMasterEq(EqStateHolder.state.value.eqEnabled)
+    }
+
+    /**
+     * Đồng bộ EqForegroundService theo công tắc EQ chính (`eqEnabled`):
+     * - Luôn giữ Service sống khi EQ bật để chạy Session 0, AudioPlaybackCallback và thanh thông báo 4 môi trường.
      */
     fun syncExternalServiceWithMasterEq(eqEnabled: Boolean = EqStateHolder.state.value.eqEnabled) {
-        if (eqEnabled && mediaPlayer?.isPlaying != true && !abTestBypass) {
-            if (!isExternalSession0) {
-                try {
-                    EqForegroundService.start(appContext)
-                } catch (e: Exception) {
-                    Log.w(TAG, "Cannot start EqForegroundService automatically: ${e.message}")
-                }
+        if (eqEnabled && !abTestBypass) {
+            if (!hostForegroundReady) return
+            try {
+                EqForegroundService.start(appContext)
+            } catch (e: Exception) {
+                Log.w(TAG, "Cannot start EqForegroundService automatically: ${e.message}")
             }
-        } else if (!eqEnabled && isExternalSession0) {
+        } else {
             isExternalSession0 = false
-            EqForegroundService.stop(appContext)
+            runCatching { EqForegroundService.stop(appContext) }
             EqStateHolder.update { it.copy(externalAppsEnabled = false) }
         }
     }
@@ -359,22 +501,32 @@ class AudioEngine private constructor(context: Context) {
     }
 
     fun seekTo(positionMs: Int) {
+        localPcmPlayer?.let { pcm ->
+            pcm.seekTo(positionMs)
+            return
+        }
         try {
             mediaPlayer?.seekTo(positionMs)
         } catch (_: Exception) {
         }
     }
 
-    fun currentPositionMs(): Int = try {
-        mediaPlayer?.currentPosition ?: 0
-    } catch (_: Exception) {
-        0
+    fun currentPositionMs(): Int {
+        localPcmPlayer?.let { return it.currentPositionMs() }
+        return try {
+            mediaPlayer?.currentPosition ?: 0
+        } catch (_: Exception) {
+            0
+        }
     }
 
-    fun durationMs(): Int = try {
-        mediaPlayer?.duration ?: 0
-    } catch (_: Exception) {
-        0
+    fun durationMs(): Int {
+        localPcmPlayer?.let { return it.durationMs() }
+        return try {
+            mediaPlayer?.duration ?: 0
+        } catch (_: Exception) {
+            0
+        }
     }
 
     fun refreshOutputDeviceWarning() {
@@ -386,9 +538,11 @@ class AudioEngine private constructor(context: Context) {
                 AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
                 AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
                 AudioDeviceInfo.TYPE_USB_HEADSET,
-                AudioDeviceInfo.TYPE_USB_DEVICE,
-                AudioDeviceInfo.TYPE_BLE_HEADSET -> true
-                else -> false
+                AudioDeviceInfo.TYPE_USB_DEVICE -> true
+                else -> (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                    dev.type == AudioDeviceInfo.TYPE_HEARING_AID) ||
+                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        dev.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
             }
         }
         EqStateHolder.update { it.copy(speakerWarning = !hasHeadphones) }
@@ -403,50 +557,90 @@ class AudioEngine private constructor(context: Context) {
     }
 
     private fun prepareInternalSessionIfNeeded() {
-        if (isExternalSession0) {
-            isExternalSession0 = false
-            EqForegroundService.stop(appContext)
-            EqStateHolder.update { it.copy(externalAppsEnabled = false) }
-        }
+        isExternalSession0 = false
+        EqStateHolder.update { it.copy(externalAppsEnabled = false) }
     }
 
     private fun startPreparedPlayback(mp: MediaPlayer, title: String) {
+        prepareInternalSessionIfNeeded()
+        val sessionId = mp.audioSessionId
+        internalPlayingSessionId = sessionId
+        if (_status.value.activeAudioSessionId != sessionId || !hasActiveEqEffect()) {
+            attachEffects(sessionId, allowVisualizer = sessionId > 0)
+        }
         requestAudioFocus()
         registerNoisyReceiver()
         refreshOutputDeviceWarning()
+        applyCurrentState()
         mp.start()
+        EqStateHolder.update { it.copy(isPlaying = true) }
+        _status.value = _status.value.copy(
+            trackTitle = title,
+            isGlobalSessionActive = false,
+            session0BlockedReason = null,
+            activeAudioSessionId = sessionId,
+            externalPackageName = null,
+            equalizerBandCount = activeEqBandCount()
+        )
+    }
+
+    private fun onLocalPcmSessionReady(sessionId: Int, title: String) {
+        prepareInternalSessionIfNeeded()
+        internalPlayingSessionId = sessionId
+        if (_status.value.activeAudioSessionId != sessionId || !hasActiveEqEffect()) {
+            attachEffects(sessionId, allowVisualizer = sessionId > 0)
+        }
+        requestAudioFocus()
+        registerNoisyReceiver()
+        refreshOutputDeviceWarning()
         applyCurrentState()
         EqStateHolder.update { it.copy(isPlaying = true) }
         _status.value = _status.value.copy(
             trackTitle = title,
             isGlobalSessionActive = false,
             session0BlockedReason = null,
-            activeAudioSessionId = mp.audioSessionId,
+            activeAudioSessionId = sessionId,
             externalPackageName = null,
             equalizerBandCount = activeEqBandCount()
         )
     }
 
     private fun resumeInternalPlayback() {
-        val mp = mediaPlayer ?: return
-        prepareInternalSessionIfNeeded()
-        if (_status.value.activeAudioSessionId != mp.audioSessionId || !hasActiveEqEffect()) {
-            attachEffects(mp.audioSessionId)
+        val pcm = localPcmPlayer
+        if (pcm != null) {
+            prepareInternalSessionIfNeeded()
+            val sid = pcm.audioSessionId
+            if (sid > 0) {
+                internalPlayingSessionId = sid
+                if (_status.value.activeAudioSessionId != sid || !hasActiveEqEffect()) {
+                    attachEffects(sid, allowVisualizer = true)
+                }
+            }
+            requestAudioFocus()
+            registerNoisyReceiver()
+            pcm.resume()
+            applyCurrentState()
+            EqStateHolder.update { it.copy(isPlaying = true) }
+            return
         }
+        val mp = mediaPlayer ?: return
         startPreparedPlayback(mp, currentTrackLabel.ifEmpty { sampleTracks.firstOrNull()?.title ?: "" })
     }
 
     private fun pauseInternalPlayback() {
+        localPcmPlayer?.pause()
         try {
             if (mediaPlayer?.isPlaying == true) {
                 mediaPlayer?.pause()
             }
         } catch (_: Exception) {
         }
+        internalPlayingSessionId = -1
         unregisterNoisyReceiver()
         abandonAudioFocus()
         EqStateHolder.update { it.copy(isPlaying = false) }
         if (EqStateHolder.state.value.eqEnabled && !abTestBypass) {
+            attachGlobalSession(true)
             syncExternalServiceWithMasterEq(true)
         }
     }
@@ -514,8 +708,11 @@ class AudioEngine private constructor(context: Context) {
     private fun activeEqBandCount(): Int = dspEffects.activeEqBandCount()
 
     private fun releaseMediaPlayerOnly() {
+        internalPlayingSessionId = -1
         unregisterNoisyReceiver()
         abandonAudioFocus()
+        localPcmPlayer?.release()
+        localPcmPlayer = null
         try {
             mediaPlayer?.stop()
         } catch (_: Exception) {

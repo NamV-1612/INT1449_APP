@@ -62,13 +62,12 @@
                         android:id="@+id/tab3_tv_sync_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/jetbrains_mono"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
                         android:letterSpacing="0.04"
                         android:maxLines="1"
                         android:text="@string/tab3_cloud_live"
                         android:textColor="@color/studio_text_muted"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold" />
+                        android:textSize="10.5sp" />
                 </LinearLayout>
 
                 <TextView
@@ -78,20 +77,12 @@
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:fontFamily="@font/space_grotesk_bold"
+                    android:fontFeatureSettings="tnum"
                     android:letterSpacing="0.06"
                     android:maxLines="1"
-                    android:text="NAM-2026"
-                    android:textColor="@color/studio_text"
-                    android:textSize="24sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:text="@string/tab3_sync_note"
-                    android:textColor="@color/studio_text_muted"
-                    android:textSize="10.5sp" />
+                    android:text=""
+                    android:textColor="@color/studio_tab3_warm_accent"
+                    android:textSize="24sp" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -101,20 +92,21 @@
                 android:layout_height="36dp"
                 android:layout_marginEnd="6dp"
                 android:contentDescription="@string/tab3_copy_code"
-                android:elevation="2dp"
+                android:elevation="0dp"
+                android:stateListAnimator="@null"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
-                app:backgroundTint="@color/studio_card"
+                app:backgroundTint="@color/studio_tab3_warm_bg"
                 app:cornerRadius="11dp"
                 app:icon="@drawable/ic_tab3_copy"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp"
                 app:iconSize="15dp"
-                app:iconTint="@color/studio_text_muted"
-                app:strokeColor="@color/studio_sheet_stroke"
+                app:iconTint="@color/studio_tab3_warm_accent"
+                app:strokeColor="@color/studio_tab3_warm_border"
                 app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -124,20 +116,21 @@
                 android:layout_height="36dp"
                 android:layout_marginEnd="6dp"
                 android:contentDescription="@string/tab3_change_sync"
-                android:elevation="2dp"
+                android:elevation="0dp"
+                android:stateListAnimator="@null"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
-                app:backgroundTint="@color/studio_card"
+                app:backgroundTint="@color/studio_tab3_warm_bg"
                 app:cornerRadius="11dp"
                 app:icon="@drawable/ic_tab3_edit"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp"
                 app:iconSize="15dp"
-                app:iconTint="@color/studio_text"
-                app:strokeColor="@color/studio_sheet_stroke"
+                app:iconTint="@color/studio_tab3_warm_accent"
+                app:strokeColor="@color/studio_tab3_warm_border"
                 app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -146,7 +139,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="36dp"
                 android:contentDescription="@string/tab3_own_vault"
-                android:elevation="2dp"
+                android:elevation="0dp"
+                android:stateListAnimator="@null"
                 android:fontFamily="@font/jetbrains_mono"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
@@ -155,12 +149,12 @@
                 android:paddingHorizontal="11dp"
                 android:text="@string/tab3_own_vault_pill"
                 android:textAllCaps="true"
-                android:textColor="@color/studio_accent"
+                android:textColor="@color/studio_tab3_warm_accent"
                 android:textSize="10.5sp"
                 android:textStyle="bold"
-                app:backgroundTint="@color/studio_card"
+                app:backgroundTint="@color/studio_tab3_warm_bg"
                 app:cornerRadius="999dp"
-                app:strokeColor="@color/studio_sheet_stroke"
+                app:strokeColor="@color/studio_tab3_warm_border"
                 app:strokeWidth="1dp" />
         </LinearLayout>
 
@@ -198,8 +192,8 @@
                 android:layout_height="44dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_top_pill"
-                android:elevation="2dp">
+                android:background="@drawable/bg_tab3_folder_card"
+                android:elevation="0dp">
 
                 <EditText
                     android:id="@+id/tab3_edit_code"
@@ -223,6 +217,8 @@
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
+                android:elevation="0dp"
+                android:stateListAnimator="@null"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
@@ -232,28 +228,30 @@
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="12.5sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/studio_accent"
+                app:backgroundTint="@color/studio_tab3_warm_accent"
                 app:cornerRadius="12dp" />
         </LinearLayout>
 
-        <!-- 3. Save Current Preset CTA Button (Charcoal Slate #4A4E57 / #393E4A) -->
+        <!-- 3. Save Current Preset CTA Button (Warm Tinted Studio Glass) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/tab3_btn_save"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="match_parent"
             android:layout_height="46dp"
             android:layout_marginTop="10dp"
+            android:elevation="0dp"
+            android:stateListAnimator="@null"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minHeight="0dp"
             android:text="@string/tab3_save_current"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/studio_text"
             android:textSize="13sp"
-            android:textStyle="bold"
-            app:backgroundTint="@color/studio_slate"
-            app:cornerRadius="14dp" />
+            app:backgroundTint="@color/studio_tab3_warm_bg"
+            app:cornerRadius="14dp"
+            app:strokeColor="@color/studio_tab3_warm_border"
+            app:strokeWidth="1dp" />
 
         <!-- 4. Foldered Presets List -->
         <TextView
@@ -261,12 +259,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:fontFamily="@font/jetbrains_mono"
+            android:fontFamily="@font/jetbrains_mono_semibold"
             android:letterSpacing="0.06"
             android:textAllCaps="true"
             android:textColor="@color/studio_text_muted"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:textSize="10sp" />
 
         <TextView
             android:id="@+id/tab3_tv_empty"

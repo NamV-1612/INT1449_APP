@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.soundiff.app.R
 import com.soundiff.app.databinding.ItemPresetBinding
@@ -20,8 +21,18 @@ internal class PresetFoldersAdapter(
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private sealed interface Row {
-        data class Folder(val folder: PresetFolder, val expanded: Boolean) : Row
-        data class Preset(val preset: SavedPreset) : Row
+        data class Folder(
+            val folder: PresetFolder,
+            val expanded: Boolean,
+            val hasActive: Boolean
+        ) : Row
+
+        data class Preset(
+            val preset: SavedPreset,
+            val isApplied: Boolean,
+            val isBusy: Boolean,
+            val ownerMatches: Boolean
+        ) : Row
     }
 
     private var rows: List<Row> = emptyList()
@@ -33,14 +44,47 @@ internal class PresetFoldersAdapter(
         this.appliedId = appliedId
         this.busy = busy
         this.uid = uid
-        rows = buildList {
+        val oldRows = rows
+        val newRows = buildList {
             groupPresets(presets).forEach { folder ->
                 val isExpanded = folder.key in expanded
-                add(Row.Folder(folder, isExpanded))
-                if (isExpanded) folder.presets.forEach { add(Row.Preset(it)) }
+                val hasActive = appliedId != null && folder.presets.any { it.id == appliedId }
+                add(Row.Folder(folder, isExpanded, hasActive))
+                if (isExpanded) {
+                    folder.presets.forEach { preset ->
+                        add(
+                            Row.Preset(
+                                preset = preset,
+                                isApplied = preset.id == appliedId,
+                                isBusy = busy,
+                                ownerMatches = preset.cloud == null || preset.cloud.ownerUid == uid
+                            )
+                        )
+                    }
+                }
             }
         }
-        notifyDataSetChanged()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = oldRows.size
+            override fun getNewListSize(): Int = newRows.size
+
+            override fun areItemsTheSame(oldPos: Int, newPos: Int): Boolean {
+                val oldItem = oldRows[oldPos]
+                val newItem = newRows[newPos]
+                return when {
+                    oldItem is Row.Folder && newItem is Row.Folder ->
+                        oldItem.folder.key == newItem.folder.key
+                    oldItem is Row.Preset && newItem is Row.Preset ->
+                        oldItem.preset.id == newItem.preset.id
+                    else -> false
+                }
+            }
+
+            override fun areContentsTheSame(oldPos: Int, newPos: Int): Boolean =
+                oldRows[oldPos] == newRows[newPos]
+        })
+        rows = newRows
+        diff.dispatchUpdatesTo(this)
     }
 
     override fun getItemCount() = rows.size
@@ -132,7 +176,7 @@ internal class PresetFoldersAdapter(
 
             if (isApplied) {
                 binding.tab3PresetCard.setBackgroundResource(R.drawable.bg_selected_bronze)
-                binding.tab3PresetCard.elevation = 4f * density
+                binding.tab3PresetCard.elevation = 0f
                 binding.tab3PresetIconBox.setBackgroundResource(R.drawable.bg_item_icon_box_selected)
                 binding.tab3IvPresetSource.visibility = View.GONE
                 binding.tab3PresetMiniWave.visibility = View.VISIBLE
@@ -153,7 +197,7 @@ internal class PresetFoldersAdapter(
             } else {
                 binding.tab3PresetCard.setBackgroundResource(R.drawable.bg_tab3_preset_normal)
                 binding.tab3PresetCard.elevation = 0f
-                binding.tab3PresetIconBox.setBackgroundResource(R.drawable.bg_item_icon_box_normal)
+                binding.tab3PresetIconBox.setBackgroundResource(R.drawable.bg_search_box)
                 binding.tab3PresetMiniWave.setAnimated(false)
                 binding.tab3PresetMiniWave.visibility = View.GONE
                 binding.tab3IvPresetSource.visibility = View.VISIBLE
@@ -168,7 +212,7 @@ internal class PresetFoldersAdapter(
                 binding.tab3TvPresetMode.setTextColor(textMuted)
                 binding.tab3TvPresetValues.setTextColor(textMuted)
 
-                binding.tab3BtnApply.visibility = View.VISIBLE
+                binding.tab3BtnApply.visibility = View.GONE
                 binding.tab3BtnShare.backgroundTintList = ColorStateList.valueOf(cardColor)
                 binding.tab3BtnShare.iconTint = ColorStateList.valueOf(textMuted)
                 binding.tab3BtnDelete.backgroundTintList = ColorStateList.valueOf(cardColor)

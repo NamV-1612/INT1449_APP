@@ -6,18 +6,22 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_studio_gradient">
 
-    <!-- Animated Continuous Acoustic Wave Contour Background -->
-    <com.soundiff.app.ui.common.TopoBgView
-        android:id="@+id/topoBgView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <!-- Blurred Target Shell: Top Bar + 3-Tab ViewPager2 -->
-    <LinearLayout
+    <!-- Blurred Target Shell: TopoBgView + Top Bar + 3-Tab ViewPager2 -->
+    <FrameLayout
         android:id="@+id/mainContentShell"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="match_parent">
+
+        <!-- Animated Continuous Acoustic Wave Contour Background (blurs cleanly with content) -->
+        <com.soundiff.app.ui.common.TopoBgView
+            android:id="@+id/topoBgView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
         <!-- Studio Top Bar -->
         <LinearLayout
@@ -64,30 +68,28 @@
 
             <TextView
                 android:id="@+id/btnLang"
-                android:layout_width="wrap_content"
+                android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_top_pill"
                 android:clickable="true"
-                android:elevation="2dp"
+                android:elevation="0dp"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:gravity="center"
-                android:minWidth="42dp"
-                android:paddingHorizontal="12dp"
                 android:text="@string/lang_code"
                 android:textAppearance="@style/TextAppearance.Soundiff.MonoBadge"
                 android:textColor="@color/studio_accent"
-                android:textSize="12sp" />
+                android:textSize="11.5sp" />
 
             <ImageButton
                 android:id="@+id/btnTheme"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
-                android:background="@drawable/bg_top_circle"
+                android:background="@drawable/bg_top_pill"
                 android:clickable="true"
                 android:contentDescription="@string/tab1_cd_theme"
-                android:elevation="2dp"
+                android:elevation="0dp"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="9dp"
@@ -102,7 +104,8 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1" />
-    </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
 
     <!-- Fullscreen Overlay Dim (covers TopBar + ViewPager2 behind expanded Finder Sheet) -->
     <View
@@ -137,7 +140,7 @@
             android:layout_marginHorizontal="20dp"
             android:layout_marginBottom="8dp"
             android:background="@drawable/bg_mini_player_pill"
-            android:elevation="4dp"
+            android:elevation="0dp"
             android:orientation="vertical"
             android:paddingHorizontal="11dp"
             android:paddingTop="8dp"
@@ -172,18 +175,18 @@
                     android:layout_marginHorizontal="9dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:fontFamily="@font/inter_semibold"
                     android:maxLines="1"
                     android:text="@string/tab2_audio_idle"
                     android:textColor="@color/studio_text"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textSize="12sp" />
 
                 <ImageButton
                     android:id="@+id/globalMiniExpandBtn"
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_top_circle"
+                    android:background="@drawable/bg_circle_soft"
                     android:clickable="true"
                     android:contentDescription="@string/player_mini_expand_cd"
                     android:focusable="true"
@@ -197,7 +200,7 @@
                     android:id="@+id/globalMiniPlayBtn"
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    android:background="@drawable/bg_accent_square"
+                    android:background="@drawable/bg_accent_circle"
                     android:clickable="true"
                     android:contentDescription="@string/tab2_btn_play_sample"
                     android:focusable="true"
@@ -270,8 +273,10 @@
                 android:background="@drawable/bg_island_active_pill" />
 
             <LinearLayout
+                android:id="@+id/navItemsRow"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <LinearLayout
@@ -299,12 +304,13 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:ellipsize="end"
+                        android:fontFamily="@font/inter_semibold"
                         android:maxLines="1"
                         android:singleLine="true"
                         android:text="@string/nav_devices"
                         android:textColor="@color/studio_island_active_fg"
                         android:textSize="11.5sp"
-                        android:textStyle="bold" />
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -332,12 +338,12 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:ellipsize="end"
+                        android:fontFamily="@font/inter_semibold"
                         android:maxLines="1"
                         android:singleLine="true"
                         android:text="@string/nav_sound"
                         android:textColor="@color/studio_island_muted"
                         android:textSize="11.5sp"
-                        android:textStyle="bold"
                         android:visibility="gone" />
                 </LinearLayout>
 
@@ -366,16 +372,52 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:ellipsize="end"
+                        android:fontFamily="@font/inter_semibold"
                         android:maxLines="1"
                         android:singleLine="true"
                         android:text="@string/nav_presets"
                         android:textColor="@color/studio_island_muted"
                         android:textSize="11.5sp"
-                        android:textStyle="bold"
                         android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>
+
+    <!-- Unified In-Activity Scrim & Host for ALL Modal Wave Sheets (never dims system status bar!) -->
+    <View
+        android:id="@+id/globalModalScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/studio_scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/globalModalHost"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- Custom Studio Pill Toast matching HTML .toast -->
+    <TextView
+        android:id="@+id/studioToastView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="58dp"
+        android:background="@drawable/bg_studio_toast"
+        android:elevation="10dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/space_grotesk_semibold"
+        android:gravity="center"
+        android:maxLines="2"
+        android:paddingHorizontal="15dp"
+        android:paddingVertical="8dp"
+        android:textColor="@color/white"
+        android:textSize="11.5sp"
+        android:visibility="gone" />
 
 </FrameLayout>

@@ -3,25 +3,76 @@
     <style name="TextAppearance.Soundiff.Brand" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:fontFamily">@font/space_grotesk_bold</item>
         <item name="fontFamily">@font/space_grotesk_bold</item>
-        <item name="android:textSize">23sp</item>
-        <item name="android:letterSpacing">0.10</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="TextAppearance.Soundiff.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/space_grotesk_medium</item>
+        <item name="fontFamily">@font/space_grotesk_medium</item>
+    </style>
+
+    <style name="TextAppearance.Soundiff.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/space_grotesk_medium</item>
+        <item name="fontFamily">@font/space_grotesk_medium</item>
+    </style>
+
+    <style name="TextAppearance.Soundiff.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/space_grotesk_medium</item>
+        <item name="fontFamily">@font/space_grotesk_medium</item>
+    </style>
+
+    <style name="TextAppearance.Soundiff.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/space_grotesk_semibold</item>
+        <item name="fontFamily">@font/space_grotesk_semibold</item>
+    </style>
+
+    <style name="TextAppearance.Soundiff.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/space_grotesk_medium</item>
+        <item name="fontFamily">@font/space_grotesk_medium</item>
+    </style>
+
+    <style name="TextAppearance.Soundiff.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/space_grotesk_semibold</item>
+        <item name="fontFamily">@font/space_grotesk_semibold</item>
+    </style>
+
+    <style name="TextAppearance.Soundiff.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/space_grotesk_semibold</item>
+        <item name="fontFamily">@font/space_grotesk_semibold</item>
+    </style>
+
+    <style name="TextAppearance.Soundiff.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/space_grotesk_semibold</item>
+        <item name="fontFamily">@font/space_grotesk_semibold</item>
+    </style>
+
+    <style name="TextAppearance.Soundiff.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/space_grotesk_semibold</item>
+        <item name="fontFamily">@font/space_grotesk_semibold</item>
+    </style>
+
+    <style name="TextAppearance.Soundiff.Default" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/space_grotesk_medium</item>
+        <item name="fontFamily">@font/space_grotesk_medium</item>
+    </style>
+
+    <style name="Widget.Soundiff.TextView" parent="android:Widget.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.Soundiff.Default</item>
     </style>
 
     <style name="TextAppearance.Soundiff.HeroTitle" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="android:fontFamily">@font/space_grotesk_bold</item>
         <item name="fontFamily">@font/space_grotesk_bold</item>
-        <item name="android:textSize">25sp</item>
+        <item name="android:textSize">32sp</item>
         <item name="android:letterSpacing">-0.025</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.Soundiff.Subhead" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:fontFamily">@font/space_grotesk_bold</item>
         <item name="fontFamily">@font/space_grotesk_bold</item>
-        <item name="android:textSize">22sp</item>
+        <item name="android:textSize">21sp</item>
         <item name="android:letterSpacing">-0.02</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.Soundiff.SheetTitle" parent="TextAppearance.Material3.TitleMedium">
@@ -29,41 +80,37 @@
         <item name="fontFamily">@font/space_grotesk_bold</item>
         <item name="android:textSize">17.5sp</item>
         <item name="android:letterSpacing">-0.02</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.Soundiff.BigNumber" parent="TextAppearance.Material3.DisplaySmall">
         <item name="android:fontFamily">@font/space_grotesk_bold</item>
         <item name="fontFamily">@font/space_grotesk_bold</item>
         <item name="android:fontFeatureSettings">tnum</item>
-        <item name="android:textSize">30sp</item>
-        <item name="android:letterSpacing">-0.03</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:letterSpacing">-0.04</item>
     </style>
 
     <style name="TextAppearance.Soundiff.MonoBadge" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:fontFamily">@font/jetbrains_mono_bold</item>
-        <item name="fontFamily">@font/jetbrains_mono_bold</item>
+        <item name="android:fontFamily">@font/space_grotesk_semibold</item>
+        <item name="fontFamily">@font/space_grotesk_semibold</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textSize">10.5sp</item>
-        <item name="android:letterSpacing">0.05</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.04</item>
     </style>
 
     <style name="TextAppearance.Soundiff.MonoValue" parent="TextAppearance.Material3.LabelMedium">
-        <item name="android:fontFamily">@font/jetbrains_mono_bold</item>
-        <item name="fontFamily">@font/jetbrains_mono_bold</item>
+        <item name="android:fontFamily">@font/space_grotesk_semibold</item>
+        <item name="fontFamily">@font/space_grotesk_semibold</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textSize">11sp</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Theme.Soundiff.WaveBottomSheet" parent="Theme.Material3.DayNight.BottomSheetDialog">
         <item name="android:windowIsFloating">false</item>
-        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:windowSoftInputMode">adjustNothing</item>
         <item name="android:backgroundDimAmount">0.28</item>
-        <item name="android:fontFamily">@font/inter</item>
-        <item name="fontFamily">@font/inter</item>
+        <item name="viewInflaterClass">com.soundiff.app.ui.common.SoundiffViewInflater</item>
+        <item name="android:textViewStyle">@style/Widget.Soundiff.TextView</item>
         <item name="bottomSheetStyle">@style/Widget.Soundiff.TransparentBottomSheet</item>
     </style>
 

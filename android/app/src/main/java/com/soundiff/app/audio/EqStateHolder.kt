@@ -20,7 +20,7 @@ data class EqUiState(
     val isPlaying: Boolean = false,
     val externalAppsEnabled: Boolean = false,
     val speakerWarning: Boolean = false,
-    val syncCode: String = "NAM-2026",
+    val syncCode: String = "",
     val presets: List<EqPreset> = emptyList(),
     val hasUserEditedCustomEq: Boolean = false
 ) {
@@ -123,23 +123,34 @@ data class EqUiState(
         )
     }
 
-    /** Auto Negative EQ: ha toan bo 5 dai theo dinh cao nhat > 0 dB de chong clipping. */
+    /** Chống rè (Auto Negative EQ): hạ đỉnh 5 dải > 0 dB về 0 dB và giảm Bass Boost quá cao về ngưỡng an toàn. */
     fun withAutoNegativeEq(): EqUiState {
         if (isContextLocked) return this
         val maxGain = proOffsets.maxOrNull() ?: 0f
-        if (maxGain <= 0f) return this
-        val normalizedPro = FloatArray(5) { idx ->
-            (proOffsets.getOrElse(idx) { 0f } - maxGain).coerceIn(-12f, 12f)
+        val needEqCut = maxGain > 0f
+        val needBassCut = bassBoostPercent > SAFE_BASS_BOOST_TRIGGER
+        if (!needEqCut && !needBassCut) return this
+
+        val normalizedPro = if (needEqCut) {
+            FloatArray(5) { idx ->
+                (proOffsets.getOrElse(idx) { 0f } - maxGain).coerceIn(-12f, 12f)
+            }
+        } else {
+            proOffsets
         }
+        val safeBassBoost = if (needBassCut) SAFE_BASS_BOOST_TARGET else bassBoostPercent
         return copy(
             basicOffsets = computeBasicFromPro(normalizedPro),
             proOffsets = normalizedPro,
+            bassBoostPercent = safeBassBoost,
             hasUserEditedCustomEq = true
         )
     }
 
     companion object {
         val DEFAULT_PRO_OFFSETS = floatArrayOf(3.5f, 3.5f, 1.5f, -1.0f, -1.0f)
+        const val SAFE_BASS_BOOST_TRIGGER = 40
+        const val SAFE_BASS_BOOST_TARGET = 35
 
         fun computeBasicFromPro(pro: FloatArray): FloatArray {
             val bass = ((pro.getOrElse(0) { 0f } + pro.getOrElse(1) { 0f }) / 2f).coerceIn(-12f, 12f)

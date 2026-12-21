@@ -5,6 +5,7 @@ import com.soundiff.app.data.EqPreset
 import com.soundiff.app.data.HeadphoneProfile
 import com.soundiff.app.data.ListeningContext
 import java.util.UUID
+import kotlin.math.abs
 
 /** Lưu thông số người dùng, không lưu đường cong đã cộng Auto-EQ để tránh cộng hai lần. */
 internal data class PresetSettings(
@@ -27,17 +28,26 @@ internal data class PresetSettings(
         basicOffsets = basicOffsets.toFloatArray(),
         proOffsets = proOffsets.toFloatArray(),
         bassBoostPercent = bassBoostPercent,
-        virtualizerPercent = virtualizerPercent
+        virtualizerPercent = virtualizerPercent,
+        hasUserEditedCustomEq = true
     )
 
     fun matches(state: EqUiState): Boolean =
         headphone?.id == state.selectedHeadphone?.id &&
             context == state.context && eqEnabled == state.eqEnabled &&
             isProMode == state.isProMode &&
-            basicOffsets == state.basicOffsets.toList() &&
-            proOffsets == state.proOffsets.toList() &&
+            approxEquals(basicOffsets, state.basicOffsets) &&
+            approxEquals(proOffsets, state.proOffsets) &&
             bassBoostPercent == state.bassBoostPercent &&
             virtualizerPercent == state.virtualizerPercent
+
+    private fun approxEquals(saved: List<Float>, active: FloatArray): Boolean {
+        if (saved.size != active.size) return false
+        for (i in saved.indices) {
+            if (abs(saved[i] - active[i]) >= 0.05f) return false
+        }
+        return true
+    }
 
     fun validate() {
         require(basicOffsets.size == 3 && proOffsets.size == 5)

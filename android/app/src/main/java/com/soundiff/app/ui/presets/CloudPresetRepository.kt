@@ -112,15 +112,21 @@ internal class CloudPresetRepository private constructor(
             if (requested != null && requested.ownerUid != owner) throw SyncCodeTakenException()
 
             val currentAlias = transaction.get(aliases.document(currentCode))
-            val currentRoot = if (currentAlias.exists()) {
-                val target = aliasConnection(currentAlias)
-                if (target.ownerUid != owner) throw SyncCodeTakenException()
-                transaction.get(database.collection("vaults").document(target.vaultId))
+            val currentRoot = runCatching {
+                if (currentAlias.exists()) {
+                    val target = aliasConnection(currentAlias)
+                    if (target.ownerUid != owner) null
+                    else transaction.get(database.collection("vaults").document(target.vaultId))
+                } else {
+                    transaction.get(database.collection("vaults").document(currentCode))
+                }
+            }.getOrNull()
+            val rawCurrent = if (currentRoot != null && currentRoot.exists()) {
+                runCatching { readConnection(currentRoot) }.getOrNull()
             } else {
-                transaction.get(database.collection("vaults").document(currentCode))
+                null
             }
-            val current = if (currentRoot.exists()) readConnection(currentRoot) else null
-            if (current != null && current.ownerUid != owner) throw SyncCodeTakenException()
+            val current = rawCurrent?.takeIf { it.ownerUid == owner }
             val target = requested ?: current ?: CloudVaultConnection(owner, requestedCode)
             val targetReference = database.collection("vaults").document(target.vaultId)
             val newAliases = linkedMapOf<String, String>()
@@ -241,6 +247,24 @@ internal class CloudPresetRepository private constructor(
         )
     }
 
+    suspend fun downloadVaultPresets(code: String): List<SavedPreset> {
+        require(CloudCodes.isSync(code))
+        val connection = openVault(code, create = false)
+        val snapshot = database.collection("vaults").document(connection.vaultId)
+            .collection("presets")
+            .get(Source.SERVER)
+            .await()
+        val now = System.currentTimeMillis()
+        return snapshot.documents.mapIndexed { idx, doc ->
+            val source = decodePayload(doc)
+            source.copy(
+                id = java.util.UUID.randomUUID().toString(),
+                createdAt = now + idx,
+                cloud = null
+            )
+        }
+    }
+
     suspend fun delete(preset: SavedPreset) {
         val identity = checkNotNull(preset.cloud)
         val owner = checkNotNull(uid)
@@ -286,10 +310,10 @@ internal class CloudPresetRepository private constructor(
     companion object {
         private const val MAX_PAYLOAD_BYTES = 32000
 
-        fun create(context: Context): CloudPresetRepository? {
+        fun create(context: Context): CloudPresetRepository? = runCatching {
             val app = FirebaseApp.getApps(context).firstOrNull()
                 ?: FirebaseApp.initializeApp(context) ?: return null
-            return CloudPresetRepository(FirebaseAuth.getInstance(app), FirebaseFirestore.getInstance(app))
-        }
+            CloudPresetRepository(FirebaseAuth.getInstance(app), FirebaseFirestore.getInstance(app))
+        }.getOrNull()
     }
 }

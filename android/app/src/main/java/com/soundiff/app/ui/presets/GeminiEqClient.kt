@@ -24,12 +24,26 @@ import java.util.Locale
 object GeminiEqClient {
 
     const val CURRENT_BASE_PRESET_ID = "current"
-    private const val PRIMARY_MODEL_NAME = "gemini-4-hydrogen"
-    private const val FALLBACK_MODEL_NAME = "gemini-3.5-flash-lite"
-    private val MODEL_CANDIDATES = listOf(PRIMARY_MODEL_NAME, FALLBACK_MODEL_NAME)
-    private val RETRYABLE_HTTP_CODES = setOf(404, 429, 500, 502, 503, 504)
+    internal const val PRIMARY_MODEL_NAME = "gemini-helium"
+    private const val FALLBACK_HELIUM_MODEL_NAME = "gemini-4-helium"
+    private const val FALLBACK_FLASH_LITE_LATEST = "gemini-flash-lite-latest"
+    private const val TERTIARY_MODEL_NAME = "gemini-3.5-flash-lite"
+    private const val HELIUM_THINKING_LEVEL = "minimal"
+
+    private data class ModelCandidate(
+        val modelName: String,
+        val thinkingLevel: String?
+    )
+
+    private val MODEL_CANDIDATES = listOf(
+        ModelCandidate(PRIMARY_MODEL_NAME, HELIUM_THINKING_LEVEL),
+        ModelCandidate(FALLBACK_HELIUM_MODEL_NAME, HELIUM_THINKING_LEVEL),
+        ModelCandidate(FALLBACK_FLASH_LITE_LATEST, null),
+        ModelCandidate(TERTIARY_MODEL_NAME, null)
+    )
+    private val RETRYABLE_HTTP_CODES = setOf(400, 404, 429, 500, 502, 503, 504)
     private const val CONNECT_TIMEOUT_MS = 8_000
-    private const val READ_TIMEOUT_MS = 14_000
+    private const val READ_TIMEOUT_MS = 12_000
 
     private fun endpointFor(modelName: String): String =
         "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent"
@@ -122,9 +136,20 @@ object GeminiEqClient {
             transport = transport
         )
         if (usedRemoteKey && result is Result.Failure &&
-            (result.reason == "http_401" || result.reason == "http_403")
+            (result.reason == "http_400" || result.reason == "http_401" || result.reason == "http_403")
         ) {
             onInvalidateRemoteCache()
+            val fallbackLocal = GeminiRemoteConfig.normalizeKey(buildConfigApiKey)
+            if (fallbackLocal != null && fallbackLocal != remoteKey) {
+                return suggestEqInternal(
+                    description = description,
+                    snapshot = snapshot,
+                    languageTag = languageTag,
+                    excludedPresetIds = excludedPresetIds,
+                    apiKey = fallbackLocal,
+                    transport = transport
+                )
+            }
         }
         return result
     }
@@ -142,15 +167,26 @@ object GeminiEqClient {
             return@withContext Result.Failure("missing_api_key")
         }
 
-        val requestJson = buildRequestJson(description, snapshot, languageTag, excludedPresetIds)
         var lastFailure: Result.Failure? = null
-        for ((index, modelName) in MODEL_CANDIDATES.withIndex()) {
+        for ((index, candidate) in MODEL_CANDIDATES.withIndex()) {
+            val hasNextModel = index < MODEL_CANDIDATES.lastIndex
+            val requestJson = buildRequestJson(
+                description = description,
+                snapshot = snapshot,
+                languageTag = languageTag,
+                excludedPresetIds = excludedPresetIds,
+                thinkingLevel = candidate.thinkingLevel
+            )
             val response = try {
-                transport.post(endpointFor(modelName), trimmedKey, requestJson)
+                transport.post(endpointFor(candidate.modelName), trimmedKey, requestJson)
             } catch (_: SocketTimeoutException) {
-                return@withContext Result.Failure("timeout")
+                lastFailure = Result.Failure("timeout")
+                if (hasNextModel) continue
+                return@withContext lastFailure
             } catch (_: IOException) {
-                return@withContext Result.Failure("network_error")
+                lastFailure = Result.Failure("network_error")
+                if (hasNextModel) continue
+                return@withContext lastFailure
             }
 
             if (response.code in 200..299) {
@@ -158,7 +194,6 @@ object GeminiEqClient {
             }
 
             lastFailure = Result.Failure("http_${response.code}")
-            val hasNextModel = index < MODEL_CANDIDATES.lastIndex
             if (!hasNextModel || response.code !in RETRYABLE_HTTP_CODES) {
                 return@withContext lastFailure
             }
@@ -170,7 +205,8 @@ object GeminiEqClient {
         description: String,
         snapshot: AiListeningSnapshot,
         languageTag: String,
-        excludedPresetIds: Set<String>
+        excludedPresetIds: Set<String>,
+        thinkingLevel: String? = HELIUM_THINKING_LEVEL
     ): String {
         val prompt = buildPrompt(description, snapshot, languageTag, excludedPresetIds)
 
@@ -215,6 +251,11 @@ object GeminiEqClient {
             addProperty("temperature", 0.4)
             addProperty("responseMimeType", "application/json")
             add("responseSchema", schema)
+            if (!thinkingLevel.isNullOrBlank()) {
+                add("thinkingConfig", JsonObject().apply {
+                    addProperty("thinkingLevel", thinkingLevel)
+                })
+            }
         }
 
         val root = JsonObject().apply {
@@ -341,7 +382,6 @@ object GeminiEqClient {
             You are SOUNDIFF's audio EQ tuning assistant for a 5-band equalizer at [60, 230, 910, 3600, 14000] Hz.
             Listening snapshot:
             - Headphone: ${snapshot.headphoneName} (${snapshot.headphoneType})
-            - Hardware condition / mod: ${snapshot.hardwareMod.promptInstruction}
             - Listening context: ${snapshot.contextName}
             - Current effective 5-band EQ: [$currentBandsText]
 
@@ -358,7 +398,7 @@ object GeminiEqClient {
             Return valid JSON only matching the schema:
             - basePresetId: pick one of the 8 catalog IDs above or "$CURRENT_BASE_PRESET_ID" (use "$CURRENT_BASE_PRESET_ID" when the user asks to tweak/fix their current EQ rather than switch styles).
             - adjustmentsDb: array of exactly 5 numbers in dB for [60, 230, 910, 3600, 14000] Hz to add on top of the selected base, each strictly clamped within [-8.0, 8.0]. Keep refinements subtle and musical.
-            - explanation: 1-2 concise sentences in $targetLanguage explaining the frequency changes relative to the chosen baseline_bands for this headphone, hardware condition, and context.
+            - explanation: 1-2 concise sentences in $targetLanguage explaining the frequency changes relative to the chosen baseline_bands for this headphone and listening context.
         """.trimIndent()
     }
 

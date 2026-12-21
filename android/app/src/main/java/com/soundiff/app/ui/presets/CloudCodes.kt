@@ -1,5 +1,6 @@
 package com.soundiff.app.ui.presets
 
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
 
@@ -8,7 +9,22 @@ internal object CloudCodes {
     private val random = SecureRandom()
 
     fun share(): String = randomCode(6)
-    fun sync(): String = "SYNC-" + randomCode(16)
+    fun sync(): String = "SND-" + randomCode(8)
+
+    /** Tạo mã đồng bộ duy nhất và cố định theo ID thiết bị (fallback sang SND- ngẫu nhiên nếu máy không có ID). */
+    fun forDevice(androidId: String?): String {
+        val clean = androidId?.trim().orEmpty()
+        if (clean.isEmpty()) return sync()
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest("soundiff-device-v1:$clean".toByteArray(Charsets.UTF_8))
+        val hex = buildString {
+            for (i in 0 until 4) {
+                append(String.format(Locale.US, "%02X", digest[i].toInt() and 0xFF))
+            }
+        }
+        return "SND-$hex"
+    }
+
     fun normalize(code: String): String = code.trim().uppercase(Locale.ROOT)
     fun isShare(code: String): Boolean = code.matches(Regex("[A-Z0-9]{6}"))
     fun isSync(code: String): Boolean = code.matches(Regex("[A-Z0-9-]{8,40}"))
@@ -35,3 +51,34 @@ internal fun replaceCloudVault(
     require(other.none { it.id in incomingIds })
     return other + incoming
 }
+
+/**
+ * Cộng thêm các preset tải về (từ Share Code hoặc Sync Code khác) vào kho hiện có,
+ * loại bỏ trùng lặp theo tên + thông số mà không làm thay đổi hay ghi đè danh sách hiện tại.
+ */
+internal fun mergeImportedPresets(
+    current: List<SavedPreset>,
+    incoming: List<SavedPreset>
+): Pair<List<SavedPreset>, List<SavedPreset>> {
+    val existingSignatures = current.mapTo(HashSet()) { presetSignature(it) }
+    val added = mutableListOf<SavedPreset>()
+    for (preset in incoming) {
+        val signature = presetSignature(preset)
+        if (existingSignatures.add(signature)) {
+            added += preset
+        }
+    }
+    return if (added.isEmpty()) current to emptyList() else (current + added) to added
+}
+
+private fun presetSignature(preset: SavedPreset): String =
+    PresetCodec.encode(
+        listOf(
+            preset.copy(
+                id = "sig",
+                name = preset.name.trim().lowercase(Locale.ROOT),
+                createdAt = 0L,
+                cloud = null
+            )
+        )
+    )

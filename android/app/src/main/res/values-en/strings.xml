@@ -14,6 +14,9 @@
     <!-- Tab 1: Devices (Minh) -->
     <string name="tab1_status_auto_eq">CONNECTED · AUTO-EQ</string>
     <string name="tab1_status_original">CONNECTED · ORIGINAL</string>
+    <string name="tab1_status_disconnected_auto_eq">NOT CONNECTED</string>
+    <string name="tab1_status_disconnected_original">NOT CONNECTED · ORIGINAL</string>
+    <string name="tab1_speaker_warn">Speaker output — Put on headphones</string>
     <string name="tab1_headphone_placeholder">KZ ZSN Pro X</string>
     <string name="tab1_switch_eq">EQ</string>
     <string name="tab1_photo_desc">Headphone photo frame</string>
@@ -91,8 +94,8 @@
     <string name="tab2_ctx_night">NIGHT</string>
     <string name="tab2_ctx_street">STREET</string>
     <string name="tab2_ctx_fps">FPS</string>
-    <string name="tab2_context_banner_title_fmt">Auto Profile · %1$s</string>
-    <string name="tab2_context_banner_desc">Using 5-band tuning derived from the headphone graph. Sliders are locked to protect your Custom profile.</string>
+    <string name="tab2_context_banner_title_fmt">Active environment: %1$s</string>
+    <string name="tab2_context_banner_desc">Tap here to return to Custom mode if you want to adjust bands manually.</string>
     <string name="tab2_btn_switch_custom">Use Custom</string>
     <string name="tab2_toast_switched_custom">Switched to Custom mode for manual tuning</string>
 
@@ -156,10 +159,14 @@
     <string name="tab3_permission_error">Permission denied. Check Firestore Rules and vault ownership.</string>
     <string name="tab3_delete_forbidden">Only the device that created this cloud preset may delete it.</string>
     <string name="tab3_imported">Preset downloaded as a local copy</string>
+    <string name="tab3_vault_imported">Downloaded and added presets to your current vault</string>
+    <string name="tab3_vault_empty">This sync vault does not have any presets yet.</string>
     <string name="tab3_invalid_code">Enter a 6-character share code or a valid Sync Code.</string>
     <string name="tab3_invalid_sync_code">Use 8–40 characters: A–Z, digits and hyphens.</string>
     <string name="tab3_delete_cloud_message">Delete “%1$s” from the cloud and this device? The share code will also stop working.</string>
     <string name="tab3_share_title">Preset share code</string>
+    <string name="tab3_share_code_label">SHARE CODE (6 CHARS)</string>
+    <string name="tab3_share_help_short">Enter this code on another device to import this preset.</string>
     <string name="tab3_share_message">Share code: %1$s\n\nEnter this code on another device to download one preset.</string>
     <string name="tab3_close">Close</string>
     <string name="tab3_copied">Code copied</string>
@@ -173,6 +180,9 @@
     <string name="tab3_own_sync_taken">This code belongs to another device. Choose another code; your current personal code is unchanged.</string>
     <string name="tab3_own_sync_saved">Your personal Sync Code has been saved</string>
     <string name="tab3_sync_revoked">This Sync Code has expired. Enter the new code provided by the vault owner.</string>
+    <string name="tab3_cloud_local_ready">Local mode · Tap SYNC to connect Cloud</string>
+    <string name="tab3_device_restored">Restored previous presets for this device ID into your sync vault</string>
+    <string name="tab3_device_linked_new">Linked this device to its personal Cloud sync vault</string>
 
     <!-- Tab 1 / AI & Preset: adaptive context & quick prompt chips (Minh, Turn 3.1) -->
     <string name="tab1_ai_default_headphone">current headphones</string>
@@ -367,7 +377,7 @@
     <string name="tab1_ai_context_fmt">Context: %1$s (%2$s) · %3$s</string>
     <string name="tab1_ai_badge_gemini">Gemini AI · Online</string>
     <string name="tab1_ai_badge_offline">Offline Fallback</string>
-    <string name="tab1_ai_loading">Asking Gemini AI for EQ tuning…</string>
+    <string name="tab1_ai_loading">Thinking through the configuration for your request…</string>
     <string name="tab1_ai_current_eq_label">Editing Current EQ Directly</string>
     <string name="tab1_ai_compare_heading">5-Band dB Comparison (Before → After)</string>
     <string name="tab1_ai_col_band">Band</string>
@@ -387,13 +397,11 @@
     <string name="tab1_ai_fallback_quota">Gemini AI quota reached or service busy. Showing Offline Fallback — you can still tap Apply.</string>
     <string name="tab1_ai_fallback_empty_prompt">Describe the sound you want or tap a quick prompt chip above (showing default Offline tuning).</string>
     <string name="tab1_ai_current_mode_hint">Applies adjustments directly on top of your current 5-band EQ.</string>
-    <string name="tab2_btn_auto_neg">Auto Negative EQ (0 dB)</string>
+    <string name="tab2_btn_auto_neg">Anti-Distortion (Tap if buzzing)</string>
     <string name="tab2_toast_auto_neg_applied">Normalized EQ peak by -%1$.1f dB to 0.0 dB ceiling.</string>
-    <string name="tab2_toast_auto_neg_already">EQ peak is already at or below 0.0 dB.</string>
-    <string name="tab1_ai_mod_label">Hardware condition</string>
-    <string name="tab1_ai_mod_stock">Stock (Original)</string>
-    <string name="tab1_ai_mod_nofilter">No filter / Nozzle mod</string>
-    <string name="tab1_ai_mod_foam">Foam Eartips</string>
+    <string name="tab2_toast_auto_neg_both">Cut EQ peak -%1$.1f dB &amp; lowered Bass Boost %2$d%% → %3$d%%.</string>
+    <string name="tab2_toast_auto_neg_bass_only">Lowered Bass Boost %1$d%% → %2$d%% to prevent distortion.</string>
+    <string name="tab2_toast_auto_neg_already">EQ &amp; Bass Boost are already at safe anti-clip levels.</string>
     <string name="tab1_ai_compare_heading_base">5-Band dB Comparison (Base: %1$s → After)</string>
     <string name="tab1_ai_compare_heading_current">5-Band dB Comparison (Current EQ → After)</string>
 
@@ -437,4 +445,6 @@
     <string name="player_drawer_external_off">OFF</string>
     <string name="player_global_running">External app EQ active</string>
     <string name="player_mini_expand_cd">Open player drawer</string>
+    <string name="notif_turn_off_eq">EQ Off</string>
+    <string name="notif_status_fmt">%1$s · Mode: %2$s</string>
 </resources>

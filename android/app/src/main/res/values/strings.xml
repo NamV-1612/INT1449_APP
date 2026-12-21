@@ -14,6 +14,9 @@
     <!-- Tab 1: Tai nghe (Minh) -->
     <string name="tab1_status_auto_eq">ĐÃ KẾT NỐI · AUTO-EQ</string>
     <string name="tab1_status_original">ĐÃ KẾT NỐI · ORIGINAL</string>
+    <string name="tab1_status_disconnected_auto_eq">CHƯA KẾT NỐI</string>
+    <string name="tab1_status_disconnected_original">CHƯA KẾT NỐI · ORIGINAL</string>
+    <string name="tab1_speaker_warn">Đang phát loa ngoài — Hãy đeo tai nghe</string>
     <string name="tab1_headphone_placeholder">KZ ZSN Pro X</string>
     <string name="tab1_switch_eq">EQ</string>
     <string name="tab1_photo_desc">Khung ảnh tai nghe</string>
@@ -91,8 +94,8 @@
     <string name="tab2_ctx_night">BAN ĐÊM</string>
     <string name="tab2_ctx_street">NGOÀI PHỐ</string>
     <string name="tab2_ctx_fps">FPS</string>
-    <string name="tab2_context_banner_title_fmt">Profile tự động · %1$s</string>
-    <string name="tab2_context_banner_desc">Đang dùng 5 dải tối ưu từ graph gốc tai nghe. Thanh trượt tạm khóa để giữ nguyên cấu hình Tùy chỉnh.</string>
+    <string name="tab2_context_banner_title_fmt">Đang ở môi trường %1$s</string>
+    <string name="tab2_context_banner_desc">Chạm vào đây để chuyển về Tùy chỉnh nếu muốn tự điều chỉnh thủ công.</string>
     <string name="tab2_btn_switch_custom">Mở Tùy chỉnh</string>
     <string name="tab2_toast_switched_custom">Đã chuyển về Tùy chỉnh để bạn kéo tay</string>
 
@@ -156,10 +159,14 @@
     <string name="tab3_permission_error">Không có quyền thực hiện. Kiểm tra Firestore Rules và quyền chủ kho.</string>
     <string name="tab3_delete_forbidden">Chỉ thiết bị tạo cấu hình mới có quyền xóa bản cloud.</string>
     <string name="tab3_imported">Đã tải cấu hình thành bản lưu trên máy</string>
+    <string name="tab3_vault_imported">Đã tải và cộng thêm cấu hình vào kho hiện tại</string>
+    <string name="tab3_vault_empty">Kho đồng bộ này chưa có cấu hình nào.</string>
     <string name="tab3_invalid_code">Nhập mã chia sẻ 6 ký tự chữ/số hoặc Sync Code hợp lệ.</string>
     <string name="tab3_invalid_sync_code">Sync Code cần 8–40 ký tự gồm chữ A–Z, số và dấu gạch ngang.</string>
     <string name="tab3_delete_cloud_message">Xóa “%1$s” khỏi cloud và máy? Mã chia sẻ cũng sẽ hết hiệu lực.</string>
     <string name="tab3_share_title">Mã chia sẻ cấu hình</string>
+    <string name="tab3_share_code_label">MÃ CHIA SẺ (6 KÝ TỰ)</string>
+    <string name="tab3_share_help_short">Nhập mã này trên thiết bị khác để tải cấu hình về máy.</string>
     <string name="tab3_share_message">Mã chia sẻ: %1$s\n\nNhập mã này trên thiết bị khác để tải một cấu hình.</string>
     <string name="tab3_close">Đóng</string>
     <string name="tab3_copied">Đã sao chép mã</string>
@@ -173,6 +180,9 @@
     <string name="tab3_own_sync_taken">Mã này đã thuộc thiết bị khác. Hãy chọn mã khác; mã cá nhân hiện tại vẫn được giữ nguyên.</string>
     <string name="tab3_own_sync_saved">Đã lưu mã đồng bộ riêng của bạn</string>
     <string name="tab3_sync_revoked">Mã đồng bộ này đã hết hiệu lực. Hãy nhập mã mới do chủ kho cung cấp.</string>
+    <string name="tab3_cloud_local_ready">Chế độ cục bộ · Bấm ĐỒNG BỘ để kết nối Cloud</string>
+    <string name="tab3_device_restored">Đã nhận lại cấu hình cũ theo ID thiết bị vào kho đồng bộ</string>
+    <string name="tab3_device_linked_new">Đã liên kết thiết bị với kho đồng bộ trên Cloud</string>
 
     <!-- Tab 1 / AI & Preset: ngữ cảnh & chip gợi ý (Minh, Lượt 3.1) -->
     <string name="tab1_ai_default_headphone">tai nghe hiện tại</string>
@@ -367,7 +377,7 @@
     <string name="tab1_ai_context_fmt">Ngữ cảnh: %1$s (%2$s) · %3$s</string>
     <string name="tab1_ai_badge_gemini">Gemini AI · Online</string>
     <string name="tab1_ai_badge_offline">Offline Fallback</string>
-    <string name="tab1_ai_loading">Đang hỏi Gemini AI về cấu hình EQ…</string>
+    <string name="tab1_ai_loading">Đang suy nghĩ cấu hình theo yêu cầu…</string>
     <string name="tab1_ai_current_eq_label">Đang tinh chỉnh EQ hiện tại</string>
     <string name="tab1_ai_compare_heading">So sánh 5 dải dB (Trước → Sau)</string>
     <string name="tab1_ai_col_band">Dải tần</string>
@@ -387,13 +397,11 @@
     <string name="tab1_ai_fallback_quota">Gemini AI đang hết hạn mức hoặc tạm bận. Đang hiển thị gợi ý Offline — bạn vẫn có thể bấm Áp dụng.</string>
     <string name="tab1_ai_fallback_empty_prompt">Hãy nhập mô tả chất âm hoặc chạm 1 chip gợi ý nhanh bên trên (đang dùng cấu hình mặc định Offline).</string>
     <string name="tab1_ai_current_mode_hint">Áp dụng tinh chỉnh trực tiếp lên 5 dải EQ hiện tại của bạn.</string>
-    <string name="tab2_btn_auto_neg">Auto Negative EQ (0 dB)</string>
-    <string name="tab2_toast_auto_neg_applied">Đã hạ đỉnh EQ -%1$.1f dB về ngưỡng trần 0.0 dB chống rè.</string>
-    <string name="tab2_toast_auto_neg_already">Đỉnh EQ hiện tại đã ở mức an toàn (≤ 0.0 dB).</string>
-    <string name="tab1_ai_mod_label">Tình trạng tai nghe</string>
-    <string name="tab1_ai_mod_stock">Nguyên bản (Zin)</string>
-    <string name="tab1_ai_mod_nofilter">Mất lưới lọc / Mod</string>
-    <string name="tab1_ai_mod_foam">Eartips Foam</string>
+    <string name="tab2_btn_auto_neg">Chống rè (Bấm nếu thấy rè)</string>
+    <string name="tab2_toast_auto_neg_applied">Đã hạ đỉnh EQ -%1$.1f dB về ngưỡng 0.0 dB chống rè.</string>
+    <string name="tab2_toast_auto_neg_both">Đã hạ đỉnh EQ -%1$.1f dB &amp; giảm Bass Boost %2$d%% → %3$d%% chống rè.</string>
+    <string name="tab2_toast_auto_neg_bass_only">Đã giảm Bass Boost %1$d%% → %2$d%% để hết rè tiếng.</string>
+    <string name="tab2_toast_auto_neg_already">EQ &amp; Bass Boost đã ở mức an toàn chống rè.</string>
     <string name="tab1_ai_compare_heading_base">So sánh 5 dải dB (Nền %1$s → Sau)</string>
     <string name="tab1_ai_compare_heading_current">So sánh 5 dải dB (EQ hiện tại → Sau)</string>
 
@@ -420,7 +428,7 @@
     <string name="tab2_ab_next_step_fmt">Tiếp theo (%1$d/%2$d)</string>
 
     <!-- Chặng 2B: Tab 3 & Dialog Preset/AI Soft Stone Studio (Long) -->
-    <string name="tab3_cloud_live">ĐỒNG BỘ TRỰC TUẾN</string>
+    <string name="tab3_cloud_live">ĐỒNG BỘ TRỰC TUYẾN</string>
     <string name="tab3_own_vault_pill">ĐỒNG BỘ</string>
     <string name="tab3_folder_count_fmt">%1$d cấu hình</string>
     <string name="tab3_preset_db_badge">%1$+.1f / %2$+.1f / %3$+.1f</string>
@@ -437,4 +445,6 @@
     <string name="player_drawer_external_off">ĐANG TẮT</string>
     <string name="player_global_running">EQ ứng dụng ngoài đang bật</string>
     <string name="player_mini_expand_cd">Mở trình phát nhạc</string>
+    <string name="notif_turn_off_eq">Tắt EQ</string>
+    <string name="notif_status_fmt">%1$s · Môi trường: %2$s</string>
 </resources>

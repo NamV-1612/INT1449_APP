@@ -18,22 +18,36 @@ internal class PresetStore(context: Context) {
         check(preferences.edit().putString("presets_v1", PresetCodec.encode(presets)).commit())
     }
 
-    fun codes(): VaultCodes {
-        val own = preferences.getString("own_sync_code", null) ?: CloudCodes.sync().also {
-            check(preferences.edit().putString("own_sync_code", it).commit())
+    fun codes(defaultOwnCode: String): VaultCodes {
+        val storedOwn = preferences.getString("own_sync_code", null)
+        // Quy chuẩn một mã SND- theo máy; nâng cấp luôn mã ANON- cũ nếu có từ bản trước.
+        val own = if (storedOwn == null || storedOwn.startsWith("ANON-")) {
+            check(
+                preferences.edit()
+                    .putString("own_sync_code", defaultOwnCode)
+                    .putString("active_sync_code", defaultOwnCode)
+                    .commit()
+            )
+            defaultOwnCode
+        } else {
+            storedOwn
         }
-        return VaultCodes(own, preferences.getString("active_sync_code", own) ?: own)
+        val active = preferences.getString("active_sync_code", own)
+            ?.takeUnless { it.startsWith("ANON-") }
+            ?: own
+        return VaultCodes(own, active)
     }
 
-    fun bindOwner(uid: String): VaultCodes {
-        val previous = codes()
-        val previousUid = preferences.getString("owner_uid", null)
-        // UID ẩn danh đổi sau khi xóa dữ liệu/cài lại: tạo kho mới, không nhận quyền kho cũ.
-        val own = if (previousUid != null && previousUid != uid) CloudCodes.sync() else previous.own
-        val active = if (previous.active == previous.own) own else previous.active
-        check(preferences.edit().putString("owner_uid", uid).putString("own_sync_code", own)
-            .putString("active_sync_code", active).commit())
-        return VaultCodes(own, active)
+    fun bindOwner(uid: String, defaultOwnCode: String): VaultCodes {
+        val current = codes(defaultOwnCode)
+        check(
+            preferences.edit()
+                .putString("owner_uid", uid)
+                .putString("own_sync_code", current.own)
+                .putString("active_sync_code", current.active)
+                .commit()
+        )
+        return current
     }
 
     fun setOwnCode(code: String) {
@@ -45,5 +59,15 @@ internal class PresetStore(context: Context) {
     fun setActiveCode(code: String) {
         require(CloudCodes.isSync(code))
         check(preferences.edit().putString("active_sync_code", code).commit())
+    }
+
+    fun loadAppliedId(): String? =
+        preferences.getString("applied_preset_id", null)?.takeIf { it.isNotBlank() }
+
+    fun saveAppliedId(id: String?) {
+        preferences.edit().apply {
+            if (id.isNullOrBlank()) remove("applied_preset_id")
+            else putString("applied_preset_id", id)
+        }.apply()
     }
 }

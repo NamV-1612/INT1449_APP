@@ -45,6 +45,10 @@ class VerticalFaderSeekBar @JvmOverloads constructor(
     private val trackRect = RectF()
     private val progressRect = RectF()
 
+    init {
+        background = null
+    }
+
     override fun setOnSeekBarChangeListener(l: OnSeekBarChangeListener?) {
         super.setOnSeekBarChangeListener(l)
         listenerProxy = l

@@ -35,5 +35,8 @@
     <color name="studio_scrim">#26181614</color>
     <color name="studio_dot_green">#4E9A68</color>
     <color name="studio_dot_warn">#D67D4B</color>
+    <color name="studio_tab3_warm_bg">#18A77962</color>
+    <color name="studio_tab3_warm_border">#45A77962</color>
+    <color name="studio_tab3_warm_accent">#956750</color>
     <color name="white">#FFFFFF</color>
 </resources>

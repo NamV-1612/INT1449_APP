@@ -1,8 +1,6 @@
 package com.soundiff.app.ui.presets
 
-import android.app.Dialog
 import android.content.Context
-import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,7 +9,8 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -22,13 +21,13 @@ import com.soundiff.app.audio.EqUiState
 import com.soundiff.app.data.AiListeningSnapshot
 import com.soundiff.app.data.AiPromptContext
 import com.soundiff.app.data.CatalogPreset
-import com.soundiff.app.data.HardwareModTag
 import com.soundiff.app.data.ListeningContext
 import com.soundiff.app.data.PresetCatalog
 import com.soundiff.app.data.PresetTrait
 import com.soundiff.app.databinding.DialogAiPresetBinding
 import com.soundiff.app.databinding.ItemAiPresetBinding
 import com.soundiff.app.ui.common.WaveBottomSheetHelper
+import com.soundiff.app.ui.common.WaveModalHandle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -120,12 +119,15 @@ internal object AiPresetUiMapper {
     }
 }
 
-class AiPresetDialog : DialogFragment() {
+class AiPresetDialog private constructor(
+    private val context: Context,
+    private val lifecycleOwner: LifecycleOwner
+) {
     private var _binding: DialogAiPresetBinding? = null
     private val binding get() = requireNotNull(_binding)
+    private var modalHandle: WaveModalHandle? = null
 
     private var prompt = ""
-    private var selectedHardwareMod: HardwareModTag = HardwareModTag.STOCK
     private val excludedPresetIds = mutableSetOf<String>()
     private lateinit var baselineSnapshot: AiListeningSnapshot
     private var uiState = AiPresetUiMapper.fromAdvisorRecommendation(
@@ -135,13 +137,20 @@ class AiPresetDialog : DialogFragment() {
     private lateinit var presetAdapter: AiPresetAdapter
     private var requestJob: Job? = null
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogAiPresetBinding.inflate(LayoutInflater.from(requireContext()))
+    private val lifecycleObserver = object : DefaultLifecycleObserver {
+        override fun onDestroy(owner: LifecycleOwner) {
+            modalHandle?.dismiss()
+            cleanup()
+        }
+    }
+
+    private fun open(): WaveModalHandle {
+        _binding = DialogAiPresetBinding.inflate(LayoutInflater.from(context))
+        lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
 
         val initialState = EqStateHolder.state.value
-        baselineSnapshot = AiPromptContext.buildSnapshot(initialState, selectedHardwareMod)
+        baselineSnapshot = AiPromptContext.buildSnapshot(initialState)
         bindContextSummary(initialState.context)
-        bindHardwareModChips()
         bindDynamicQuickChips(initialState)
 
         presetAdapter = AiPresetAdapter(PresetCatalog.all) { selected ->
@@ -151,7 +160,8 @@ class AiPresetDialog : DialogFragment() {
             uiState = AiPresetUiMapper.fromCatalogPreset(selected, baselineSnapshot.current5BandsDb)
             renderRecommendation()
         }
-        binding.rvAiPresets.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvAiPresets.layoutManager =
+            LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
         binding.rvAiPresets.adapter = presetAdapter
 
         binding.btnAiClose.setOnClickListener { dismiss() }
@@ -177,12 +187,40 @@ class AiPresetDialog : DialogFragment() {
 
         renderRecommendation()
 
-        return WaveBottomSheetHelper.createDialog(
-            context = requireContext(),
+        val handle = WaveBottomSheetHelper.showModal(
+            context = context,
             body = binding.root,
-            maxHeightFraction = 0.88f
+            maxHeightFraction = 0.78f,
+            onDismiss = ::cleanup
         )
+        modalHandle = handle
+        return handle
     }
+
+    private fun dismiss() {
+        hideKeyboard()
+        modalHandle?.dismiss()
+    }
+
+    private fun hideKeyboard() {
+        val et = _binding?.etAiDescription ?: return
+        val keyboard = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        keyboard?.hideSoftInputFromWindow(et.windowToken, 0)
+    }
+
+    private fun cleanup() {
+        requestJob?.cancel()
+        requestJob = null
+        lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
+        _binding?.rvAiPresets?.adapter = null
+        _binding = null
+        modalHandle = null
+    }
+
+    private fun getString(@StringRes resId: Int): String = context.getString(resId)
+    private fun getString(@StringRes resId: Int, vararg formatArgs: Any): String =
+        context.getString(resId, *formatArgs)
+    private fun requireContext(): Context = context
 
     private fun bindContextSummary(listeningContext: ListeningContext) {
         val ctxLabel = when (listeningContext) {
@@ -197,19 +235,6 @@ class AiPresetDialog : DialogFragment() {
             baselineSnapshot.headphoneType,
             ctxLabel
         )
-    }
-
-    private fun bindHardwareModChips() {
-        binding.chipGroupAiHardware.setOnCheckedStateChangeListener { _, checkedIds ->
-            val checkedId = checkedIds.firstOrNull()
-            selectedHardwareMod = when (checkedId) {
-                R.id.chipAiModNoFilter -> HardwareModTag.NO_FILTER_MOD
-                R.id.chipAiModFoam -> HardwareModTag.FOAM_TIPS
-                else -> HardwareModTag.STOCK
-            }
-            baselineSnapshot = AiPromptContext.buildSnapshot(EqStateHolder.state.value, selectedHardwareMod)
-            bindContextSummary(EqStateHolder.state.value.context)
-        }
     }
 
     private fun bindDynamicQuickChips(initialState: EqUiState) {
@@ -236,7 +261,7 @@ class AiPresetDialog : DialogFragment() {
     private fun analyze(input: String) {
         prompt = input.trim()
         excludedPresetIds.clear()
-        baselineSnapshot = AiPromptContext.buildSnapshot(EqStateHolder.state.value, selectedHardwareMod)
+        baselineSnapshot = AiPromptContext.buildSnapshot(EqStateHolder.state.value)
         binding.etAiDescription.setText(prompt)
         binding.etAiDescription.setSelection(binding.etAiDescription.text?.length ?: 0)
         val keyboard = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -260,7 +285,7 @@ class AiPresetDialog : DialogFragment() {
     private fun launchRecommendation(query: String, excluded: Set<String>) {
         requestJob?.cancel()
         val languageTag = getString(R.string.lang_code)
-        requestJob = lifecycleScope.launch {
+        requestJob = lifecycleOwner.lifecycleScope.launch {
             setLoading(true)
             try {
                 val recommendation = withContext(Dispatchers.IO) {
@@ -305,9 +330,6 @@ class AiPresetDialog : DialogFragment() {
         binding.btnAiApply.isEnabled = !loading
         binding.etAiDescription.isEnabled = !loading
         quickChipViews().forEach { it.isEnabled = !loading }
-        binding.chipAiModStock.isEnabled = !loading
-        binding.chipAiModNoFilter.isEnabled = !loading
-        binding.chipAiModFoam.isEnabled = !loading
     }
 
     private fun renderRecommendation() {
@@ -380,9 +402,9 @@ class AiPresetDialog : DialogFragment() {
 
         rows.forEachIndexed { index, (beforeView, afterView, deltaView) ->
             val band = comparisons[index]
-            beforeView.text = getString(R.string.tab1_ai_db_value, AiPresetUiMapper.formatSignedDb(band.beforeDb))
-            afterView.text = getString(R.string.tab1_ai_db_value, AiPresetUiMapper.formatSignedDb(band.afterDb))
-            deltaView.text = getString(R.string.tab1_ai_delta_value, AiPresetUiMapper.formatSignedDb(band.deltaDb))
+            beforeView.text = AiPresetUiMapper.formatSignedDb(band.beforeDb)
+            afterView.text = AiPresetUiMapper.formatSignedDb(band.afterDb)
+            deltaView.text = AiPresetUiMapper.formatSignedDb(band.deltaDb)
             deltaView.setTextColor(
                 when {
                     band.deltaDb > 0.05f -> boostColor
@@ -415,11 +437,10 @@ class AiPresetDialog : DialogFragment() {
         *gains.map { String.format(Locale.US, "%+.1f", it) }.toTypedArray()
     )
 
-    override fun onDestroyView() {
-        requestJob?.cancel()
-        requestJob = null
-        _binding = null
-        super.onDestroyView()
+    companion object {
+        fun show(context: Context, lifecycleOwner: LifecycleOwner): WaveModalHandle {
+            return AiPresetDialog(context, lifecycleOwner).open()
+        }
     }
 }
 

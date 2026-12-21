@@ -22,7 +22,7 @@ internal object GeminiRemoteConfig {
     private const val DOCUMENT_AI = "ai"
     private const val FIELD_GEMINI_API_KEY = "geminiApiKey"
     private const val FIELD_ENABLED = "enabled"
-    private const val FETCH_TIMEOUT_MS = 6_000L
+    private const val FETCH_TIMEOUT_MS = 3_500L
 
     @Volatile
     private var cachedKey: String? = null

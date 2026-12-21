@@ -15,26 +15,11 @@
         android:orientation="horizontal">
 
         <TextView
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:text="@string/tab3_change_sync"
             android:textAppearance="@style/TextAppearance.Soundiff.SheetTitle"
             android:textColor="@color/studio_text" />
-
-        <TextView
-            android:id="@+id/tab3_btn_cancel_sync"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp"
-            android:text="@string/tab3_cancel"
-            android:textAppearance="@style/TextAppearance.Soundiff.MonoBadge"
-            android:textColor="@color/studio_text_muted"
-            android:textSize="11sp" />
     </LinearLayout>
 
     <TextView
@@ -93,7 +78,6 @@
             android:textAllCaps="false"
             android:textColor="@color/studio_text"
             android:textSize="13sp"
-            android:textStyle="bold"
             app:backgroundTint="@color/studio_card_soft"
             app:cornerRadius="12dp" />
 
@@ -110,7 +94,6 @@
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="13sp"
-            android:textStyle="bold"
             app:backgroundTint="@color/studio_accent"
             app:cornerRadius="12dp" />
     </LinearLayout>

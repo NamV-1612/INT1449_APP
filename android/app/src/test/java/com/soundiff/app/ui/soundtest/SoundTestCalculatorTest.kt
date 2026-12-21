@@ -76,4 +76,30 @@ class SoundTestCalculatorTest {
         assertTrue(result.basicOffsets.all { it in -12f..12f })
         assertEquals(0, result.virtualizerPercent)
     }
+
+    @Test
+    fun applyResultCleanly_unlocksContextToCustomAndPreservesSelectedHeadphone() {
+        val hp = com.soundiff.app.data.HeadphoneProfile(
+            id = "iem_1",
+            name = "Test IEM",
+            type = "In-ear",
+            measurementSource = "AutoEq",
+            preampDb = -1.0,
+            bands10 = emptyList()
+        )
+        val lockedNight = EqUiState(
+            selectedHeadphone = hp,
+            context = com.soundiff.app.data.ListeningContext.NIGHT,
+            eqEnabled = true
+        )
+        val applied = SoundTestCalculator.applyResultCleanly(
+            baseline = lockedNight,
+            choices = List(SoundTestCalculator.STEP_COUNT) { AbChoice.B },
+            bDeltasDb = SoundTestCalculator.DEFAULT_B_DELTAS_DB
+        )
+        assertEquals(com.soundiff.app.data.ListeningContext.CUSTOM, applied.context)
+        assertEquals("iem_1", applied.selectedHeadphone?.id)
+        assertTrue(applied.hasUserEditedCustomEq)
+        assertTrue(applied.eqEnabled)
+    }
 }

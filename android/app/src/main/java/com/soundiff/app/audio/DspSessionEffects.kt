@@ -136,10 +136,10 @@ class DspSessionEffects {
                 true,
                 true,
                 0,
-                1.0f,
-                60.0f,
-                10.0f,
-                -0.1f,
+                2.0f,
+                80.0f,
+                4.0f,
+                -0.5f,
                 0.0f
             )
             val config = DynamicsProcessing.Config.Builder(
@@ -259,45 +259,23 @@ class DspSessionEffects {
         private const val EFFECT_PRIORITY = 1000
         private const val DP_BAND_COUNT = 5
         private const val DP_CHANNEL_COUNT = 2
-        private const val DP_HEADROOM_COMPENSATION_DB = 2.5f
-        private const val MIN_MAKEUP_GAIN_DB = -4.0f
-        private const val MAX_MAKEUP_GAIN_DB = 8.0f
         private val REF_FREQS_HZ = floatArrayOf(60f, 230f, 910f, 3600f, 14000f)
         private val DP_CUTOFFS_HZ = floatArrayOf(120f, 460f, 1800f, 7100f, 20000f)
-        private val LOUDNESS_WEIGHTS = floatArrayOf(0.15f, 0.25f, 0.30f, 0.20f, 0.10f)
 
         /**
          * Điều chỉnh Input Gain theo ngữ cảnh nghe:
-         * - Ban đêm (`NIGHT`): tắt Auto Makeup Gain và hạ Preamp -4.0 dB để tự làm dịu âm lượng dễ ngủ.
-         * - Ngoài phố (`STREET`): tắt Auto Makeup Gain (0.0 dB) để giữ nhạc thoáng, không đẩy to át tiếng xe.
-         * - Tùy chỉnh (`CUSTOM`) & `FPS`: dùng Auto Makeup Gain cân bằng độ lớn dưới Limiter -0.1 dB.
+         * - Ban đêm (`NIGHT`): hạ Preamp -4.0 dB để tự làm dịu âm lượng dễ ngủ.
+         * - Tùy chỉnh (`CUSTOM`), Ngoài phố (`STREET`), `FPS`: giữ 0.0 dB trung tính để nút volume
+         *   điều khiển đúng độ lớn thực tế và không bị đẩy ép vào Limiter.
          */
         internal fun computeInputGainDb(
             target5Db: FloatArray,
             listeningContext: ListeningContext
         ): Float = when (listeningContext) {
             ListeningContext.NIGHT -> -4.0f
-            ListeningContext.STREET -> 0.0f
+            ListeningContext.STREET,
             ListeningContext.CUSTOM,
-            ListeningContext.FPS -> computeAutoMakeupGainDb(target5Db)
-        }
-
-        /**
-         * Tu dong bu do lon khi bat DynamicsProcessing (API 28+):
-         * bu phan headroom he thong Android (~2.5 dB) + bu nguoc trung binh co trong so 5 dai tan
-         * de bat/tat EQ va do gu A/B giu am luong tuong duong, van an toan duoi Limiter -0.1 dB.
-         */
-        internal fun computeAutoMakeupGainDb(target5Db: FloatArray): Float {
-            var weightedAvg = 0f
-            for (i in 0 until DP_BAND_COUNT) {
-                val g = target5Db.getOrElse(i) { 0f }
-                    .takeIf { it.isFinite() }
-                    ?.coerceIn(-12f, 12f)
-                    ?: 0f
-                weightedAvg += g * LOUDNESS_WEIGHTS[i]
-            }
-            return (DP_HEADROOM_COMPENSATION_DB - weightedAvg)
-                .coerceIn(MIN_MAKEUP_GAIN_DB, MAX_MAKEUP_GAIN_DB)
+            ListeningContext.FPS -> 0.0f
         }
     }
 }
