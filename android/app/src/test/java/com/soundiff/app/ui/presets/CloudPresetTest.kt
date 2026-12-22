@@ -1,6 +1,7 @@
 package com.soundiff.app.ui.presets
 
 import com.soundiff.app.audio.EqUiState
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -104,5 +105,142 @@ class CloudPresetTest {
         val applied = saved.settings.applyTo(EqUiState())
         assertTrue(applied.hasUserEditedCustomEq)
         assertTrue(saved.settings.matches(applied))
+    }
+
+    @Test fun reinstallWithCustomCodeRecoversActiveCodeReadOnlyViaDeviceVault() = runBlocking {
+        val deviceCode = CloudCodes.forDevice("9774d56d682e549c")
+        assertTrue(CloudCodes.isDevice(deviceCode))
+
+        val oldUid = "uid-before-clear-data"
+        val newUid = "uid-after-clear-data"
+        val customCode = "NAM-1612"
+
+        val aliases = mapOf(
+            deviceCode to CloudVaultConnection(oldUid, deviceCode),
+            customCode to CloudVaultConnection(oldUid, deviceCode)
+        )
+        val vaults = mapOf(
+            deviceCode to VaultLookupRecord(
+                ownerUid = oldUid,
+                vaultId = deviceCode,
+                hasActiveSyncCode = true,
+                activeSyncCode = customCode
+            )
+        )
+        val registeredReaders = mutableMapOf<String, String>()
+        suspend fun simulatedOpenVault(
+            code: String,
+            uid: String,
+            create: Boolean,
+            allowDeviceRecovery: Boolean = CloudCodes.isDevice(code)
+        ): CloudVaultConnection = resolveOpenVault(
+            code = code,
+            owner = uid,
+            create = create,
+            allowDeviceRecovery = allowDeviceRecovery,
+            findAlias = { aliases[it] },
+            fetchVault = { vaults[it] },
+            registerReader = { vaultId, grantCode ->
+                val active = vaults[vaultId]?.activeSyncCode
+                if (active != grantCode) throw VaultNotFoundException()
+                registeredReaders[uid] = grantCode
+            },
+            createOrOpenDirect = { error("Should not create new vault when alias already exists") }
+        )
+
+        // Sau Clear Data / Reinstall: SharedPreferences trống -> tính lại deviceCode = SND-XXXXXXXX.
+        var savedOwn = deviceCode
+        var savedActive = deviceCode
+        val session = resolveVaultConnection(
+            uid = newUid,
+            deviceCode = deviceCode,
+            codes = VaultCodes(own = savedOwn, active = savedActive),
+            requested = null,
+            own = false,
+            openVault = { targetCode, shouldCreate ->
+                simulatedOpenVault(targetCode, newUid, create = shouldCreate)
+            },
+            saveOwnCode = { newOwn ->
+                savedOwn = newOwn
+                savedActive = newOwn
+            },
+            saveActiveCode = { newActive ->
+                savedActive = newActive
+            }
+        )
+
+        // Khôi phục thành công NAM-1612, watch đúng vaultId gốc SND-XXXXXXXX và giữ chế độ chỉ đọc.
+        assertEquals(customCode, session.syncCode)
+        assertEquals(customCode, session.ownCode)
+        assertEquals(customCode, savedOwn)
+        assertEquals(customCode, savedActive)
+        assertEquals(deviceCode, session.connection.vaultId)
+        assertEquals(oldUid, session.connection.ownerUid)
+        assertFalse(session.writable)
+        assertEquals(customCode, registeredReaders[newUid])
+
+        // Nếu người khác nhập tay mã cũ SND-XXXXXXXX ở mục Tải về (allowDeviceRecovery = false), vẫn bị chặn.
+        val manualLookupFailure = runCatching {
+            simulatedOpenVault(deviceCode, newUid, create = false, allowDeviceRecovery = false)
+        }
+        assertTrue(manualLookupFailure.exceptionOrNull() is VaultNotFoundException)
+    }
+
+    @Test fun recoveredDeviceFallsBackToDeviceCodeWhenCustomCodeRotatesAgain() = runBlocking {
+        val deviceCode = CloudCodes.forDevice("9774d56d682e549c")
+        val oldUid = "uid-before-clear-data"
+        val newUid = "uid-after-clear-data"
+        val latestCode = "NAM-2027"
+
+        val aliases = mapOf(
+            deviceCode to CloudVaultConnection(oldUid, deviceCode),
+            "NAM-1612" to CloudVaultConnection(oldUid, deviceCode),
+            latestCode to CloudVaultConnection(oldUid, deviceCode)
+        )
+        val vaults = mapOf(
+            deviceCode to VaultLookupRecord(
+                ownerUid = oldUid,
+                vaultId = deviceCode,
+                hasActiveSyncCode = true,
+                activeSyncCode = latestCode
+            )
+        )
+        var savedOwn = "NAM-1612"
+        var savedActive = "NAM-1612"
+
+        val session = resolveVaultConnection(
+            uid = newUid,
+            deviceCode = deviceCode,
+            codes = VaultCodes(own = savedOwn, active = savedActive),
+            requested = null,
+            own = true,
+            openVault = { targetCode, shouldCreate ->
+                resolveOpenVault(
+                    code = targetCode,
+                    owner = newUid,
+                    create = shouldCreate,
+                    allowDeviceRecovery = CloudCodes.isDevice(targetCode),
+                    findAlias = { aliases[it] },
+                    fetchVault = { vaults[it] },
+                    registerReader = { vaultId, grantCode ->
+                        if (vaults[vaultId]?.activeSyncCode != grantCode) throw VaultNotFoundException()
+                    },
+                    createOrOpenDirect = { error("Should not recreate") }
+                )
+            },
+            saveOwnCode = { newOwn ->
+                savedOwn = newOwn
+                savedActive = newOwn
+            },
+            saveActiveCode = { newActive ->
+                savedActive = newActive
+            }
+        )
+
+        assertEquals(latestCode, session.syncCode)
+        assertEquals(latestCode, session.ownCode)
+        assertEquals(latestCode, savedOwn)
+        assertEquals(deviceCode, session.connection.vaultId)
+        assertFalse(session.writable)
     }
 }

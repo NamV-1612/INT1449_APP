@@ -28,6 +28,7 @@ internal object CloudCodes {
     fun normalize(code: String): String = code.trim().uppercase(Locale.ROOT)
     fun isShare(code: String): Boolean = code.matches(Regex("[A-Z0-9]{6}"))
     fun isSync(code: String): Boolean = code.matches(Regex("[A-Z0-9-]{8,40}"))
+    fun isDevice(code: String): Boolean = code.matches(Regex("SND-[A-Z0-9]{8}"))
 
     private fun randomCode(length: Int): String =
         buildString { repeat(length) { append(ALPHABET[random.nextInt(ALPHABET.length)]) } }
