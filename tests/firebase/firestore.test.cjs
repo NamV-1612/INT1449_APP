@@ -381,3 +381,46 @@ test("appConfig/ai allows read for authenticated clients only and rejects all wr
   await assertFails(updateDoc(doc(owner, "appConfig", "ai"), { enabled: false }));
   await assertFails(deleteDoc(doc(owner, "appConfig", "ai")));
 });
+
+test("reinstalled device UID recovers rotated activeSyncCode from SND-XXXXXXXX vault in read-only mode", async () => {
+  const deviceCode = "SND-1A2B3C4D";
+  const customSyncCode = "NAM-1612";
+  const reinstalledDb = env.authenticatedContext("reinstalled-new-uid").firestore();
+
+  await setDoc(doc(owner, "vaults", deviceCode), { ownerUid: "owner", schemaVersion: 1 });
+  await setDoc(doc(owner, "vaults", deviceCode, "presets", "preset-1"), data);
+  await activateCustom(customSyncCode, deviceCode);
+  await setDoc(doc(owner, "syncCodes", deviceCode), { ownerUid: "owner", vaultId: deviceCode });
+
+  // After Clear Data / Reinstall, the new UID only knows deviceCode (SND-XXXXXXXX):
+  // 1) It can read vaults/{deviceCode} to discover activeSyncCode = "NAM-1612".
+  const rootSnap = await assertSucceeds(getDocFromServer(doc(reinstalledDb, "vaults", deviceCode)));
+  assert.equal(rootSnap.data().activeSyncCode, customSyncCode);
+
+  // 2) Before registering a reader grant with NAM-1612, presets are still unreadable,
+  //    and registering with the old revoked SND- code is rejected.
+  await assertFails(getDocsFromServer(collection(reinstalledDb, "vaults", deviceCode, "presets")));
+  await assertFails(setDoc(
+    doc(reinstalledDb, "vaults", deviceCode, "readers", "reinstalled-new-uid"),
+    { syncCode: deviceCode }
+  ));
+
+  // 3) Registering reader with the recovered NAM-1612 succeeds and allows read-only preset sync.
+  await assertSucceeds(setDoc(
+    doc(reinstalledDb, "vaults", deviceCode, "readers", "reinstalled-new-uid"),
+    { syncCode: customSyncCode }
+  ));
+  const presets = await assertSucceeds(
+    getDocsFromServer(collection(reinstalledDb, "vaults", deviceCode, "presets"))
+  );
+  assert.equal(presets.size, 1);
+  assert.equal(presets.docs[0].data().payload, payload);
+
+  // 4) Writes, updates, and deletes to the old UID's vault/presets remain blocked.
+  await assertFails(setDoc(
+    doc(reinstalledDb, "vaults", deviceCode, "presets", "preset-2"),
+    { ownerUid: "reinstalled-new-uid", shareCode: "NEW999", payload }
+  ));
+  await assertFails(deleteDoc(doc(reinstalledDb, "vaults", deviceCode, "presets", "preset-1")));
+  await assertFails(updateDoc(doc(reinstalledDb, "vaults", deviceCode), { activeSyncCode: "HIJACK-2026" }));
+});

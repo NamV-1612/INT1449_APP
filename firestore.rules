@@ -7,6 +7,9 @@ service cloud.firestore {
     function validSync(code) {
       return code.matches('[A-Z0-9-]{8,40}');
     }
+    function isDeviceVault(vaultId) {
+      return vaultId.matches('SND-[A-Z0-9]{8}');
+    }
     function validShare(code) {
       return code.matches('[A-Z0-9]{6}');
     }
@@ -80,7 +83,8 @@ service cloud.firestore {
 
     match /vaults/{vaultId} {
       allow get: if signedIn() && validSync(vaultId) &&
-        (!exists(/databases/$(database)/documents/vaults/$(vaultId)) || canReadVault(vaultId));
+        (!exists(/databases/$(database)/documents/vaults/$(vaultId)) ||
+          canReadVault(vaultId) || isDeviceVault(vaultId));
       allow list: if false;
       allow create: if signedIn() && validSync(vaultId) &&
         request.resource.data.keys().hasAll(['ownerUid', 'schemaVersion']) &&

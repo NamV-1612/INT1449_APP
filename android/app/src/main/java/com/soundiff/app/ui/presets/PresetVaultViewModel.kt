@@ -47,6 +47,56 @@ internal sealed interface VaultNotice {
     data class Share(val code: String) : VaultNotice
 }
 
+internal data class ResolvedVaultSession(
+    val syncCode: String,
+    val ownCode: String,
+    val uid: String,
+    val connection: CloudVaultConnection
+) {
+    val writable: Boolean get() = connection.ownerUid == uid
+}
+
+internal suspend fun resolveVaultConnection(
+    uid: String,
+    deviceCode: String,
+    codes: VaultCodes,
+    requested: String?,
+    own: Boolean,
+    openVault: suspend (code: String, create: Boolean) -> CloudVaultConnection,
+    saveOwnCode: suspend (String) -> Unit,
+    saveActiveCode: suspend (String) -> Unit
+): ResolvedVaultSession {
+    val code = if (own) codes.own else requested ?: codes.active
+    val isOwnCode = code == codes.own
+    val connection = try {
+        try {
+            openVault(code, isOwnCode)
+        } catch (_: SyncCodeTakenException) {
+            if (!isOwnCode) throw SyncCodeTakenException()
+            // Nếu mã theo máy đã thuộc UID cũ trước khi xóa dữ liệu, vẫn đọc lại kho cùng mã SND-.
+            openVault(code, false)
+        }
+    } catch (notFound: VaultNotFoundException) {
+        if (isOwnCode && code != deviceCode) {
+            openVault(deviceCode, false)
+        } else {
+            throw notFound
+        }
+    }
+    val actualCode = if (isOwnCode) connection.activeCode ?: code else code
+    if (isOwnCode && actualCode != codes.own) {
+        saveOwnCode(actualCode)
+    } else {
+        saveActiveCode(actualCode)
+    }
+    return ResolvedVaultSession(
+        syncCode = actualCode,
+        ownCode = if (isOwnCode) actualCode else codes.own,
+        uid = uid,
+        connection = connection
+    )
+}
+
 internal class PresetVaultViewModel(application: Application) : AndroidViewModel(application) {
     private val store = PresetStore(application)
     private val cloud = CloudPresetRepository.create(application)
@@ -306,21 +356,23 @@ internal class PresetVaultViewModel(application: Application) : AndroidViewModel
         val uid = repository.signIn()
         val defaultCode = withContext(Dispatchers.IO) { deviceSyncCode() }
         val codes = withContext(Dispatchers.IO) { store.bindOwner(uid, defaultCode) }
-        val code = if (own) codes.own else requested ?: codes.active
-        val isOwnCode = code == codes.own
-        val connection = try {
-            repository.openVault(code, create = isOwnCode)
-        } catch (_: SyncCodeTakenException) {
-            if (!isOwnCode) throw SyncCodeTakenException()
-            // Nếu mã theo máy đã thuộc UID cũ trước khi xóa dữ liệu, vẫn đọc lại kho cùng mã SND-.
-            repository.openVault(code, create = false)
-        }
-        val actualCode = if (isOwnCode) connection.activeCode ?: code else code
-        withContext(Dispatchers.IO) {
-            if (isOwnCode && actualCode != codes.own) store.setOwnCode(actualCode)
-            else store.setActiveCode(actualCode)
-        }
-        activate(repository, actualCode, if (isOwnCode) actualCode else codes.own, uid, connection)
+        val session = resolveVaultConnection(
+            uid = uid,
+            deviceCode = defaultCode,
+            codes = codes,
+            requested = requested,
+            own = own,
+            openVault = { targetCode, shouldCreate ->
+                repository.openVault(targetCode, create = shouldCreate)
+            },
+            saveOwnCode = { newOwn ->
+                withContext(Dispatchers.IO) { store.setOwnCode(newOwn) }
+            },
+            saveActiveCode = { newActive ->
+                withContext(Dispatchers.IO) { store.setActiveCode(newActive) }
+            }
+        )
+        activate(repository, session.syncCode, session.ownCode, session.uid, session.connection)
     }
 
     private fun activate(
