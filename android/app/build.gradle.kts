@@ -30,8 +30,8 @@ android {
         applicationId = "com.soundiff.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 36
+        versionName = "1.0.36"
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
     }
 
