@@ -39,11 +39,20 @@ internal class PresetFoldersAdapter(
     private var appliedId: String? = null
     private var busy = false
     private var uid: String? = null
+    private var writableVaultId: String? = null
 
-    fun submit(presets: List<SavedPreset>, expanded: Set<String>, appliedId: String?, busy: Boolean, uid: String?) {
+    fun submit(
+        presets: List<SavedPreset>,
+        expanded: Set<String>,
+        appliedId: String?,
+        busy: Boolean,
+        uid: String?,
+        writableVaultId: String? = null
+    ) {
         this.appliedId = appliedId
         this.busy = busy
         this.uid = uid
+        this.writableVaultId = writableVaultId
         val oldRows = rows
         val newRows = buildList {
             groupPresets(presets).forEach { folder ->
@@ -57,7 +66,7 @@ internal class PresetFoldersAdapter(
                                 preset = preset,
                                 isApplied = preset.id == appliedId,
                                 isBusy = busy,
-                                ownerMatches = preset.cloud == null || preset.cloud.ownerUid == uid
+                                ownerMatches = canDeletePreset(preset)
                             )
                         )
                     }
@@ -219,7 +228,7 @@ internal class PresetFoldersAdapter(
                 binding.tab3BtnDelete.iconTint = ColorStateList.valueOf(textMuted)
             }
 
-            val canDelete = !busy && (preset.cloud == null || preset.cloud.ownerUid == uid)
+            val canDelete = !busy && canDeletePreset(preset)
             binding.tab3BtnApply.isEnabled = !busy
             binding.tab3PresetCard.isEnabled = !busy
             binding.tab3BtnDelete.isEnabled = canDelete
@@ -237,4 +246,9 @@ internal class PresetFoldersAdapter(
             binding.tab3BtnDelete.setOnClickListener { onDelete(preset) }
         }
     }
+
+    private fun canDeletePreset(preset: SavedPreset): Boolean =
+        preset.cloud == null ||
+            preset.cloud.ownerUid == uid ||
+            (writableVaultId != null && preset.cloud.vaultCode == writableVaultId)
 }

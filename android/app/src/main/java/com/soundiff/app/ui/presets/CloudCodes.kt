@@ -25,6 +25,23 @@ internal object CloudCodes {
         return "SND-$hex"
     }
 
+    /** Bí mật nội bộ theo thiết bị (không hiển thị lên UI) để xác minh quyền chủ kho khi cài lại app. */
+    fun deviceSecret(androidId: String?): String? {
+        val clean = androidId?.trim().orEmpty()
+        if (clean.isEmpty()) return null
+        return sha256Hex("soundiff-owner-secret-v1:$clean")
+    }
+
+    fun sha256Hex(value: String): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(value.toByteArray(Charsets.UTF_8))
+        return buildString(digest.size * 2) {
+            for (byte in digest) {
+                append(String.format(Locale.US, "%02x", byte.toInt() and 0xFF))
+            }
+        }
+    }
+
     fun normalize(code: String): String = code.trim().uppercase(Locale.ROOT)
     fun isShare(code: String): Boolean = code.matches(Regex("[A-Z0-9]{6}"))
     fun isSync(code: String): Boolean = code.matches(Regex("[A-Z0-9-]{8,40}"))

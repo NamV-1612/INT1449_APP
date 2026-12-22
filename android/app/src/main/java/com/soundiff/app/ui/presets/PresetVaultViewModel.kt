@@ -14,6 +14,7 @@ import com.soundiff.app.data.HeadphoneRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -229,7 +230,8 @@ internal class PresetVaultViewModel(application: Application) : AndroidViewModel
 
     fun delete(preset: SavedPreset) = operation {
         if (preset.cloud != null) {
-            if (preset.cloud.ownerUid != state.value.uid || cloud == null) {
+            val ownsVault = state.value.writable && preset.cloud.vaultCode == state.value.vaultId
+            if ((preset.cloud.ownerUid != state.value.uid && !ownsVault) || cloud == null) {
                 notice(R.string.tab3_delete_forbidden)
                 return@operation
             }
@@ -299,9 +301,12 @@ internal class PresetVaultViewModel(application: Application) : AndroidViewModel
                 return@operation
             }
             val uid = repository.signIn()
-            val defaultCode = withContext(Dispatchers.IO) { deviceSyncCode() }
+            val (defaultCode, secretHash) = withContext(Dispatchers.IO) {
+                val androidId = readAndroidId()
+                CloudCodes.forDevice(androidId) to CloudCodes.deviceSecret(androidId)?.let(CloudCodes::sha256Hex)
+            }
             val codes = withContext(Dispatchers.IO) { store.bindOwner(uid, defaultCode) }
-            val connection = repository.customizeOwnCode(codes.own, code)
+            val connection = repository.customizeOwnCode(codes.own, code, secretHash)
             // Chỉ đổi mã trên máy sau khi máy chủ xác nhận mã thuộc UID này.
             withContext(Dispatchers.IO) { store.setOwnCode(code) }
             activate(repository, code, code, uid, connection)
@@ -309,24 +314,28 @@ internal class PresetVaultViewModel(application: Application) : AndroidViewModel
         }
     }
 
-    private fun deviceSyncCode(): String {
-        val androidId = runCatching {
-            Settings.Secure.getString(
-                getApplication<Application>().contentResolver,
-                Settings.Secure.ANDROID_ID
-            )
-        }.getOrNull()
-        return CloudCodes.forDevice(androidId)
-    }
+    private fun readAndroidId(): String? = runCatching {
+        Settings.Secure.getString(
+            getApplication<Application>().contentResolver,
+            Settings.Secure.ANDROID_ID
+        )
+    }.getOrNull()
+
+    private fun deviceSyncCode(): String = CloudCodes.forDevice(readAndroidId())
+
+    private fun deviceSecret(): String? = CloudCodes.deviceSecret(readAndroidId())
 
     private fun connectSilently() {
         val repository = cloud ?: return
         silentConnectJob?.cancel()
         silentConnectJob = viewModelScope.launch {
             try {
-                withTimeout(8_000L) {
+                withTimeout(15_000L) {
                     connectInternal(repository, requested = null, own = false)
                 }
+            } catch (_: TimeoutCancellationException) {
+                Log.w("PresetVault", "Silent connect timed out")
+                mutableState.update { it.copy(status = R.string.tab3_network_error) }
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
                 Log.w("PresetVault", "Silent connect skipped/failed", error)
@@ -354,7 +363,10 @@ internal class PresetVaultViewModel(application: Application) : AndroidViewModel
         own: Boolean
     ) {
         val uid = repository.signIn()
-        val defaultCode = withContext(Dispatchers.IO) { deviceSyncCode() }
+        val (defaultCode, secret) = withContext(Dispatchers.IO) {
+            val androidId = readAndroidId()
+            CloudCodes.forDevice(androidId) to CloudCodes.deviceSecret(androidId)
+        }
         val codes = withContext(Dispatchers.IO) { store.bindOwner(uid, defaultCode) }
         val session = resolveVaultConnection(
             uid = uid,
@@ -363,7 +375,12 @@ internal class PresetVaultViewModel(application: Application) : AndroidViewModel
             requested = requested,
             own = own,
             openVault = { targetCode, shouldCreate ->
-                repository.openVault(targetCode, create = shouldCreate)
+                repository.openVault(
+                    code = targetCode,
+                    create = shouldCreate,
+                    deviceSecret = if (shouldCreate) secret else null,
+                    expectedDeviceVaultId = if (shouldCreate) defaultCode else null
+                )
             },
             saveOwnCode = { newOwn ->
                 withContext(Dispatchers.IO) { store.setOwnCode(newOwn) }

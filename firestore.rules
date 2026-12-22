@@ -10,6 +10,19 @@ service cloud.firestore {
     function isDeviceVault(vaultId) {
       return vaultId.matches('SND-[A-Z0-9]{8}');
     }
+    function validDeviceSecretHash(data) {
+      return !('deviceSecretHash' in data) ||
+        (data.deviceSecretHash is string && data.deviceSecretHash.matches('[a-f0-9]{64}'));
+    }
+    function validDeviceClaim(vaultId, data) {
+      return isDeviceVault(vaultId) &&
+        'deviceSecretHash' in data &&
+        data.deviceSecretHash is string &&
+        existsAfter(/databases/$(database)/documents/vaults/$(vaultId)/claims/$(request.auth.uid)) &&
+        hashing.sha256(
+          getAfter(/databases/$(database)/documents/vaults/$(vaultId)/claims/$(request.auth.uid)).data.deviceSecret.toUtf8()
+        ).toHexString().lower() == data.deviceSecretHash;
+    }
     function validShare(code) {
       return code.matches('[A-Z0-9]{6}');
     }
@@ -56,12 +69,14 @@ service cloud.firestore {
         validSync(data.activeSyncCode) &&
         existsAfter(/databases/$(database)/documents/syncCodes/$(data.activeSyncCode)) &&
         getAfter(/databases/$(database)/documents/syncCodes/$(data.activeSyncCode)).data.vaultId == vaultId &&
-        getAfter(/databases/$(database)/documents/syncCodes/$(data.activeSyncCode)).data.ownerUid == request.auth.uid;
+        (getAfter(/databases/$(database)/documents/syncCodes/$(data.activeSyncCode)).data.ownerUid == request.auth.uid ||
+          getAfter(/databases/$(database)/documents/vaults/$(vaultId)).data.ownerUid == request.auth.uid);
     }
     function availableVaultName(vaultId) {
       return !existsAfter(/databases/$(database)/documents/syncCodes/$(vaultId)) ||
-        (getAfter(/databases/$(database)/documents/syncCodes/$(vaultId)).data.ownerUid == request.auth.uid &&
-          getAfter(/databases/$(database)/documents/syncCodes/$(vaultId)).data.vaultId == vaultId);
+        (getAfter(/databases/$(database)/documents/syncCodes/$(vaultId)).data.vaultId == vaultId &&
+          (getAfter(/databases/$(database)/documents/syncCodes/$(vaultId)).data.ownerUid == request.auth.uid ||
+            getAfter(/databases/$(database)/documents/vaults/$(vaultId)).data.ownerUid == request.auth.uid));
     }
     function validReader(vaultId, data) {
       let root = get(/databases/$(database)/documents/vaults/$(vaultId));
@@ -69,16 +84,20 @@ service cloud.firestore {
         data.keys().hasOnly(['syncCode']) && data.syncCode is string && validSync(data.syncCode) &&
         'activeSyncCode' in root.data && root.data.activeSyncCode == data.syncCode &&
         exists(/databases/$(database)/documents/syncCodes/$(data.syncCode)) &&
-        get(/databases/$(database)/documents/syncCodes/$(data.syncCode)).data.vaultId == vaultId &&
-        get(/databases/$(database)/documents/syncCodes/$(data.syncCode)).data.ownerUid == root.data.ownerUid;
+        get(/databases/$(database)/documents/syncCodes/$(data.syncCode)).data.vaultId == vaultId;
     }
 
-    // Mã đã từng đặt được giữ chỗ cho chủ cũ; chỉ activeSyncCode cấp quyền đọc.
     match /syncCodes/{code} {
       allow get: if signedIn() && validSync(code);
       allow list: if false;
       allow create: if signedIn() && validSync(code) && validNewSyncCode(code, request.resource.data);
-      allow update, delete: if false;
+      allow update: if signedIn() && validSync(code) &&
+        request.resource.data.keys().hasAll(['ownerUid', 'vaultId']) &&
+        request.resource.data.keys().hasOnly(['ownerUid', 'vaultId']) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.vaultId == resource.data.vaultId &&
+        ownsVault(resource.data.vaultId);
+      allow delete: if false;
     }
 
     match /vaults/{vaultId} {
@@ -88,19 +107,35 @@ service cloud.firestore {
       allow list: if false;
       allow create: if signedIn() && validSync(vaultId) &&
         request.resource.data.keys().hasAll(['ownerUid', 'schemaVersion']) &&
-        request.resource.data.keys().hasOnly(['ownerUid', 'schemaVersion', 'activeSyncCode']) &&
+        request.resource.data.keys().hasOnly(['ownerUid', 'schemaVersion', 'activeSyncCode', 'deviceSecretHash']) &&
         request.resource.data.ownerUid == request.auth.uid &&
-        request.resource.data.schemaVersion == 1 && availableVaultName(vaultId) &&
+        request.resource.data.schemaVersion == 1 &&
+        validDeviceSecretHash(request.resource.data) &&
+        availableVaultName(vaultId) &&
         ((!existsAfter(/databases/$(database)/documents/syncCodes/$(vaultId)) &&
             legacyVault(request.resource.data)) ||
           activeCodeBelongsToVault(vaultId, request.resource.data));
-      allow update: if ownsVault(vaultId) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activeSyncCode']) &&
-        'activeSyncCode' in request.resource.data &&
-        (request.resource.data.activeSyncCode == null ||
-          activeCodeBelongsToVault(vaultId, request.resource.data));
+      allow update: if (ownsVault(vaultId) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activeSyncCode']) &&
+          'activeSyncCode' in request.resource.data &&
+          (request.resource.data.activeSyncCode == null ||
+            activeCodeBelongsToVault(vaultId, request.resource.data))) ||
+        (signedIn() &&
+          validDeviceClaim(vaultId, resource.data) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUid']) &&
+          request.resource.data.ownerUid == request.auth.uid);
       allow delete: if false;
 
+      match /claims/{claimUid} {
+        allow read: if false;
+        allow create, update: if signedIn() && claimUid == request.auth.uid &&
+          request.resource.data.keys().hasAll(['deviceSecret']) &&
+          request.resource.data.keys().hasOnly(['deviceSecret']) &&
+          request.resource.data.deviceSecret is string &&
+          request.resource.data.deviceSecret.size() > 0 &&
+          request.resource.data.deviceSecret.size() <= 128;
+        allow delete: if false;
+      }
       match /readers/{readerUid} {
         allow get: if signedIn() && (readerUid == request.auth.uid || ownsVault(vaultId));
         allow list: if false;
@@ -112,7 +147,7 @@ service cloud.firestore {
         allow read: if canReadVault(vaultId);
         allow create: if ownsVault(vaultId) && validPreset(request.resource.data);
         allow update: if false;
-        allow delete: if ownsVault(vaultId) && resource.data.ownerUid == request.auth.uid;
+        allow delete: if ownsVault(vaultId);
       }
     }
     match /shares/{code} {

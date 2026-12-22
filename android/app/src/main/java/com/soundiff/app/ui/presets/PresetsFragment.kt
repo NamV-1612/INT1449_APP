@@ -123,7 +123,14 @@ class PresetsFragment : Fragment() {
         binding.tab3TvEmpty.visibility =
             if (state.loaded && state.presets.isEmpty()) View.VISIBLE else View.GONE
         binding.tab3TvPresetsLabel.text = getString(R.string.tab3_presets_count, state.presets.size)
-        adapter.submit(state.presets, state.expanded, state.appliedId, state.busy, state.uid)
+        adapter.submit(
+            state.presets,
+            state.expanded,
+            state.appliedId,
+            state.busy,
+            state.uid,
+            state.vaultId.takeIf { state.writable }
+        )
     }
 
     private fun showSaveDialog() {

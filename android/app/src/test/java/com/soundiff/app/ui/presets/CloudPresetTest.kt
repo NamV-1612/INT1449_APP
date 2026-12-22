@@ -24,6 +24,17 @@ class CloudPresetTest {
         assertTrue(devA.startsWith("SND-"))
         assertEquals(12, devA.length)
         assertTrue(CloudCodes.forDevice(null).startsWith("SND-"))
+
+        val secretA = CloudCodes.deviceSecret("9774d56d682e549c")
+        val secretB = CloudCodes.deviceSecret("9774d56d682e549c")
+        val secretOther = CloudCodes.deviceSecret("1111111111111111")
+        assertNotNull(secretA)
+        assertEquals(secretA, secretB)
+        assertNotEquals(secretA, secretOther)
+        assertEquals(64, secretA!!.length)
+        assertNull(CloudCodes.deviceSecret(null))
+        assertNull(CloudCodes.deviceSecret("   "))
+        assertNotEquals(devA, secretA)
         assertEquals("ABC123", CloudCodes.normalize("  abc123  "))
         assertFalse(CloudCodes.isSync("ABC123"))
         assertFalse(CloudCodes.isShare("SND-ABC123"))
@@ -242,5 +253,106 @@ class CloudPresetTest {
         assertEquals(latestCode, savedOwn)
         assertEquals(deviceCode, session.connection.vaultId)
         assertFalse(session.writable)
+    }
+
+    @Test fun reinstallWithMatchingDeviceSecretReclaimsWriteOwnershipAndPreservesCustomCode() = runBlocking {
+        val androidId = "9774d56d682e549c"
+        val deviceCode = CloudCodes.forDevice(androidId)
+        val deviceSecret = CloudCodes.deviceSecret(androidId)!!
+        val deviceSecretHash = CloudCodes.sha256Hex(deviceSecret)
+        val wrongSecret = CloudCodes.deviceSecret("different-device-id")!!
+
+        val oldUid = "uid-before-clear-data"
+        val newUid = "uid-after-clear-data"
+        val attackerUid = "uid-other-device"
+        val customCode = "NAM-1612"
+
+        val aliases = mapOf(
+            deviceCode to CloudVaultConnection(oldUid, deviceCode),
+            customCode to CloudVaultConnection(oldUid, deviceCode)
+        )
+        val vaults = mutableMapOf(
+            deviceCode to VaultLookupRecord(
+                ownerUid = oldUid,
+                vaultId = deviceCode,
+                hasActiveSyncCode = true,
+                activeSyncCode = customCode,
+                deviceSecretHash = deviceSecretHash
+            )
+        )
+
+        suspend fun openSimulated(
+            code: String,
+            uid: String,
+            create: Boolean,
+            secret: String?
+        ): CloudVaultConnection = resolveOpenVault(
+            code = code,
+            owner = uid,
+            create = create,
+            allowDeviceRecovery = CloudCodes.isDevice(code),
+            deviceSecret = secret,
+            expectedDeviceVaultId = deviceCode,
+            findAlias = { aliases[it] },
+            fetchVault = { vaults[it] },
+            registerReader = { vaultId, grantCode ->
+                if (vaults[vaultId]?.activeSyncCode != grantCode) throw VaultNotFoundException()
+            },
+            claimDeviceVault = { vaultId, candidateSecret ->
+                val current = vaults[vaultId] ?: return@resolveOpenVault null
+                if (CloudCodes.sha256Hex(candidateSecret) == current.deviceSecretHash) {
+                    vaults[vaultId] = current.copy(ownerUid = uid)
+                    CloudVaultConnection(uid, vaultId, current.activeSyncCode)
+                } else {
+                    null
+                }
+            },
+            createOrOpenDirect = { error("Vault already exists") }
+        )
+
+        // Thiết bị khác dùng wrongSecret không thể chiếm quyền chủ kho.
+        val attackerSession = resolveVaultConnection(
+            uid = attackerUid,
+            deviceCode = deviceCode,
+            codes = VaultCodes(own = deviceCode, active = deviceCode),
+            requested = null,
+            own = false,
+            openVault = { targetCode, shouldCreate ->
+                openSimulated(targetCode, attackerUid, shouldCreate, if (shouldCreate) wrongSecret else null)
+            },
+            saveOwnCode = {},
+            saveActiveCode = {}
+        )
+        assertFalse(attackerSession.writable)
+        assertEquals(oldUid, vaults[deviceCode]?.ownerUid)
+
+        // Chính thiết bị cũ cài lại với UID mới + đúng deviceSecret -> nhận lại quyền chủ (writable = true).
+        var savedOwn = deviceCode
+        var savedActive = deviceCode
+        val ownerSession = resolveVaultConnection(
+            uid = newUid,
+            deviceCode = deviceCode,
+            codes = VaultCodes(own = savedOwn, active = savedActive),
+            requested = null,
+            own = false,
+            openVault = { targetCode, shouldCreate ->
+                openSimulated(targetCode, newUid, shouldCreate, if (shouldCreate) deviceSecret else null)
+            },
+            saveOwnCode = { newOwn ->
+                savedOwn = newOwn
+                savedActive = newOwn
+            },
+            saveActiveCode = { newActive ->
+                savedActive = newActive
+            }
+        )
+
+        assertTrue(ownerSession.writable)
+        assertEquals(newUid, ownerSession.connection.ownerUid)
+        assertEquals(newUid, vaults[deviceCode]?.ownerUid)
+        assertEquals(customCode, ownerSession.syncCode)
+        assertEquals(customCode, ownerSession.ownCode)
+        assertEquals(customCode, savedOwn)
+        assertEquals(deviceCode, ownerSession.connection.vaultId)
     }
 }

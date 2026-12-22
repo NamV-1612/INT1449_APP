@@ -24,7 +24,8 @@ internal data class VaultLookupRecord(
     val ownerUid: String,
     val vaultId: String,
     val hasActiveSyncCode: Boolean,
-    val activeSyncCode: String?
+    val activeSyncCode: String?,
+    val deviceSecretHash: String? = null
 )
 
 internal suspend fun resolveOpenVault(
@@ -32,20 +33,43 @@ internal suspend fun resolveOpenVault(
     owner: String,
     create: Boolean,
     allowDeviceRecovery: Boolean,
+    deviceSecret: String? = null,
+    expectedDeviceVaultId: String? = null,
     findAlias: suspend (String) -> CloudVaultConnection?,
     fetchVault: suspend (String) -> VaultLookupRecord?,
     registerReader: suspend (vaultId: String, syncCode: String) -> Unit,
+    claimDeviceVault: suspend (vaultId: String, secret: String) -> CloudVaultConnection? = { _, _ -> null },
     createOrOpenDirect: suspend () -> CloudVaultConnection
 ): CloudVaultConnection {
+    val secretHash = deviceSecret?.takeIf { it.isNotBlank() }?.let(CloudCodes::sha256Hex)
     val aliasTarget = findAlias(code)
     if (aliasTarget != null) {
+        if (CloudCodes.isDevice(aliasTarget.vaultId)) {
+            val root = fetchVault(aliasTarget.vaultId) ?: throw VaultNotFoundException()
+            if (root.ownerUid != owner) {
+                if (create) {
+                    val matchesDevice = aliasTarget.vaultId == code || aliasTarget.vaultId == expectedDeviceVaultId
+                    if (matchesDevice && secretHash != null && root.deviceSecretHash == secretHash) {
+                        claimDeviceVault(root.vaultId, requireNotNull(deviceSecret))?.let { return it }
+                    }
+                    throw SyncCodeTakenException()
+                }
+                if (allowDeviceRecovery && code == aliasTarget.vaultId) {
+                    return recoverOrReadDeviceVault(root, registerReader)
+                }
+                // Chỉ cấp đọc khi mã nhập vẫn là mã đang hoạt động của kho.
+                registerReader(aliasTarget.vaultId, code)
+            }
+            return validateVaultConnection(
+                root = root,
+                expectedCode = code,
+                currentUid = owner,
+                recoverOwnCode = create
+            )
+        }
+
         if (create && aliasTarget.ownerUid != owner) throw SyncCodeTakenException()
         if (aliasTarget.ownerUid != owner) {
-            if (allowDeviceRecovery && code == aliasTarget.vaultId && CloudCodes.isDevice(code)) {
-                val root = fetchVault(aliasTarget.vaultId) ?: throw VaultNotFoundException()
-                require(root.ownerUid == aliasTarget.ownerUid)
-                return recoverOrReadDeviceVault(root, registerReader)
-            }
             // Chỉ cấp đọc khi mã nhập vẫn là mã đang hoạt động của kho.
             registerReader(aliasTarget.vaultId, code)
         }
@@ -117,10 +141,13 @@ internal class CloudPresetRepository private constructor(
     suspend fun openVault(
         code: String,
         create: Boolean,
-        allowDeviceRecovery: Boolean = CloudCodes.isDevice(code)
+        allowDeviceRecovery: Boolean = CloudCodes.isDevice(code),
+        deviceSecret: String? = null,
+        expectedDeviceVaultId: String? = null
     ): CloudVaultConnection {
         require(CloudCodes.isSync(code))
         val owner = checkNotNull(uid)
+        val secretHash = deviceSecret?.takeIf { it.isNotBlank() }?.let(CloudCodes::sha256Hex)
         try {
             val aliasRef = database.collection("syncCodes").document(code)
             return resolveOpenVault(
@@ -128,6 +155,8 @@ internal class CloudPresetRepository private constructor(
                 owner = owner,
                 create = create,
                 allowDeviceRecovery = allowDeviceRecovery,
+                deviceSecret = deviceSecret,
+                expectedDeviceVaultId = expectedDeviceVaultId,
                 findAlias = { lookupCode ->
                     val alias = database.collection("syncCodes").document(lookupCode)
                         .get(Source.SERVER).await()
@@ -143,27 +172,64 @@ internal class CloudPresetRepository private constructor(
                         .collection("readers").document(owner)
                         .set(mapOf("syncCode" to syncCode)).await()
                 },
+                claimDeviceVault = { vaultId, secret ->
+                    claimDeviceVault(vaultId, secret)
+                },
                 createOrOpenDirect = {
                     database.runTransaction { transaction ->
                         val latestAlias = transaction.get(aliasRef)
                         if (latestAlias.exists()) {
                             val target = aliasConnection(latestAlias)
-                            if (target.ownerUid != owner) throw SyncCodeTakenException()
                             val root = transaction.get(database.collection("vaults").document(target.vaultId))
-                            val connection = readConnection(root, code, recoverOwnCode = create)
-                            require(connection.ownerUid == owner)
-                            return@runTransaction connection
+                            if (!root.exists()) throw VaultNotFoundException()
+                            val record = toLookupRecord(root)
+                            if (record.ownerUid != owner) {
+                                val matchesDevice = CloudCodes.isDevice(target.vaultId) &&
+                                    (target.vaultId == code || target.vaultId == expectedDeviceVaultId)
+                                if (matchesDevice && secretHash != null && record.deviceSecretHash == secretHash) {
+                                    val vaultRef = database.collection("vaults").document(target.vaultId)
+                                    val claimRef = vaultRef.collection("claims").document(owner)
+                                    transaction.set(claimRef, mapOf("deviceSecret" to requireNotNull(deviceSecret)))
+                                    transaction.update(vaultRef, "ownerUid", owner)
+                                    return@runTransaction CloudVaultConnection(owner, target.vaultId, record.activeSyncCode)
+                                }
+                                throw SyncCodeTakenException()
+                            }
+                            return@runTransaction validateVaultConnection(
+                                root = record,
+                                expectedCode = code,
+                                currentUid = owner,
+                                recoverOwnCode = create
+                            )
                         }
                         val reference = database.collection("vaults").document(code)
                         val snapshot = transaction.get(reference)
                         if (snapshot.exists()) {
-                            val snapshotOwner = snapshot.getString("ownerUid")
-                            if (snapshotOwner != null && snapshotOwner != owner) throw SyncCodeTakenException()
-                            val connection = readConnection(snapshot, code, recoverOwnCode = true)
-                            if (connection.ownerUid != owner) throw SyncCodeTakenException()
-                            connection
+                            val record = toLookupRecord(snapshot)
+                            if (record.ownerUid != owner) {
+                                if (CloudCodes.isDevice(code) && secretHash != null && record.deviceSecretHash == secretHash) {
+                                    val claimRef = reference.collection("claims").document(owner)
+                                    transaction.set(claimRef, mapOf("deviceSecret" to requireNotNull(deviceSecret)))
+                                    transaction.update(reference, "ownerUid", owner)
+                                    return@runTransaction CloudVaultConnection(owner, code, record.activeSyncCode)
+                                }
+                                throw SyncCodeTakenException()
+                            }
+                            return@runTransaction validateVaultConnection(
+                                root = record,
+                                expectedCode = code,
+                                currentUid = owner,
+                                recoverOwnCode = true
+                            )
                         } else {
-                            transaction.set(reference, mapOf("ownerUid" to owner, "schemaVersion" to 1))
+                            val data = buildMap<String, Any> {
+                                put("ownerUid", owner)
+                                put("schemaVersion", 1)
+                                if (secretHash != null && CloudCodes.isDevice(code)) {
+                                    put("deviceSecretHash", secretHash)
+                                }
+                            }
+                            transaction.set(reference, data)
                             CloudVaultConnection(owner, code)
                         }
                     }.await()
@@ -178,11 +244,43 @@ internal class CloudPresetRepository private constructor(
         }
     }
 
+    private suspend fun claimDeviceVault(vaultId: String, secret: String): CloudVaultConnection? {
+        val owner = checkNotNull(uid)
+        val expectedHash = CloudCodes.sha256Hex(secret)
+        return try {
+            database.runTransaction { transaction ->
+                val vaultRef = database.collection("vaults").document(vaultId)
+                val claimRef = vaultRef.collection("claims").document(owner)
+                val snapshot = transaction.get(vaultRef)
+                if (!snapshot.exists()) throw VaultNotFoundException()
+                val currentOwner = checkNotNull(snapshot.getString("ownerUid"))
+                val activeCode = snapshot.getString("activeSyncCode")
+                if (currentOwner == owner) {
+                    return@runTransaction CloudVaultConnection(owner, vaultId, activeCode)
+                }
+                val storedHash = snapshot.getString("deviceSecretHash")
+                if (storedHash == null || storedHash != expectedHash) {
+                    throw SyncCodeTakenException()
+                }
+                transaction.set(claimRef, mapOf("deviceSecret" to secret))
+                transaction.update(vaultRef, "ownerUid", owner)
+                CloudVaultConnection(owner, vaultId, activeCode)
+            }.await()
+        } catch (error: FirebaseFirestoreException) {
+            if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) null
+            else throw error
+        }
+    }
+
     /**
      * Đặt tên truy cập mới trên cùng kho, thu hồi mã cũ ở server.
      * Không chép/xóa preset hoặc thay đổi Share Code.
      */
-    suspend fun customizeOwnCode(currentCode: String, requestedCode: String): CloudVaultConnection {
+    suspend fun customizeOwnCode(
+        currentCode: String,
+        requestedCode: String,
+        deviceSecretHash: String? = null
+    ): CloudVaultConnection {
         require(CloudCodes.isSync(currentCode) && CloudCodes.isSync(requestedCode))
         val owner = checkNotNull(uid)
         return database.runTransaction { transaction ->
@@ -190,8 +288,14 @@ internal class CloudPresetRepository private constructor(
             val requestedAlias = transaction.get(aliases.document(requestedCode))
             val requestedRoot = if (requestedAlias.exists()) {
                 val target = aliasConnection(requestedAlias)
-                if (target.ownerUid != owner) throw SyncCodeTakenException()
-                transaction.get(database.collection("vaults").document(target.vaultId))
+                try {
+                    transaction.get(database.collection("vaults").document(target.vaultId))
+                } catch (error: FirebaseFirestoreException) {
+                    if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                        throw SyncCodeTakenException()
+                    }
+                    throw error
+                }
             } else {
                 try {
                     transaction.get(database.collection("vaults").document(requestedCode))
@@ -206,35 +310,67 @@ internal class CloudPresetRepository private constructor(
             if (requested != null && requested.ownerUid != owner) throw SyncCodeTakenException()
 
             val currentAlias = transaction.get(aliases.document(currentCode))
-            val currentRoot = runCatching {
+            var currentRootUnavailable = false
+            val currentRoot = try {
                 if (currentAlias.exists()) {
                     val target = aliasConnection(currentAlias)
-                    if (target.ownerUid != owner) null
-                    else transaction.get(database.collection("vaults").document(target.vaultId))
+                    transaction.get(database.collection("vaults").document(target.vaultId))
                 } else {
                     transaction.get(database.collection("vaults").document(currentCode))
                 }
-            }.getOrNull()
+            } catch (error: FirebaseFirestoreException) {
+                if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                    currentRootUnavailable = true
+                    null
+                } else {
+                    throw error
+                }
+            }
             val rawCurrent = if (currentRoot != null && currentRoot.exists()) {
                 runCatching { readConnection(currentRoot) }.getOrNull()
             } else {
                 null
             }
+            if (currentRoot != null && currentRoot.exists() && rawCurrent?.ownerUid != owner) {
+                currentRootUnavailable = true
+            }
             val current = rawCurrent?.takeIf { it.ownerUid == owner }
-            val target = requested ?: current ?: CloudVaultConnection(owner, requestedCode)
+            val shouldAnchorDeviceVault = requested == null &&
+                current == null &&
+                !currentAlias.exists() &&
+                !currentRootUnavailable &&
+                currentRoot != null &&
+                !currentRoot.exists() &&
+                CloudCodes.isDevice(currentCode)
+            val target = requested ?: current ?: CloudVaultConnection(
+                owner,
+                if (shouldAnchorDeviceVault) currentCode else requestedCode
+            )
             val targetReference = database.collection("vaults").document(target.vaultId)
             val newAliases = linkedMapOf<String, String>()
-            if (!requestedAlias.exists()) newAliases[requestedCode] = target.vaultId
-            if (current != null && !currentAlias.exists()) newAliases[currentCode] = current.vaultId
+            if (!requestedAlias.exists() || requestedAlias.getString("ownerUid") != owner) {
+                newAliases[requestedCode] = target.vaultId
+            }
+            if ((current != null || shouldAnchorDeviceVault) &&
+                (!currentAlias.exists() || currentAlias.getString("ownerUid") != owner)
+            ) {
+                newAliases[currentCode] = target.vaultId
+            }
 
             // Tất cả lượt đọc đều hoàn tất trước khi ghi trong transaction.
             for ((name, vaultId) in newAliases) {
                 transaction.set(aliases.document(name), mapOf("ownerUid" to owner, "vaultId" to vaultId))
             }
             if (requested == null && current == null) {
-                transaction.set(targetReference, mapOf(
-                    "ownerUid" to owner, "schemaVersion" to 1, "activeSyncCode" to requestedCode
-                ))
+                val data = buildMap<String, Any> {
+                    put("ownerUid", owner)
+                    put("schemaVersion", 1)
+                    put("activeSyncCode", requestedCode)
+                    if (!deviceSecretHash.isNullOrBlank() && CloudCodes.isDevice(target.vaultId)) {
+                        put("deviceSecretHash", deviceSecretHash)
+                    }
+                }
+                transaction.set(targetReference, data)
             } else {
                 transaction.update(targetReference, "activeSyncCode", requestedCode)
             }
@@ -258,7 +394,8 @@ internal class CloudPresetRepository private constructor(
             ownerUid = checkNotNull(snapshot.getString("ownerUid")),
             vaultId = snapshot.id,
             hasActiveSyncCode = snapshot.contains("activeSyncCode"),
-            activeSyncCode = snapshot.getString("activeSyncCode")
+            activeSyncCode = snapshot.getString("activeSyncCode"),
+            deviceSecretHash = snapshot.getString("deviceSecretHash")
         )
 
     private fun readConnection(
@@ -368,7 +505,6 @@ internal class CloudPresetRepository private constructor(
     suspend fun delete(preset: SavedPreset) {
         val identity = checkNotNull(preset.cloud)
         val owner = checkNotNull(uid)
-        if (identity.ownerUid != owner) throw permissionDenied()
         database.runTransaction { transaction ->
             val vault = database.collection("vaults").document(identity.vaultCode)
             if (transaction.get(vault).getString("ownerUid") != owner) throw permissionDenied()
@@ -376,11 +512,14 @@ internal class CloudPresetRepository private constructor(
             val shared = database.collection("shares").document(identity.shareCode)
             val targetData = transaction.get(target)
             val sharedData = transaction.get(shared)
-            if (targetData.exists() && (targetData.getString("ownerUid") != owner ||
-                    targetData.getString("shareCode") != identity.shareCode)) throw permissionDenied()
-            if (sharedData.exists() && sharedData.getString("ownerUid") != owner) throw permissionDenied()
+            if (targetData.exists() && targetData.getString("shareCode") != identity.shareCode) {
+                throw permissionDenied()
+            }
             if (targetData.exists()) transaction.delete(target)
-            if (sharedData.exists()) transaction.delete(shared)
+            // Bản share lưu ownerUid lúc tạo; nếu là preset trước khi cài lại máy thì chỉ xóa trong kho.
+            if (sharedData.exists() && sharedData.getString("ownerUid") == owner) {
+                transaction.delete(shared)
+            }
         }.await()
     }
 

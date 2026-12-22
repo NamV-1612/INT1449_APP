@@ -1,5 +1,6 @@
 const { test, before, after, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require("@firebase/rules-unit-testing");
@@ -423,4 +424,95 @@ test("reinstalled device UID recovers rotated activeSyncCode from SND-XXXXXXXX v
   ));
   await assertFails(deleteDoc(doc(reinstalledDb, "vaults", deviceCode, "presets", "preset-1")));
   await assertFails(updateDoc(doc(reinstalledDb, "vaults", deviceCode), { activeSyncCode: "HIJACK-2026" }));
+});
+
+test("reinstalled device UID with matching deviceSecret reclaims owner write/delete and keeps wrong secret blocked", async () => {
+  const deviceCode = "SND-9F8E7D6C";
+  const customSyncCode = "NAM-1612";
+  const deviceSecret = crypto.createHash("sha256")
+    .update("soundiff-owner-secret-v1:9774d56d682e549c", "utf8")
+    .digest("hex");
+  const deviceSecretHash = crypto.createHash("sha256")
+    .update(deviceSecret, "utf8")
+    .digest("hex");
+  const wrongSecret = crypto.createHash("sha256")
+    .update("soundiff-owner-secret-v1:other-device", "utf8")
+    .digest("hex");
+
+  const newOwnerDb = env.authenticatedContext("reinstalled-owner-uid").firestore();
+  const attackerDb = env.authenticatedContext("attacker-uid").firestore();
+
+  // Original install creates device vault with deviceSecretHash, saves preset-1, and customizes code to NAM-1612.
+  await assertSucceeds(setDoc(doc(owner, "vaults", deviceCode), {
+    ownerUid: "owner",
+    schemaVersion: 1,
+    deviceSecretHash
+  }));
+  await assertSucceeds(setDoc(doc(owner, "vaults", deviceCode, "presets", "preset-1"), data));
+  await activateCustom(customSyncCode, deviceCode);
+  await assertSucceeds(setDoc(doc(owner, "syncCodes", deviceCode), { ownerUid: "owner", vaultId: deviceCode }));
+
+  // Verify claim document itself cannot be read by anyone (secret stays write-only).
+  await assertFails(getDocFromServer(doc(attackerDb, "vaults", deviceCode, "claims", "reinstalled-owner-uid")));
+
+  // 1) Wrong deviceSecret cannot reclaim ownership, cannot mutate deviceSecretHash, and cannot write/delete presets.
+  const attackerClaim = writeBatch(attackerDb);
+  attackerClaim.set(doc(attackerDb, "vaults", deviceCode, "claims", "attacker-uid"), { deviceSecret: wrongSecret });
+  attackerClaim.update(doc(attackerDb, "vaults", deviceCode), { ownerUid: "attacker-uid" });
+  await assertFails(attackerClaim.commit());
+  await assertFails(setDoc(
+    doc(attackerDb, "vaults", deviceCode, "presets", "preset-hack"),
+    { ownerUid: "attacker-uid", shareCode: "HACK99", payload }
+  ));
+  await assertFails(deleteDoc(doc(attackerDb, "vaults", deviceCode, "presets", "preset-1")));
+
+  // 2) Cannot alter deviceSecretHash or schemaVersion during claim even with matching secret.
+  const tamperClaim = writeBatch(newOwnerDb);
+  tamperClaim.set(doc(newOwnerDb, "vaults", deviceCode, "claims", "reinstalled-owner-uid"), { deviceSecret });
+  tamperClaim.update(doc(newOwnerDb, "vaults", deviceCode), {
+    ownerUid: "reinstalled-owner-uid",
+    deviceSecretHash: wrongSecret
+  });
+  await assertFails(tamperClaim.commit());
+
+  // 3) Matching deviceSecret reclaims ownerUid on vaults/{deviceCode} and keeps activeSyncCode = NAM-1612.
+  const validClaim = writeBatch(newOwnerDb);
+  validClaim.set(doc(newOwnerDb, "vaults", deviceCode, "claims", "reinstalled-owner-uid"), { deviceSecret });
+  validClaim.update(doc(newOwnerDb, "vaults", deviceCode), { ownerUid: "reinstalled-owner-uid" });
+  await assertSucceeds(validClaim.commit());
+
+  const reclaimedVault = await assertSucceeds(getDocFromServer(doc(newOwnerDb, "vaults", deviceCode)));
+  assert.equal(reclaimedVault.data().ownerUid, "reinstalled-owner-uid");
+  assert.equal(reclaimedVault.data().activeSyncCode, customSyncCode);
+  assert.equal(reclaimedVault.data().deviceSecretHash, deviceSecretHash);
+
+  // Claims remain unreadable even to the owner.
+  await assertFails(getDocFromServer(doc(newOwnerDb, "vaults", deviceCode, "claims", "reinstalled-owner-uid")));
+
+  // 4) New UID on the same physical device can read presets, create new presets, delete pre-reinstall preset-1,
+  //    rotate Sync Code, and guest devices can still grant read access via NAM-1612 / new code.
+  const presets = await assertSucceeds(getDocsFromServer(collection(newOwnerDb, "vaults", deviceCode, "presets")));
+  assert.equal(presets.size, 1);
+
+  await assertSucceeds(setDoc(
+    doc(newOwnerDb, "vaults", deviceCode, "presets", "preset-2"),
+    { ownerUid: "reinstalled-owner-uid", shareCode: "NEW222", payload }
+  ));
+  await assertSucceeds(deleteDoc(doc(newOwnerDb, "vaults", deviceCode, "presets", "preset-1")));
+
+  // Rotate from NAM-1612 to NAM-2027, then reactivate NAM-1612 (refreshing alias ownerUid if needed).
+  const rotateBatch = writeBatch(newOwnerDb);
+  rotateBatch.set(doc(newOwnerDb, "syncCodes", "NAM-2027"), { ownerUid: "reinstalled-owner-uid", vaultId: deviceCode });
+  rotateBatch.update(doc(newOwnerDb, "vaults", deviceCode), { activeSyncCode: "NAM-2027" });
+  await assertSucceeds(rotateBatch.commit());
+
+  const reactivateBatch = writeBatch(newOwnerDb);
+  reactivateBatch.set(doc(newOwnerDb, "syncCodes", customSyncCode), { ownerUid: "reinstalled-owner-uid", vaultId: deviceCode });
+  reactivateBatch.update(doc(newOwnerDb, "vaults", deviceCode), { activeSyncCode: customSyncCode });
+  await assertSucceeds(reactivateBatch.commit());
+
+  await assertSucceeds(guestGrant(customSyncCode, deviceCode));
+  const guestPresets = await assertSucceeds(getDocsFromServer(collection(guest, "vaults", deviceCode, "presets")));
+  assert.equal(guestPresets.size, 1);
+  assert.equal(guestPresets.docs[0].id, "preset-2");
 });
